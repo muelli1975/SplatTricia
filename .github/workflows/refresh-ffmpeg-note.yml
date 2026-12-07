@@ -1,0 +1,33 @@
+name: Clarify the SplatTricia 1.1 download instructions
+on:
+  push:
+    branches: ['codex/refresh-ffmpeg-9.1']
+    paths: ['.github/workflows/refresh-ffmpeg-note.yml']
+concurrency: splattricia-1.1-release
+permissions:
+  contents: write
+jobs:
+  verify-note:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Identify the updated runtime archive on the existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v1.1" > release.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          release = json.loads(Path("release.json").read_text())
+          assert release["id"] == 413998834 and not release["draft"]
+          assert any(a["name"] == "SplatTricia_1.1_Runtime_1.zip"
+                     and a["digest"] == "sha256:f683d9fd1a6d08339004073e84d19e09cd90c9ee97d2c71162b4cf29df30cc35"
+                     for a in release["assets"])
+          previous = "Existing 1.1 installations need only the updated " + chr(96) + "SplatTricia_1.1.zip" + chr(96) + "; the two runtime ZIPs are unchanged. Keep " + chr(96) + "settings.json" + chr(96) + " and your model file when updating."
+          updated = "To apply the FFmpeg refresh to an up-to-date 1.1 installation, re-extract " + chr(96) + "SplatTricia_1.1_Runtime_1.zip" + chr(96) + " into the existing application folder. Keep " + chr(96) + "settings.json" + chr(96) + " and your model file when updating."
+          assert release["body"].count(previous) == 1
+          Path("notes.md").write_text(release["body"].replace(previous, updated), encoding="utf-8")
+          PY
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/413998834" -F body=@notes.md --jq '.html_url'
+          gh api "repos/$GITHUB_REPOSITORY/releases/413998834" --jq '.body | contains("To apply the FFmpeg refresh")' | grep -Fx true
