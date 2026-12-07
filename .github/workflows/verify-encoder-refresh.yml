@@ -1,0 +1,24 @@
+name: Check imageio-ffmpeg component refresh
+on:
+  push:
+    branches: ['codex/test-imageio-ffmpeg-0.8.2']
+    paths: ['requirements-lock.txt', '.github/workflows/verify-encoder-refresh.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy Pillow==11.3.0 imageio-ffmpeg==0.8.2 pytest
+      - name: Confirm the wheel supplies the encoder
+        run: python -c "from pathlib import Path; import imageio_ffmpeg as ff; executable = Path(ff.get_ffmpeg_exe()).resolve(); assert executable.is_relative_to(Path(ff.__file__).resolve().parent), executable; print(ff.__version__, ff.get_ffmpeg_version(), executable)"
+      - name: Encode and decode the animation formats
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = "$pwd/src"
+          python -m pytest -q tests/test_exports.py tests/test_animated_images.py tests/test_release_update.py tests/test_sdr_color.py

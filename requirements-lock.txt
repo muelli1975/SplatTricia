@@ -14,7 +14,7 @@ gsplat==1.5.3
 huggingface-hub==0.35.3
 idna==3.10
 imageio==2.37.0
-imageio-ffmpeg==0.6.0
+imageio-ffmpeg==0.8.2
 jaxtyping==0.3.3
 Jinja2==3.1.6
 kiwisolver==1.4.9
