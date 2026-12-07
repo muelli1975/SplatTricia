@@ -1,0 +1,44 @@
+name: Refresh verified SplatTricia 1.1 packages with FFmpeg 9.1
+on:
+  push:
+    branches: ['codex/refresh-ffmpeg-9.1']
+    paths: ['.github/workflows/refresh-ffmpeg-9.1.yml']
+concurrency: splattricia-1.1-release
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch and verify the portable inputs
+        run: |
+          gh release download v1.1 --repo $env:GITHUB_REPOSITORY --dir original
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          curl.exe -fL --retry 3 --retry-all-errors 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.7z' -o ffmpeg.7z
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-FileHash ffmpeg.7z -Algorithm SHA256).Hash.ToLowerInvariant() -ne '835b9a733445ba7a56a37a26cf7bde84e2f3ce7da2a8ec984276bb2abb1b922c') { throw 'FFmpeg checksum mismatch' }
+          7z e ffmpeg.7z "ffmpeg-9.1-essentials_build/bin/ffmpeg.exe" -oencoder -y
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python scripts/update-ffmpeg-release.py encoder/ffmpeg.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Test the actual portable application and exports
+        run: |
+          $report = Join-Path $env:GITHUB_WORKSPACE 'qa'
+          $exe = Join-Path $env:GITHUB_WORKSPACE 'portable/SplatTricia/SplatTricia.exe'
+          $p = Start-Process -FilePath $exe -ArgumentList @('--self-test', $report) -WindowStyle Hidden -PassThru
+          if (-not $p.WaitForExit(360000)) { $p.Kill(); throw 'Portable checks timed out' }
+          if (Test-Path 'qa/failure.txt') { Get-Content 'qa/failure.txt' }
+          if ($p.ExitCode -ne 0 -or -not (Test-Path 'qa/report.json')) { throw 'Portable application checks failed' }
+          Get-Content qa/report.json
+      - name: Keep the verified package names and refresh the checksums
+        run: python .github/scripts/replace-release-assets.py v1.1 .github/ffmpeg-refresh-release.json publish
