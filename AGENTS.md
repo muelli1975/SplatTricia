@@ -16,3 +16,11 @@ repositories: StereoFine, SplatTricia, AnaChroma, Freeda, and AnaglyphBatch.
 Treat Christoph's explicit decisions as requirements for implementation, test builds and releases. Preserve their intent when choosing tools or languages. Before editing, check the relevant agreements. Before building, check the actual diff, entry point and build command against them. If a concrete technical obstacle requires a departure, explain the conflict and obtain Christoph's agreement before implementing it.
 
 Follow the existing Windows application build in `build_portable.bat` and `SplatTricia.spec`, and the existing preview workflow where applicable. Introducing an additional application starter, wrapper or bootstrap process requires Christoph's prior agreement in any language.
+
+## Shared desktop conventions
+
+1. Follow the target operating system's conventions for common tasks, keyboard shortcuts, focus, navigation and dialogs.
+2. Before changing a control, inspect the equivalent feature in the other applications. Reuse the established implementation and interaction where they fit this project.
+3. Review earlier fixes and regression tests for the same behavior. Adapt the relevant tests and add coverage for any newly fixed defect.
+4. Keep equivalent controls consistent in wording, tooltips, spacing, colors and behavior. Check the rendered interface in each supported language at minimum and normal window sizes and at relevant display scaling settings. For selectors, verify that long names fit both in the menu and after selection.
+5. Preserve agreed project-specific behavior. Before departing from a standard or shared behavior, explain the concrete benefit and tradeoffs to Christoph and obtain his agreement.
