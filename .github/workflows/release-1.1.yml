@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: github.event_name == 'workflow_dispatch' || (contains(github.event.head_commit.message, 'Release SplatTricia 1.1') || github.event.head_commit.message == 'Refresh SplatTricia 1.1 title bars')
+    if: github.event_name == 'workflow_dispatch' || (contains(github.event.head_commit.message, 'Release SplatTricia 1.1') || github.event.head_commit.message == 'Refresh SplatTricia 1.1 application dialogs')
     runs-on: windows-2022
     timeout-minutes: 60
     defaults:
@@ -27,6 +27,8 @@ jobs:
         run: gh release download v1.1 --repo $env:GITHUB_REPOSITORY --pattern '*.zip' --dir base
       - name: Assemble the test application without changing native dependencies
         run: python scripts/assemble_color_update.py assemble
+      - name: Exercise dark dialogs
+        run: python tests/test_app_dialogs.py
       - name: Check export source with the unchanged Pillow version
         run: |
           python -m pip install numpy Pillow==11.3.0 imageio-ffmpeg==0.6.0 pytest
@@ -81,8 +83,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF_NAME -eq 'main' -and (git log -1 --format=%s) -eq 'Refresh SplatTricia 1.1 title bars') {
-            python scripts/publish_title_bar_update.py --root publish --config .github/title-bar-update.json
+          if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF_NAME -eq 'main' -and (git log -1 --format=%s) -eq 'Refresh SplatTricia 1.1 application dialogs') {
+            python scripts/publish_title_bar_update.py --root publish --config .github/dialog-update.json
           } else {
             python scripts/publish_color_update.py --root publish --config .github/color-update.json
           }

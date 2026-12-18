@@ -5,7 +5,8 @@ import sys
 import threading
 import traceback
 from pathlib import Path
-from tkinter import filedialog, messagebox
+from tkinter import filedialog
+from splattricia import app_dialogs as messagebox
 
 try:
     import customtkinter as ctk
@@ -1148,7 +1149,7 @@ class SplatTriciaApp(ctk.CTk):
             return
         if not messagebox.askyesno(
             self.tr("dialog.delete_temp_title"),
-            self.tr("dialog.delete_temp_confirm", path=temp_dir),
+            self.tr("dialog.delete_temp_confirm", path=temp_dir), language=self.translator.locale, action=('Temporäre Dateien löschen', 'Delete temporary files'), parent=self,
         ):
             return
         try:
@@ -1160,7 +1161,7 @@ class SplatTriciaApp(ctk.CTk):
     def _on_close(self) -> None:
         if self.is_running:
             if not messagebox.askyesno(
-                self.tr("dialog.close_title"), self.tr("dialog.close_running")
+                self.tr("dialog.close_title"), self.tr("dialog.close_running"), language=self.translator.locale, action=('Beenden und schließen', 'Stop and close'), parent=self
             ):
                 return
             self.cancel_event.set()

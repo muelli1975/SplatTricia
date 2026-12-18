@@ -5,8 +5,8 @@ import assemble_preview
 
 
 assemble_preview.BASE_PACKAGES = {
-    "SplatTricia_1.1.zip": "8307aac3343fd9b45bbfc26ffd9b41c8f12f94931f568b41abad85be2f2e5aed",
-    "SplatTricia_1.1_Runtime_1.zip": "99369b6502061bcf03829c0ad17b5ca8a3c74913ecae94d237765c1cdb95d8e8",
+    "SplatTricia_1.1.zip": "72242e4bf87ebd4e8cd943efe5cb01b2b6e8beb6748257cb1788f4e50511a099",
+    "SplatTricia_1.1_Runtime_1.zip": "f683d9fd1a6d08339004073e84d19e09cd90c9ee97d2c71162b4cf29df30cc35",
     "SplatTricia_1.1_Runtime_2.zip": "7cfa03d01433706345b95d9c04b819ea29381c2a0123a0b61f0b005cbfacb9be"
 }
 

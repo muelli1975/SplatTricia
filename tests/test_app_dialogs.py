@@ -1,0 +1,55 @@
+"""Keyboard and modal results for application-owned dialogs."""
+from pathlib import Path
+import sys
+import tkinter as tk
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
+from splattricia import app_dialogs as dialogs
+
+
+class DialogTest(unittest.TestCase):
+    def setUp(self):
+        try:
+            self.window = tk.Tk()
+        except tk.TclError as exc:
+            self.skipTest(str(exc))
+        self.addCleanup(self.window.destroy)
+        self.window.update()
+
+    def drive(self, callback):
+        def interact(dialog, window=None):
+            self.assertIs(window, dialog)
+            callback(dialog)
+        return patch.object(dialogs.ActionDialog, 'wait_window', interact)
+
+    def test_confirm_and_cancel_in_either_language(self):
+        for language, approved, cancelled in [('de','Löschen','Abbrechen'),('en','Delete','Cancel')]:
+            for confirm in (True, False):
+                def action(dialog):
+                    cancel = dialog.initial_focus
+                    accept = cancel.master.children['accept']
+                    self.assertEqual(cancel['text'], cancelled)
+                    self.assertEqual(accept['text'], approved)
+                    (accept if confirm else cancel).invoke()
+                with self.drive(action):
+                    self.assertEqual(dialogs.askyesno('Test', 'Example', parent=self.window,
+                                     language=language, action=('Löschen','Delete')), confirm)
+
+    def test_name_and_escape(self):
+        for save in (True, False):
+            def action(dialog):
+                self.assertIs(dialog.initial_focus, dialog.entry)
+                dialog.entry.insert(0, 'Mein Preset')
+                dialog.entry.focus_force()
+                dialog.update()
+                dialog.entry.event_generate('<Return>' if save else '<Escape>')
+            with self.drive(action):
+                self.assertEqual(dialogs.askstring('Preset', 'Name', parent=self.window,
+                                 language='de'), 'Mein Preset' if save else None)
+
+
+if __name__ == '__main__':
+    unittest.main()
