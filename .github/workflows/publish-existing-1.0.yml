@@ -60,24 +60,14 @@ jobs:
                   if digest != asset['sha256']:
                       raise RuntimeError('Downloaded release asset differs')
               print('Verified download:',asset['name'],flush=True)
-          notes = '''SplatTricia 1.0 converts individual 2D images or complete image folders to stereo 3D locally, using Apple SHARP.
-
-          ## Portable Windows download
-
-          Download `SplatTricia_1.0.zip` and **all** `SplatTricia_1.0_Runtime_*.zip` files attached below. Extract **every ZIP into the same destination directory**, merging their shared `SplatTricia` folder. Do not extract them into separate folders named after each archive.
-
-          All runtime libraries are included. No separate Python installation, CUDA toolkit or build tools are required. Windows 10/11 and a compatible NVIDIA GPU with a current driver are required.
-
-          The SHARP checkpoint is **not included in any package**. Obtain it separately from [Apple's official project](https://github.com/apple-aiml-research/ml-sharp), read and accept the model terms, and place `sharp_2572gikvuh.pt` in `SplatTricia/models`. Then start `SplatTricia.exe`. Processing works offline after setup.
-
-          ## Packaging update
-
-          These archives contain the existing 1.0 application and runtime files, unchanged. Only the packaging has changed to make the complete portable distribution available directly on GitHub. A bilingual `INSTALLATION.txt` has been added. The manifest records the original archive checksum and a SHA-256 checksum for every unchanged file; `SplatTricia_1.0_SHA256SUMS.txt` contains checksums for all download packages.
-
-          SplatTricia source code and original documentation created by Christoph Müller are licensed under the MIT License. Apple SHARP and other third-party components retain their respective licenses.
-          '''
-          notes_path = pathlib.Path('release-notes.txt')
-          notes_path.write_text(notes,encoding='utf-8')
+          notes = pathlib.Path('docs/releases/1.0.md').read_text(encoding='utf-8').rstrip()
+          rows = ['## Downloads · SHA-256', '', '| Datei / File | SHA-256 |', '| --- | --- |']
+          for asset in assets:
+              name = asset['name']
+              url = f"https://github.com/{os.environ['GH_REPO']}/releases/download/v1.0/{name}"
+              rows.append(f"| [{name}]({url}) | `{asset['sha256']}` |")
+          notes_path = pathlib.Path('release-notes.md')
+          notes_path.write_text(notes + '\n\n' + '\n'.join(rows) + '\n', encoding='utf-8')
           subprocess.run(['gh','release','edit','v1.0','--notes-file',str(notes_path)],check=True)
           print('All release downloads verified; release instructions updated.',flush=True)
           PY
