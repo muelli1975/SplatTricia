@@ -21,6 +21,48 @@ BASE_PACKAGES = {
 }
 
 
+def installation_text(stable=True):
+    title = "SplatTricia 1.1" if stable else "SplatTricia 1.1 - Testversion / Test build"
+    return title + r""" – Installation / Setup
+
+Deutsch
+-------
+Voraussetzungen: Windows 10 oder 11 und eine kompatible NVIDIA-Grafikkarte
+mit aktuellem Treiber.
+
+1. Alle drei ZIP-Dateien aus der Veröffentlichung von SplatTricia 1.1
+   herunterladen: das Hauptpaket und die beiden Runtime-Pakete.
+2. Alle drei ZIP-Dateien in denselben Zielordner entpacken. Dabei die
+   enthaltenen Ordner namens SplatTricia zusammenführen.
+3. Das SHARP-Modell separat von Apple beziehen. Vor dem Download die
+   Modellbedingungen lesen und akzeptieren:
+   https://github.com/apple-aiml-research/ml-sharp
+4. Die Datei sharp_2572gikvuh.pt in SplatTricia\models ablegen.
+5. SplatTricia\SplatTricia.exe starten.
+
+Python und das CUDA-Toolkit müssen nicht separat installiert werden.
+Nach der Einrichtung läuft die Verarbeitung offline.
+
+English
+-------
+Requirements: Windows 10 or 11 and a compatible NVIDIA graphics card
+with an up-to-date driver.
+
+1. Download all three ZIP files from the SplatTricia 1.1 release:
+   the main package and both runtime packages.
+2. Extract all three ZIP files to the same destination. Merge the folders
+   named SplatTricia when prompted.
+3. Obtain the SHARP model separately from Apple. Read and accept the model
+   terms before downloading:
+   https://github.com/apple-aiml-research/ml-sharp
+4. Place sharp_2572gikvuh.pt in SplatTricia\models.
+5. Start SplatTricia\SplatTricia.exe.
+
+No separate installation of Python or the CUDA Toolkit is required.
+After setup, processing works offline.
+"""
+
+
 def digest(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream,'sha256').hexdigest()
@@ -68,18 +110,7 @@ def assemble(base: Path, output: Path, stable: bool = False):
     shutil.copytree(ROOT/'assets',source/'assets')
     for name in ['README_DE.txt','README_EN.txt','LICENSE.txt']:
         shutil.copy2(ROOT/name,app/name)
-    note = (('SplatTricia 1.1\n\n' if stable else 'SplatTricia 1.1 - Testversion / Test build\n\n') +
-            'Alle drei ZIP-Dateien in denselben Zielordner entpacken.\n'
-            'Extract all three ZIP files into the same destination directory.\n\n'
-            'SHARP-Checkpoint separat von Apple beziehen; vor dem Download die\n'
-            'Modellbedingungen lesen und akzeptieren. Nicht in diesen ZIPs enthalten.\n'
-            'Obtain the SHARP checkpoint separately from Apple and read and accept\n'
-            'the model terms before downloading. It is not included in these ZIPs.\n'
-            'https://github.com/apple-aiml-research/ml-sharp\n'
-            'Datei / file: SplatTricia/models/sharp_2572gikvuh.pt\n\n'
-            'Danach SplatTricia.exe starten. / Then start SplatTricia.exe.\n'
-            'NVIDIA-Grafikkarte weiterhin erforderlich. / NVIDIA GPU still required.\n')
-    (app/'INSTALLATION.txt').write_text(note,encoding='utf-8')
+    (app/'INSTALLATION.txt').write_text(installation_text(stable), encoding='utf-8')
     (app/'models').mkdir(exist_ok=True)
     # Locale resources belong to the updated application. All other frozen
     # runtime files must remain identical before the EXE is rebuilt.

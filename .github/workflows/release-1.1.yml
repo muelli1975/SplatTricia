@@ -89,3 +89,17 @@ jobs:
             python scripts/publish_color_update.py --root publish --config .github/color-update.json
           }
           if ($LASTEXITCODE -ne 0) { throw 'Existing release update failed' }
+
+  installation:
+    if: github.event_name == 'push' && github.event.head_commit.message == 'Update the installation guide in the SplatTricia 1.1 download'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the guide in the existing application archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.1 -p 'SplatTricia_1.1.zip' -p '*SHA256SUMS.txt' -D original
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v1.1" > release.json
+          python scripts/update_installation_archive.py
+          python scripts/publish_color_update.py --root publish --config package-update.json
