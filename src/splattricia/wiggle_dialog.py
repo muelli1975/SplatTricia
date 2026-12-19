@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 import customtkinter as ctk
 
 from .export_options import WiggleOptions
@@ -11,8 +12,20 @@ from .theme import (BG_MAIN, INPUT_BG, PANEL, PANEL_HOVER, BORDER, TEXT,
 
 class WiggleDialog(ctk.CTkToplevel):
     """A modal, themed editor. Only Apply persists the complete draft."""
+    _deactivate_windows_window_header_manipulation = True
+
+    def iconbitmap(self, bitmap=None, default=None):
+        # CTk 5.2 queues its packaged icon even after a custom icon was set.
+        if bitmap and Path(bitmap).name == 'CustomTkinter_icon_Windows.ico':
+            return
+        return super().iconbitmap(bitmap, default)
+
     def __init__(self, owner, options: WiggleOptions, apply) -> None:
         super().__init__(owner)
+        self.attributes("-alpha", 0)
+        icon = owner.app_dir / "assets/splattricia.ico"
+        if icon.is_file() and self.tk.call("tk", "windowingsystem") == "win32":
+            self.iconbitmap(str(icon))
         self.tr = owner.tr
         self.options = options
         self.apply = apply
@@ -56,7 +69,8 @@ class WiggleDialog(ctk.CTkToplevel):
             button.grid(row=0, column=col, padx=(8, 0))
         self.format_menu.set(self.formats[options.format])
         self._refresh()
-        self.after(100, self._activate)
+        self.update_idletasks()
+        self._activate()
 
     def _activate(self):
         if self.winfo_exists():
@@ -64,6 +78,8 @@ class WiggleDialog(ctk.CTkToplevel):
             x = owner.winfo_rootx() + max(0, (owner.winfo_width() - self.winfo_width()) // 2)
             y = owner.winfo_rooty() + max(0, (owner.winfo_height() - self.winfo_height()) // 2)
             self.geometry(f"+{x}+{y}")
+            self.update_idletasks()
+            self.attributes("-alpha", 1)
             self.grab_set()
             self.focus_set()
 

@@ -2,18 +2,19 @@
   "repository": "muelli1975/SplatTricia",
   "tag": "v1.1",
   "branch": "main",
-  "previous_tag": "e7bfb65ecb68620e6f86becd2a5f299ad2f84105",
+  "previous_tag": "c6be12475caa279d3c964c981284f7cca4b565e1",
   "release_id": 413998834,
   "assets": {
-    "SplatTricia_1.1.zip": "sha256:72242e4bf87ebd4e8cd943efe5cb01b2b6e8beb6748257cb1788f4e50511a099",
+    "SplatTricia_1.1.zip": "sha256:7bfce80a8daac5395786f14cdf626dd325e6ef41bad02ad495769e9c225cfa29",
     "SplatTricia_1.1_Runtime_1.zip": "sha256:f683d9fd1a6d08339004073e84d19e09cd90c9ee97d2c71162b4cf29df30cc35",
     "SplatTricia_1.1_Runtime_2.zip": "sha256:7cfa03d01433706345b95d9c04b819ea29381c2a0123a0b61f0b005cbfacb9be",
-    "SplatTricia_1.1_SHA256SUMS.txt": "sha256:59f5816a83401e32332518f4e703f075d67de1c8e3b2fa05e3b74689af1dfb4a"
+    "SplatTricia_1.1_SHA256SUMS.txt": "sha256:5a268ee08c010a6856047c89fe1cd7aa164cccbcd6dce93bfe15c0c5913d49f9"
   },
   "replace": [
     "SplatTricia_1.1.zip",
     "SplatTricia_1.1_SHA256SUMS.txt"
   ],
   "checksums": "SplatTricia_1.1_SHA256SUMS.txt",
-  "release_note": "Application messages, confirmations and input dialogs use the dark interface in both languages."
+  "release_note": "",
+  "notes_file": "docs/releases/1.1.md"
 }

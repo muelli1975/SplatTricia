@@ -1,14 +1,13 @@
 """Reuse the exact published 1.1 runtime; update only application and source files."""
 import argparse
+import json
 from pathlib import Path
 import assemble_preview
 
 
-assemble_preview.BASE_PACKAGES = {
-    "SplatTricia_1.1.zip": "72242e4bf87ebd4e8cd943efe5cb01b2b6e8beb6748257cb1788f4e50511a099",
-    "SplatTricia_1.1_Runtime_1.zip": "f683d9fd1a6d08339004073e84d19e09cd90c9ee97d2c71162b4cf29df30cc35",
-    "SplatTricia_1.1_Runtime_2.zip": "7cfa03d01433706345b95d9c04b819ea29381c2a0123a0b61f0b005cbfacb9be"
-}
+plan = json.loads((Path(__file__).resolve().parents[1] / '.github/dialog-update.json').read_text())
+assemble_preview.BASE_PACKAGES = {name: digest.removeprefix('sha256:')
+                                 for name, digest in plan['assets'].items() if name.endswith('.zip')}
 
 
 
