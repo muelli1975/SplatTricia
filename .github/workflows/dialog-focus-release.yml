@@ -1,0 +1,55 @@
+name: Verify focus borders in released packages
+'on':
+  push:
+    branches:
+    - release/dialog-focus-1.1
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - name: SplatTricia_1.1.zip
+          platform: windows
+          runner: windows-2025
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 70
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.12.10
+    - run: python -m pip install pyinstaller==6.16.0
+    - name: Rebuild the distributed application and verify the extracted package
+      run: python .github/dialog-focus/build.py "${{ matrix.name }}"
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PYTHONUTF8: '1'
+    - if: runner.os == 'Windows'
+      run: python -m pip install rapidocr-onnxruntime pillow psutil pyperclip
+    - if: runner.os == 'Windows'
+      name: Start the extracted Windows EXE and compare keyboard and pointer states
+      shell: pwsh
+      run: "Set-DisplayResolution -Width 1600 -Height 900 -Force\nforeach ($language\
+        \ in @('de','en')) {\n  $env:DIALOG_LANG=$language\n  python .github/dialog-focus/desktop.py\n\
+        \  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n}"
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PYTHONUTF8: '1'
+    - if: runner.os == 'Windows' && always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: Windows-Dialogpruefung
+        path: captures
+        retention-days: 7
+    - uses: actions/upload-artifact@v4
+      with:
+        name: Geprueft-${{ matrix.platform }}
+        path: candidate/*
+        retention-days: 3
+        compression-level: 0
+        if-no-files-found: error

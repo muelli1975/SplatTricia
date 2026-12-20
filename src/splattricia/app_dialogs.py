@@ -1,4 +1,5 @@
 """Small application dialogs with explicit actions and native modal keyboard handling."""
+from .dialog_buttons import DialogButton
 import sys
 import tkinter as tk
 from tkinter import font, simpledialog, ttk
@@ -34,7 +35,7 @@ def configure_dialog_styles(window):
 
 
 class ActionDialog(simpledialog.Dialog):
-    button_style = 'Dialog.TButton'
+    action_button = staticmethod(ttk.Button)
 
     def __init__(self, parent, title, message, action, cancel=None, *, entry=False, symbol=''):
         self.message = message
@@ -87,9 +88,9 @@ class ActionDialog(simpledialog.Dialog):
         actions = tk.Frame(self, background=PANEL)
         actions.pack(anchor='e', padx=17, pady=(4, 14))
         if self.cancel_text:
-            cancel = ttk.Button(actions, name='cancel', text=self.cancel_text, command=self.cancel, style=self.button_style)
+            cancel = self.action_button(actions, name='cancel', text=self.cancel_text, command=self.cancel, style='Dialog.TButton')
             cancel.pack(side='left', padx=(0, 8))
-        accept = ttk.Button(actions, name='accept', text=self.action_text, command=self.ok, style=self.button_style)
+        accept = self.action_button(actions, name='accept', text=self.action_text, command=self.ok, style='Dialog.TButton')
         accept.pack(side='left')
         for button in actions.winfo_children():
             for key in ('<Return>', '<KP_Enter>'):
@@ -156,29 +157,13 @@ def refresh_download_caption(window):
 
 
 class ManualDownloadNotice(ActionDialog):
-    button_style = 'ManualDownload.TButton'
+    @staticmethod
+    def action_button(parent, **options):
+        return DialogButton(parent, **options)
 
     def body(self, master):
         widget = super().body(master)
         refresh_download_caption(self)
-        style = ttk.Style(self)
-        # Match RestoRenate's clam TButton without switching the owner's native theme.
-        for part in ('focus', 'padding', 'label'):
-            element = 'DownloadButton.' + part
-            if element not in style.element_names():
-                style.element_create(element, 'from', 'clam', 'Button.' + part)
-        label = ('DownloadButton.label', {'sticky': 'nswe'})
-        padding = ('DownloadButton.padding', {'sticky': 'nswe', 'children': [label]})
-        focus = ('DownloadButton.focus', {'sticky': 'nswe', 'children': [padding]})
-        name = self.button_style
-        style.layout(name, [('Dialog.border', {'border': '1', 'sticky': 'nswe', 'children': [focus]})])
-        style.configure(name, background=SURFACE, foreground=TEXT, padding=(9, 5),
-                        font=('Segoe UI', 10), width=-11, anchor='center', relief='raised',
-                        borderwidth=2, bordercolor='#333333', darkcolor='#333333', lightcolor='#333333',
-                        focusthickness=1, focuscolor=GOLD)
-        edge = [('disabled', '#333333'), ('active', '#9c7c38')]
-        style.map(name, background=[('disabled', SURFACE), ('active', '#282828')],
-                  foreground=[('disabled', '#727272')], bordercolor=edge, darkcolor=edge, lightcolor=edge)
         return widget
 
 

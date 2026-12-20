@@ -1,0 +1,23 @@
+{
+  "program": "SplatTricia",
+  "version": "1.1",
+  "modules": {
+    "splattricia.dialog_buttons": "src/splattricia/dialog_buttons.py",
+    "splattricia.app_dialogs": "src/splattricia/app_dialogs.py"
+  },
+  "assets": {
+    "SplatTricia_1.1.zip": "sha256:577c862caab3d19f3684cea30e552a6b3af54de984b1293a589463b6ffeae6f3",
+    "SplatTricia_1.1_Runtime_1.zip": "sha256:f683d9fd1a6d08339004073e84d19e09cd90c9ee97d2c71162b4cf29df30cc35",
+    "SplatTricia_1.1_Runtime_2.zip": "sha256:7cfa03d01433706345b95d9c04b819ea29381c2a0123a0b61f0b005cbfacb9be",
+    "SplatTricia_1.1_SHA256SUMS.txt": "sha256:985418dc6de365c98cf6713eb1e32c2ef208b7b6b6141bc20d3c95742a9fd95f"
+  },
+  "archives": [
+    "SplatTricia_1.1.zip"
+  ],
+  "windows": "SplatTricia_1.1.zip",
+  "baseline": {
+    "splattricia.app_dialogs": [
+      "215913390c294d577620bb85588a9d374ef73d2b313a0906d27d2159cb47819f"
+    ]
+  }
+}
