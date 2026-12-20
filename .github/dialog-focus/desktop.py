@@ -98,9 +98,12 @@ def snap(w,stem,slot,rows):
     def ring(pic, rect):
         x,y,width,height=rect
         data=np.asarray(pic)
-        line=data[max(0,y-4):y+4, x+3:x+width-3]
-        mask=np.all(line==[198,169,94],axis=2)
-        return bool(mask.sum(axis=1).max() >= (width-6)*.8)
+        # The detected rectangle starts at the fill, one pixel inside the clam border.
+        # Measure the actual outer edge independently of the original hover fill.
+        edge = data[y-1, x+3:x+width-3]
+        matches = lambda rgb: np.all(edge == rgb, axis=1).mean() > .8
+        assert matches([51,51,51]) or matches([198,169,94]), (slot,rect,'unknown edge',edge[len(edge)//2])
+        return matches([198,169,94])
     def focus_index(pic):
         active=[i for i,r in enumerate(rects) if ring(pic,r)]
         assert len(active)<=1,('two focus borders',rects,active)
@@ -138,6 +141,16 @@ def run(repo,tag,parts):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         tmp=Path(tmp);pkg=Path('extracted').resolve()/repo
         proof=json.loads(Path('proof.json').read_text())
+        if repo=='SplatTricia' and not Path('runtime-tested').exists():
+            plan=json.loads(Path('.github/dialog-focus.json').read_bytes())
+            for name,expected in plan['assets'].items():
+                if '_Runtime_' not in name:continue
+                archive=tmp/name
+                subprocess.run(['gh','release','download',tag,'--repo','muelli1975/'+repo,'-p',name,'-D',tmp],check=True)
+                with archive.open('rb') as f:assert 'sha256:'+hashlib.file_digest(f,'sha256').hexdigest()==expected
+                subprocess.run(['7z','x','-aos','-y','-bso0','-o'+str(pkg.parent),archive],check=True)
+                archive.unlink()
+            Path('runtime-tested').touch()
         with (pkg/(repo+'.exe')).open('rb') as exe:
             assert hashlib.file_digest(exe,'sha256').hexdigest()==proof['exe']
         photo=tmp/'sample.png';Image.new('RGB',(480,320),'#819cb0').save(photo)
@@ -215,9 +228,13 @@ def run(repo,tag,parts):
             elif repo=='AnaChroma':
                 opened('Presethinweis')
             elif repo=='Freeda':
-                if click(['Preset speichern','Save preset']):
+                if click(['Preset speichern','Preset speicherm','Save preset']):
                     w=waitlook(child,3)
                     if w:
+                        snap(w,stem,"Preseteditor",records)
+                        close(w)
+                        assert click(["Preset speichern","Preset speicherm","Save preset"])
+                        w=waitlook(child,3); assert w
                         key(13)
                         other=waitlook(lambda:next((h for h in windows(process.pid) if h not in [w,main]),None),4)
                         if other:snap(other,stem,'Leerer_Name',records);close(other)
