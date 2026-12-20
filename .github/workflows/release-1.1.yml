@@ -9,98 +9,256 @@ concurrency:
   group: splattricia-release-1.1
   cancel-in-progress: false
 jobs:
-  release:
-    if: github.event_name == 'workflow_dispatch' || (contains(github.event.head_commit.message, 'Release SplatTricia 1.1') || github.event.head_commit.message == 'Refresh SplatTricia 1.1 application dialogs')
+  release-archives:
+    if: github.event_name == 'workflow_dispatch' || (contains(github.event.head_commit.message, 'Release SplatTricia 1.1') || github.event.head_commit.message == 'Refresh
+      SplatTricia 1.1 application dialogs')
     runs-on: windows-2022
     timeout-minutes: 60
     defaults:
       run:
         shell: pwsh
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      artifact_name: desktop-input-release-${{ github.run_attempt }}
+      matrix: ${{ steps.archives.outputs.matrix }}
+      sha256: ${{ steps.archives.outputs.sha256 }}
+      bundle: ${{ steps.handoff.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python tests/test_manual_download_notice.py
-      - name: Download verified existing runtime packages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release download v1.1 --repo $env:GITHUB_REPOSITORY --pattern '*.zip' --dir base
-      - name: Assemble the test application without changing native dependencies
-        run: python scripts/assemble_color_update.py assemble
-      - name: Exercise dark dialogs
-        run: python tests/test_app_dialogs.py
-      - name: Check export source with the unchanged Pillow version
-        run: |
-          python -m pip install numpy Pillow==11.3.0 imageio-ffmpeg==0.6.0 pytest
-          $env:PYTHONPATH = "$pwd/src"
-          python -m pytest -q tests/test_exports.py tests/test_animated_images.py tests/test_release_update.py tests/test_sdr_color.py
-          if ($LASTEXITCODE -ne 0) { throw 'Export source checks failed' }
-      - name: Rebuild the frozen application EXE
-        run: |
-          python -m pip install --disable-pip-version-check PyInstaller==6.22.0
-          python -m PyInstaller --noconfirm --clean --distpath preview-exe --workpath build/preview Preview.spec
-          if ($LASTEXITCODE -ne 0) { throw 'EXE rebuild failed' }
-          Copy-Item -Force 'preview-exe/SplatTricia/SplatTricia.exe' 'portable/SplatTricia/SplatTricia.exe'
-      - name: Test the actual portable EXE
-        run: |
-          $report = Join-Path $env:GITHUB_WORKSPACE 'qa'
-          $exe = Join-Path $env:GITHUB_WORKSPACE 'portable/SplatTricia/SplatTricia.exe'
-          $process = Start-Process -FilePath $exe -ArgumentList @('--self-test', $report) -PassThru
-          $deadline = [DateTime]::UtcNow.AddMinutes(3)
-          while (-not $process.WaitForExit(200)) {
-            $startup = 'portable/SplatTricia/splattricia_startup_error.log'
-            if (Test-Path $startup) {
-              New-Item -ItemType Directory -Force qa | Out-Null
-              Copy-Item $startup 'qa/startup-failure.txt'
-              Get-Content $startup
-              $process.Kill()
-              throw 'Portable application startup failed'
-            }
-            if ([DateTime]::UtcNow -gt $deadline) { $process.Kill(); throw 'Portable application test timed out' }
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - run: python tests/test_manual_download_notice.py
+    - name: Download verified existing runtime packages
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: gh release download v1.1 --repo $env:GITHUB_REPOSITORY --pattern '*.zip' --dir base
+    - name: Assemble the test application without changing native dependencies
+      run: python scripts/assemble_color_update.py assemble
+    - name: Exercise dark dialogs
+      run: python tests/test_app_dialogs.py
+    - name: Check export source with the unchanged Pillow version
+      run: |
+        python -m pip install numpy Pillow==11.3.0 imageio-ffmpeg==0.6.0 pytest
+        $env:PYTHONPATH = "$pwd/src"
+        python -m pytest -q tests/test_exports.py tests/test_animated_images.py tests/test_release_update.py tests/test_sdr_color.py
+        if ($LASTEXITCODE -ne 0) { throw 'Export source checks failed' }
+    - name: Rebuild the frozen application EXE
+      run: |
+        python -m pip install --disable-pip-version-check PyInstaller==6.22.0
+        python -m PyInstaller --noconfirm --clean --distpath preview-exe --workpath build/preview Preview.spec
+        if ($LASTEXITCODE -ne 0) { throw 'EXE rebuild failed' }
+        Copy-Item -Force 'preview-exe/SplatTricia/SplatTricia.exe' 'portable/SplatTricia/SplatTricia.exe'
+    - name: Test the actual portable EXE
+      run: |
+        $report = Join-Path $env:GITHUB_WORKSPACE 'qa'
+        $exe = Join-Path $env:GITHUB_WORKSPACE 'portable/SplatTricia/SplatTricia.exe'
+        $process = Start-Process -FilePath $exe -ArgumentList @('--self-test', $report) -PassThru
+        $deadline = [DateTime]::UtcNow.AddMinutes(3)
+        while (-not $process.WaitForExit(200)) {
+          $startup = 'portable/SplatTricia/splattricia_startup_error.log'
+          if (Test-Path $startup) {
+            New-Item -ItemType Directory -Force qa | Out-Null
+            Copy-Item $startup 'qa/startup-failure.txt'
+            Get-Content $startup
+            $process.Kill()
+            throw 'Portable application startup failed'
           }
-          if (Test-Path 'qa/failure.txt') { Get-Content 'qa/failure.txt' }
-          if ($process.ExitCode -ne 0 -or -not (Test-Path 'qa/report.json')) { throw 'Portable application test failed' }
-          $result = Get-Content -Raw 'qa/report.json' | ConvertFrom-Json
-          if ($result.version -ne '1.1' -or $result.application_code -notlike '*_internal*splattricia*') {
-            throw 'The EXE did not load the new application code'
-          }
-          Get-Content 'qa/report.json'
-      - name: Play packaged AVIF in the installed browser
-        run: |
-          python -m pip install playwright
-          python scripts/check_browser_animations.py qa --output qa/browser-animations.json
-          if ($LASTEXITCODE -ne 0) { throw 'Browser animation checks failed' }
-      - name: Preserve GUI screenshots and test report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: SplatTricia-1.1-Release-QA
-          path: qa/
-          if-no-files-found: ignore
-      - name: Package and verify unchanged runtime ZIPs
-        run: python scripts/assemble_color_update.py package
-      - name: Update existing stable release after package and browser checks
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF_NAME -eq 'main' -and (git log -1 --format=%s) -eq 'Refresh SplatTricia 1.1 application dialogs') {
-            python scripts/publish_title_bar_update.py --root publish --config .github/dialog-update.json
-          } else {
-            python scripts/publish_color_update.py --root publish --config .github/color-update.json
-          }
-          if ($LASTEXITCODE -ne 0) { throw 'Existing release update failed' }
+          if ([DateTime]::UtcNow -gt $deadline) { $process.Kill(); throw 'Portable application test timed out' }
+        }
+        if (Test-Path 'qa/failure.txt') { Get-Content 'qa/failure.txt' }
+        if ($process.ExitCode -ne 0 -or -not (Test-Path 'qa/report.json')) { throw 'Portable application test failed' }
+        $result = Get-Content -Raw 'qa/report.json' | ConvertFrom-Json
+        if ($result.version -ne '1.1' -or $result.application_code -notlike '*_internal*splattricia*') {
+          throw 'The EXE did not load the new application code'
+        }
+        Get-Content 'qa/report.json'
+    - name: Play packaged AVIF in the installed browser
+      run: |
+        python -m pip install playwright
+        python scripts/check_browser_animations.py qa --output qa/browser-animations.json
+        if ($LASTEXITCODE -ne 0) { throw 'Browser animation checks failed' }
+    - name: Preserve GUI screenshots and test report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: SplatTricia-1.1-Release-QA
+        path: qa/
+        if-no-files-found: ignore
+    - name: Package and verify unchanged runtime ZIPs
+      run: python scripts/assemble_color_update.py package
+    - name: Stage the final release archives
+      id: archives
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: stage
+        app: SplatTricia
+        packages: publish
+        roots: publish
+    - name: Keep the exact release input
+      id: handoff
+      uses: actions/upload-artifact@v4
+      with:
+        name: desktop-input-release-${{ github.run_attempt }}
+        path: .release-ui/handoff.tar
+        include-hidden-files: true
+        if-no-files-found: error
+        compression-level: 0
+        retention-days: 1
+  release-desktop:
+    needs: release-archives
+    if: needs.release-archives.outputs.bundle != ''
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.release-archives.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.release-archives.outputs.artifact_name }}
+        path: .release-ui
+    - uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: native
+        app: SplatTricia
+        target: ${{ matrix.target }}
+        sha256: ${{ needs.release-archives.outputs.sha256 }}
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: desktop-evidence-release-${{ matrix.target }}-${{ github.run_attempt }}
+        path: desktop-evidence
+        if-no-files-found: error
+        retention-days: 7
+  release:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    needs:
+    - release-archives
+    - release-desktop
+    if: success() && needs.release-desktop.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.release-archives.outputs.artifact_name }}
+        path: .release-ui
+    - name: Restore the archives that passed native checks
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: restore
+        app: SplatTricia
+        sha256: ${{ needs.release-archives.outputs.sha256 }}
+    - name: Update existing stable release after package and browser checks
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        if ($env:GITHUB_EVENT_NAME -eq 'push' -and $env:GITHUB_REF_NAME -eq 'main' -and (git log -1 --format=%s) -eq 'Refresh SplatTricia 1.1 application dialogs') {
+          python scripts/publish_title_bar_update.py --root publish --config .github/dialog-update.json
+        } else {
+          python scripts/publish_color_update.py --root publish --config .github/color-update.json
+        }
+        if ($LASTEXITCODE -ne 0) { throw 'Existing release update failed' }
 
-  installation:
+  installation-archives:
     if: github.event_name == 'push' && github.event.head_commit.message == 'Update the installation guide in the SplatTricia 1.1 download'
     runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      artifact_name: desktop-input-installation-${{ github.run_attempt }}
+      matrix: ${{ steps.archives.outputs.matrix }}
+      sha256: ${{ steps.archives.outputs.sha256 }}
+      bundle: ${{ steps.handoff.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Update the guide in the existing application archive
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download v1.1 -p 'SplatTricia_1.1.zip' -p '*SHA256SUMS.txt' -D original
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v1.1" > release.json
-          python scripts/update_installation_archive.py
-          python scripts/publish_color_update.py --root publish --config package-update.json
+    - uses: actions/checkout@v4
+    - name: Prepare the final portable archives
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh release download v1.1 -p 'SplatTricia_1.1.zip' -p '*SHA256SUMS.txt' -D original
+        gh api "repos/$GITHUB_REPOSITORY/releases/tags/v1.1" > release.json
+        python scripts/update_installation_archive.py
+    - name: Stage the final release archives
+      id: archives
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: stage
+        app: SplatTricia
+        packages: publish
+        roots: |-
+          publish
+          package-update.json
+    - name: Keep the exact release input
+      id: handoff
+      uses: actions/upload-artifact@v4
+      with:
+        name: desktop-input-installation-${{ github.run_attempt }}
+        path: .release-ui/handoff.tar
+        include-hidden-files: true
+        if-no-files-found: error
+        compression-level: 0
+        retention-days: 1
+  installation-desktop:
+    needs: installation-archives
+    if: needs.installation-archives.outputs.bundle != ''
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.installation-archives.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.installation-archives.outputs.artifact_name }}
+        path: .release-ui
+    - uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: native
+        app: SplatTricia
+        target: ${{ matrix.target }}
+        sha256: ${{ needs.installation-archives.outputs.sha256 }}
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: desktop-evidence-installation-${{ matrix.target }}-${{ github.run_attempt }}
+        path: desktop-evidence
+        if-no-files-found: error
+        retention-days: 7
+  installation:
+    runs-on: ubuntu-24.04
+    needs:
+    - installation-archives
+    - installation-desktop
+    if: success() && needs.installation-desktop.result == 'success'
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: ${{ needs.installation-archives.outputs.artifact_name }}
+        path: .release-ui
+    - name: Restore the archives that passed native checks
+      uses: muelli1975/StereoFine/.github/actions/release-desktop@6c6dfa45b6a77f258295b3be9251f1dd20f2b81d
+      with:
+        mode: restore
+        app: SplatTricia
+        sha256: ${{ needs.installation-archives.outputs.sha256 }}
+    - name: Update the guide in the existing application archive
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        python scripts/publish_color_update.py --root publish --config package-update.json
+
