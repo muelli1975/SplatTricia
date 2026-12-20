@@ -6,7 +6,8 @@ import threading
 import traceback
 import webbrowser
 from pathlib import Path
-from tkinter import filedialog, messagebox
+from tkinter import filedialog
+from . import app_dialogs as messagebox
 
 try:
     import customtkinter as ctk
@@ -60,6 +61,7 @@ class SplatTriciaApp(ctk.CTk):
         icon_path = self.app_dir / "assets" / "splattricia.ico"
         if icon_path.is_file():
             try:
+                self.iconbitmap(default=str(icon_path))
                 self.iconbitmap(str(icon_path))
             except Exception:
                 pass
@@ -1085,7 +1087,8 @@ class SplatTriciaApp(ctk.CTk):
             return
         if not messagebox.askyesno(
             self.tr("dialog.delete_temp_title"),
-            self.tr("dialog.delete_temp_confirm", path=temp_dir),
+            self.tr("dialog.delete_temp_confirm", path=temp_dir), parent=self,
+            language=self.translator.locale, action=("Temporäre Dateien löschen", "Delete temporary files"),
         ):
             return
         try:
@@ -1097,7 +1100,8 @@ class SplatTriciaApp(ctk.CTk):
     def _on_close(self) -> None:
         if self.is_running:
             if not messagebox.askyesno(
-                self.tr("dialog.close_title"), self.tr("dialog.close_running")
+                self.tr("dialog.close_title"), self.tr("dialog.close_running"), parent=self,
+                language=self.translator.locale, action=("Beenden und schließen", "Stop and close"),
             ):
                 return
             self.cancel_event.set()

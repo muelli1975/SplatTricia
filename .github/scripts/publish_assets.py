@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -50,6 +51,17 @@ pending = {}
 retired = {}
 promoted = {}
 old_body = release["body"] or ""
+# Replace only the hash cell in each of the three named package rows.
+assert tag == "v1.0"
+new_body = old_body
+for name in sorted(name for name in original if name.endswith(".zip")):
+    url = f"https://github.com/{repo}/releases/download/{tag}/{name}"
+    prefix = f"| [{name}]({url}) | `"
+    before = original[name]["digest"].split(":")[1]
+    after = digest(folder/name).split(":")[1] if (folder/name).is_file() else before
+    row = re.compile("^" + re.escape(prefix + before + "` |") + "(?=\r?$)", re.MULTILINE)
+    assert len(row.findall(new_body)) == 1, name
+    new_body = row.sub(lambda _: prefix + after + "` |", new_body)
 temporary = folder.parent / "release-stage"
 temporary.mkdir()
 try:
@@ -81,7 +93,14 @@ try:
         verify(final[path.name], digest(path))
     for name in original.keys() - pending.keys():
         verify(final[name], original[name]["digest"])
+    current = api(f"releases/{release['id']}")
+    assert current["body"] == old_body
+    if new_body != old_body:
+        api(f"releases/{release['id']}", "-X", "PATCH", "-f", f"body={new_body}")
+    assert api(f"releases/{release['id']}")["body"] == new_body
 except BaseException:
+    if new_body != old_body and api(f"releases/{release['id']}")["body"] == new_body:
+        api(f"releases/{release['id']}", "-X", "PATCH", "-f", f"body={old_body}")
     for name, new in reversed(list(promoted.items())):
         rename(new, name + ".pending-" + commit)
     for name, old in reversed(list(retired.items())):
@@ -99,4 +118,4 @@ for path in replacements:
     verify(final[path.name], digest(path))
 print(json.dumps({path.name: final[path.name]["digest"] for path in replacements}, indent=2))
 
-assert (api(f"releases/{release['id']}")["body"] or "") == old_body
+assert (api(f"releases/{release['id']}")["body"] or "") == new_body
