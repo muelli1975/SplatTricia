@@ -910,7 +910,7 @@ class SplatTriciaApp(ctk.CTk):
             return
         model_path = self.app_dir / "models" / DEFAULT_MODEL_NAME
         if not model_path.is_file():
-            if messagebox.askyesno(
+            if messagebox.ask_model_download(
                 self.tr("dialog.model_missing_title"),
                 self.tr("dialog.model_missing", path=model_path, model=DEFAULT_MODEL_NAME),
                 parent=self, language=self.translator.locale, action=("Modellseite öffnen", "Open model page"),
