@@ -243,6 +243,10 @@ def _run_checks(output_dir):
                     try:
                         check_opening(dialog, root / 'assets/splattricia.ico')
                         _settle(app)
+                        cancel, accept = dialog.cancel_button, dialog.apply_button
+                        assert cancel.winfo_rootx() + cancel.winfo_width() <= accept.winfo_rootx()
+                        assert cancel.tk_focusNext() == accept
+                        assert accept.cget("style") == "Primary.Dialog.TButton"
                         assert set(dialog.formats)=={'mp4','gif','avif','png'}
                         assert dialog.format_menu.cget('values')==list(dialog.formats.values())
                         assert dialog.cget('fg_color') == BG_MAIN

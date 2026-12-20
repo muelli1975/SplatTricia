@@ -2,13 +2,13 @@
   "repository": "muelli1975/SplatTricia",
   "tag": "v1.1",
   "branch": "main",
-  "previous_tag": "d6e94caabd850b60e4dcaa92f8dfabdc61fe3c25",
+  "previous_tag": "196b5e283356572e593ab67185c6bc1a8ac89f3e",
   "release_id": 413998834,
   "assets": {
-    "SplatTricia_1.1.zip": "sha256:58fa36b83c76014b688fd2c9eff398e81db8254db2807266b9d89c0927b0a270",
+    "SplatTricia_1.1.zip": "sha256:c6d371900db1dbbccfb969e12a624658266af909d27459182e731bd05e849d59",
     "SplatTricia_1.1_Runtime_1.zip": "sha256:f683d9fd1a6d08339004073e84d19e09cd90c9ee97d2c71162b4cf29df30cc35",
     "SplatTricia_1.1_Runtime_2.zip": "sha256:7cfa03d01433706345b95d9c04b819ea29381c2a0123a0b61f0b005cbfacb9be",
-    "SplatTricia_1.1_SHA256SUMS.txt": "sha256:1c1b2a6da3f3631d6c3c2722ebf96f4d87cdd6b895cd5c2259db00aa0444f198"
+    "SplatTricia_1.1_SHA256SUMS.txt": "sha256:1865346d2c79a48adcf73843a996f08b1d16356db2d77b8b9edf6a133468f40e"
   },
   "replace": [
     "SplatTricia_1.1.zip",

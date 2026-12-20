@@ -10,6 +10,29 @@ TEXT = '#f2f2f2'
 GOLD = '#c6a95e'
 
 
+def configure_dialog_styles(window):
+    style = ttk.Style(window)
+    # Native themes can ignore widget colors. Use clam elements only for
+    # these dialog controls, preserving the theme of the owner window.
+    for element, source in [('Dialog.border', 'Button.border'),
+                            ('Dialog.trough', 'Vertical.Scrollbar.trough'),
+                            ('Dialog.thumb', 'Vertical.Scrollbar.thumb')]:
+        if element not in style.element_names():
+            style.element_create(element, 'from', 'clam', source)
+    style.layout('Dialog.TButton', [('Dialog.border', {'sticky': 'nswe', 'children': [
+        ('Button.padding', {'sticky': 'nswe', 'children': [('Button.label', {'sticky': 'nswe'})]})]})])
+    style.configure('Dialog.TButton', background=SURFACE, foreground=TEXT, padding=(9, 5),
+                    bordercolor='#333333', lightcolor=SURFACE, darkcolor=SURFACE)
+    style.map('Dialog.TButton', background=[('active', '#282828')],
+              bordercolor=[('focus', GOLD), ('active', GOLD)])
+    style.layout('Dialog.Vertical.TScrollbar', [('Dialog.trough', {'sticky': 'ns', 'children': [
+        ('Dialog.thumb', {'expand': True, 'sticky': 'nswe'})]})])
+    style.configure('Dialog.Vertical.TScrollbar', troughcolor=SURFACE, background='#555555',
+                    bordercolor=PANEL, lightcolor='#555555', darkcolor='#555555',
+                    arrowcolor=TEXT, gripcount=0)
+    return style
+
+
 class ActionDialog(simpledialog.Dialog):
     def __init__(self, parent, title, message, action, cancel=None, *, entry=False, symbol=''):
         self.message = message
@@ -31,25 +54,7 @@ class ActionDialog(simpledialog.Dialog):
         master.configure(background=PANEL)
         self.resizable(False, False)
         width = min(self.winfo_pixels('300p'), self.winfo_screenwidth() - 70)
-        style = ttk.Style(self)
-        # Native themes can ignore widget colors. Use clam elements only for
-        # these dialog controls, preserving the theme of the owner window.
-        for element, source in [('Dialog.border', 'Button.border'),
-                                ('Dialog.trough', 'Vertical.Scrollbar.trough'),
-                                ('Dialog.thumb', 'Vertical.Scrollbar.thumb')]:
-            if element not in style.element_names():
-                style.element_create(element, 'from', 'clam', source)
-        style.layout('Dialog.TButton', [('Dialog.border', {'sticky': 'nswe', 'children': [
-            ('Button.padding', {'sticky': 'nswe', 'children': [('Button.label', {'sticky': 'nswe'})]})]})])
-        style.configure('Dialog.TButton', background=SURFACE, foreground=TEXT, padding=(9, 5),
-                        bordercolor='#333333', lightcolor=SURFACE, darkcolor=SURFACE)
-        style.map('Dialog.TButton', background=[('active', '#282828')],
-                  bordercolor=[('focus', GOLD), ('active', GOLD)])
-        style.layout('Dialog.Vertical.TScrollbar', [('Dialog.trough', {'sticky': 'ns', 'children': [
-            ('Dialog.thumb', {'expand': True, 'sticky': 'nswe'})]})])
-        style.configure('Dialog.Vertical.TScrollbar', troughcolor=SURFACE, background='#555555',
-                        bordercolor=PANEL, lightcolor='#555555', darkcolor='#555555',
-                        arrowcolor=TEXT, gripcount=0)
+        configure_dialog_styles(self)
         if self.symbol:
             tk.Label(master, text=self.symbol, background=PANEL, foreground=GOLD).pack(anchor='w', padx=12, pady=(8, 0))
         label = tk.Label(master, text=self.message, justify='left', anchor='w', wraplength=width,

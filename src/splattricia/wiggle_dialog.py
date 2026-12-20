@@ -2,11 +2,14 @@ from __future__ import annotations
 
 from dataclasses import replace
 from pathlib import Path
+from tkinter import ttk
 import customtkinter as ctk
+
+from .app_dialogs import configure_dialog_styles
 
 from .export_options import WiggleOptions
 from .theme import (BG_MAIN, INPUT_BG, PANEL, PANEL_HOVER, BORDER, TEXT,
-                    TEXT_MUTED, TEXT_DISABLED, BUTTON_BG, BUTTON_HOVER,
+                    TEXT_MUTED, TEXT_DISABLED, START_TEXT, START_BORDER, START_HOVER_BG, START_HOVER_TEXT,
                     FONT_FAMILY, RADIUS_CONTROL)
 
 
@@ -62,15 +65,30 @@ class WiggleDialog(ctk.CTkToplevel):
         self.error.grid(row=6, column=0, columnspan=2, sticky="ew", padx=20, pady=(4, 0))
         buttons = ctk.CTkFrame(self, fg_color="transparent")
         buttons.grid(row=7, column=0, columnspan=2, sticky="e", padx=20, pady=16)
-        for col, key, command in [(0, "wiggle.cancel", self.destroy), (1, "wiggle.apply", self._save)]:
-            button = ctk.CTkButton(buttons, text=self.tr(key), command=command, width=110,
-                                   fg_color=BUTTON_BG, hover_color=BUTTON_HOVER, text_color=TEXT,
-                                   border_width=1, border_color=BORDER, corner_radius=RADIUS_CONTROL)
-            button.grid(row=0, column=col, padx=(8, 0))
+        style = configure_dialog_styles(self)
+        primary = "Primary.Dialog.TButton"
+        style.configure(primary, foreground=START_TEXT, bordercolor=START_BORDER)
+        style.map(primary, foreground=[("active", START_HOVER_TEXT)],
+                  background=[("active", START_HOVER_BG)],
+                  bordercolor=[("focus", START_TEXT), ("active", START_TEXT)])
+        self.cancel_button = ttk.Button(buttons, text=self.tr("wiggle.cancel"),
+                                        command=self.destroy, style="Dialog.TButton")
+        self.apply_button = ttk.Button(buttons, text=self.tr("wiggle.apply"),
+                                       command=self._save, style=primary)
+        for column, button in enumerate((self.cancel_button, self.apply_button)):
+            button.grid(row=0, column=column, padx=(8, 0), sticky="ew")
+            for key in ("<Return>", "<KP_Enter>"):
+                button.bind(key, self._activate_button)
+        self.bind("<Escape>", lambda event: self.destroy())
         self.format_menu.set(self.formats[options.format])
         self._refresh()
         self.update_idletasks()
         self._activate()
+
+    @staticmethod
+    def _activate_button(event):
+        event.widget.invoke()
+        return "break"
 
     def _activate(self):
         if self.winfo_exists():
@@ -81,7 +99,7 @@ class WiggleDialog(ctk.CTkToplevel):
             self.update_idletasks()
             self.attributes("-alpha", 1)
             self.grab_set()
-            self.focus_set()
+            self.cancel_button.focus_set()
 
     def _capture(self):
         fmt = self.options.format
