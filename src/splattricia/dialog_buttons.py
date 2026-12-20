@@ -6,14 +6,19 @@ from tkinter import ttk
 def dialog_style(parent, source, ink=None, disabled_ink=None):
     styles = ttk.Style(parent)
     role = source or 'TButton'
-    # Freeze the original text palette independently of the focus border.
-    normal = ink or styles.lookup(role, 'foreground') or '#f2f2f2'
     disabled = disabled_ink or styles.lookup(role, 'foreground', ('disabled',)) or '#727272'
-    hover = normal if ink else styles.lookup(role, 'foreground', ('active',)) or normal
-    hover_bg = '#282828' if hover == normal else styles.lookup(role, 'background', ('active',)) or '#282828'
+    in_dialog = isinstance(parent.winfo_toplevel(), tk.Toplevel)
+    if in_dialog:
+        # Match the confirmation dialog, including when a primary action has focus.
+        normal = hover = ink or '#f2f2f2'
+        hover_bg = '#282828'
+    else:
+        normal = ink or styles.lookup(role, 'foreground') or '#f2f2f2'
+        hover = normal if ink else styles.lookup(role, 'foreground', ('active',)) or normal
+        hover_bg = '#282828' if hover == normal else styles.lookup(role, 'background', ('active',)) or '#282828'
     suffix = ''.join(format(c, '04x') for color in (normal, disabled, hover, hover_bg)
                      for c in parent.winfo_rgb(color))
-    name = 'DialogAction' + suffix + '.TButton'
+    name = ('DialogHoverAction' if in_dialog else 'DialogAction') + suffix + '.TButton'
     if 'DialogAction.border' not in styles.element_names():
         for part in ('border', 'padding', 'label'):
             styles.element_create('DialogAction.' + part, 'from', 'clam', 'Button.' + part)
@@ -27,8 +32,15 @@ def dialog_style(parent, source, ink=None, disabled_ink=None):
                      font=('Segoe UI', 10), width=-11, anchor='center', padding=(9, 5))
     edges = [('disabled', '#333333'), ('user1', '#333333'), ('focus', '#c6a95e'), ('!focus', '#333333')]
     surfaces = [('disabled', '#181818'), ('active', hover_bg), ('!active', '#181818')]
+    bevel = surfaces
+    if in_dialog:
+        # Keep the existing thin keyboard ring. Use RestoRenate's clam hover edge
+        # on all three border elements, including when a pointer click has focus.
+        edges = [('disabled', '#333333'), ('focus', '!user1', '#c6a95e'),
+                 ('active', '#9c7c38'), ('!active', '#333333')]
+        bevel = [('disabled', '#181818'), ('active', '#9c7c38'), ('!active', '#181818')]
     styles.map(name, bordercolor=edges, foreground=[('disabled', disabled), ('active', hover), ('!active', normal)],
-               background=surfaces, lightcolor=surfaces, darkcolor=surfaces)
+               background=surfaces, lightcolor=bevel, darkcolor=bevel)
     return name
 
 

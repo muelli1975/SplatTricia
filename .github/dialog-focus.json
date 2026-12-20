@@ -2,23 +2,22 @@
   "program": "SplatTricia",
   "version": "1.0",
   "modules": {
-    "splattricia.dialog_buttons": "src/splattricia/dialog_buttons.py",
-    "splattricia.app_dialogs": "src/splattricia/app_dialogs.py"
+    "splattricia.dialog_buttons": "src/splattricia/dialog_buttons.py"
   },
   "assets": {
-    "SplatTricia_1.0.zip": "sha256:725e84b0f79e8b31338f12ea6ba0e87ed04ea5701caf13e1346aeb29dd1b71af",
-    "SplatTricia_1.0_manifest.json": "sha256:36afd015925218c3f46528b86c97c62b57084f7d03eaf1fe68069fd92054cb8d",
+    "SplatTricia_1.0.zip": "sha256:650def29532fb5650d032f4f3242e314a1356602c2d63e14f821c2ec261c3092",
+    "SplatTricia_1.0_manifest.json": "sha256:336235cac4551a62cce8ca2f3b2d7b16f807de2b767284c6eb0561553b4a5f15",
     "SplatTricia_1.0_Runtime_1.zip": "sha256:a9919823ffe660c8112ce569f897a044a5e5619e407a913e9e32730660c9ca23",
     "SplatTricia_1.0_Runtime_2.zip": "sha256:7cfa03d01433706345b95d9c04b819ea29381c2a0123a0b61f0b005cbfacb9be",
-    "SplatTricia_1.0_SHA256SUMS.txt": "sha256:e3d9c9f73c476af0013e38343543d9395eca678c081c1bfce29e893321c0417c"
+    "SplatTricia_1.0_SHA256SUMS.txt": "sha256:26e657a14261c15484588a51f75635416f0bac15af43d1ea810d55a3dca325e8"
   },
   "archives": [
     "SplatTricia_1.0.zip"
   ],
   "windows": "SplatTricia_1.0.zip",
   "baseline": {
-    "splattricia.app_dialogs": [
-      "2f18f4cefeac73651c98302815b9d3baf2a007d2d97b24e0862c9d337d5d9381"
+    "splattricia.dialog_buttons": [
+      "5fd78f04b6c430aed265199eb1c39801a8f22f151ec5a838dfb55d47af7061ca"
     ]
   }
 }
