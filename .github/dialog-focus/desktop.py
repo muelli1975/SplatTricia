@@ -95,12 +95,22 @@ def snap(w,stem,slot,rows):
     assert rects,(slot,'no button',image.size)
     bottom=rects[-1][1]
     rects=[rect for rect in rects if abs(rect[1]-bottom)<=4]
+    border_rows={}
+    for rect in rects:
+        x,y,width,height=rect
+        data=np.asarray(image)
+        found=[]
+        for yy in range(max(y-3,0),y+3):
+            strip=data[yy,x+4:x+width-4]
+            if any(np.all(strip==rgb,axis=1).mean()>.8 for rgb in ([51,51,51],[198,169,94])):found.append(yy)
+        assert found,(slot,rect,'no border in resting image')
+        border_rows[rect]=found[0]
     def ring(pic, rect):
         x,y,width,height=rect
         data=np.asarray(pic)
         # The detected rectangle starts at the fill, one pixel inside the clam border.
         # Measure the actual outer edge independently of the original hover fill.
-        edge = data[y-1, x+3:x+width-3]
+        edge = data[border_rows[rect], x+3:x+width-3]
         matches = lambda rgb: np.all(edge == rgb, axis=1).mean() > .8
         assert matches([51,51,51]) or matches([198,169,94]), (slot,rect,'unknown edge',edge[len(edge)//2])
         return matches([198,169,94])
@@ -223,6 +233,16 @@ def run(repo,tag,parts):
             elif repo=='Dreamhild':
                 area('Download',['Start'])
                 assert any(r['slot']=='Download' and r['title'] in ('Download erforderlich','Download required') for r in records),records
+                cache=None
+                assert click(['Prompt'])
+                pos=position(scans(main),['Fooocus-Stile','Fooocus styles','Fooocus'])
+                assert pos,('Fooocus menu entry',scans(main))
+                xyclick(*pos);win=waitlook(child,4);assert win and 'fooocus' in title(win).lower()
+                labels=scans(win)
+                cancel=position(labels,['Abbrechen','Cancel'])
+                apply=position(labels,['Stil übernehmen','Stil ubernehmen','Apply style'])
+                assert cancel and apply and cancel[0]<apply[0],labels
+                snap(win,stem,'Fooocus',records);close(win)
             elif repo in ('Wigglinde','SplatTricia'):
                 area('Modellhinweis' if repo=='SplatTricia' else 'Hinweis',['Start','Starten','Verarbeitung starten','Diagnose'])
             elif repo=='AnaChroma':
