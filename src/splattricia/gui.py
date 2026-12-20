@@ -846,7 +846,7 @@ class SplatTriciaApp(ctk.CTk):
         model_path = self.app_dir / "models" / DEFAULT_MODEL_NAME
         if not model_path.is_file():
             from . import app_dialogs
-            if app_dialogs.askyesno(
+            if app_dialogs.ask_model_download(
                 self.tr("dialog.model_missing_title"),
                 self.tr("dialog.model_missing", path=model_path, model=DEFAULT_MODEL_NAME),
                 parent=self, language=self.translator.locale, action=("Modellseite öffnen", "Open model page"),

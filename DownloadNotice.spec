@@ -15,7 +15,7 @@ old = archive.open_embedded_archive('PYZ.pyz')
 entries = []
 code = {}
 for name, item in old.toc.items():
-    if name == 'splattricia.gui':
+    if name in ('splattricia.gui', 'splattricia.app_dialogs'):
         continue
     kind = item[0]
     source = '-' if kind == 3 else ('__init__.py' if kind == 1 else 'module.py')
