@@ -79,7 +79,7 @@ def position(rows,labels,last=False):
             return a[1]+a[3]*frac,a[2]+a[4]/2
 def snap(w,stem,slot,rows):
     if slot=='main':return
-    user.SetForegroundWindow(W.HWND(w));user.SetCursorPos(4,4);time.sleep(.45)
+    user.SetForegroundWindow(W.HWND(w));user.SetCursorPos(geometry(w)[0]+10,geometry(w)[1]+43);time.sleep(.45)
     frame=lambda:ImageGrab.grab(geometry(w)).convert('RGB')
     image=frame()
     prefix=OUT/(stem+'_'+slot)
@@ -118,23 +118,52 @@ def snap(w,stem,slot,rows):
         active=[i for i,r in enumerate(rects) if ring(pic,r)]
         assert len(active)<=1,('two focus borders',rects,active)
         return active[0] if active else None
+    def check_edges(pic, focused, hovered=None):
+        data = np.asarray(pic)
+        for i, rect in enumerate(rects):
+            x, y, width, height = rect
+            top = border_rows[rect]
+            inset = y-top
+            left, right, bottom = x-inset, x+width-1+inset, y+height-1+inset
+            def check_ring(offset, rgb):
+                sides=(data[top+offset,left+6:right-5], data[bottom-offset,left+6:right-5],
+                       data[top+5:bottom-4,left+offset], data[top+5:bottom-4,right-offset])
+                assert all(np.all(side==rgb,axis=1).mean()>.95 for side in sides), (slot,i,focused,hovered,offset,rgb)
+            check_ring(0,[198,169,94] if i==focused else [156,124,56] if i==hovered else [51,51,51])
+            if i==hovered:
+                check_ring(1,[156,124,56])
+    def verify_surface(pic,rect,fill):
+        x,y,width,height=rect
+        data=np.asarray(pic)[y+4:y+height-4,x+4:x+width-4]
+        assert np.all(data==fill,axis=2).mean()>.40,(stem,slot,rect,'wrong button fill',fill)
+        assert np.all(data==[242,242,242],axis=2).any(),(stem,slot,rect,'light lettering missing')
+        assert not np.all(data==[198,169,94],axis=2).any(),(stem,slot,rect,'gold inside button')
+    enabled={i for i,(x,y,ww,hh) in enumerate(rects)
+             if np.all(np.asarray(image)[y+4:y+hh-4,x+4:x+ww-4]==[242,242,242],axis=2).any()}
+    assert enabled,(slot,'no enabled actions')
     # Tab moves rather than fabricating a window state.
     visited=set()
     for attempt in range(110):
         pic=frame();idx=focus_index(pic)
         if idx is not None and idx not in visited:
             visited.add(idx);pic.save(str(prefix)+'_Tastatur'+str(idx)+'.png')
-            for other in {idx,(idx+1)%len(rects)}:
+            verify_surface(pic,rects[idx],[24,24,24])
+            for other in enabled:
                 x,y,width,height=rects[other]
                 origin=geometry(w);user.SetCursorPos(origin[0]+x+width//2,origin[1]+y+height//2)
                 time.sleep(.16);hover=frame()
-                assert focus_index(hover)==idx,('hover changed border',slot,idx,other)
+                check_edges(hover,idx,other)
+                verify_surface(hover,rects[other],[40,40,40])
+                if other!=idx:verify_surface(hover,rects[idx],[24,24,24])
                 assert geometry(w)==origin
                 hover.save(str(prefix)+'_Fokus'+str(idx)+'_Maus'+str(other)+'.png')
-            user.SetCursorPos(4,4);time.sleep(.12)
-        if len(visited)==len(rects):break
+            user.SetCursorPos(geometry(w)[0]+10,geometry(w)[1]+43);time.sleep(.12)
+            check_edges(frame(),idx)
+        if visited==enabled:break
         key(9);time.sleep(.05)
-    assert visited,(stem,slot,'no full keyboard focus outline',rects)
+    assert visited==enabled,(stem,slot,'keyboard coverage',visited,enabled)
+    if slot in ('Vorabladen','Preseteditor','Ausgabeverfahren','Preset') and not (slot=='Vorabladen' and stem.startswith('Scalerina')):
+        assert len(rects)-1 in visited,(stem,slot,'primary button not exercised')
     if slot in ('Download','Modellhinweis') and len(rects)==2:
         assert len(visited)==2,(stem,slot,'actions not reachable')
         for x,y,width,height in rects:
