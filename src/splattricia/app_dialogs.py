@@ -25,6 +25,12 @@ class ActionDialog(simpledialog.Dialog):
                 previous.grab_set()
 
     def body(self, master):
+        if self.tk.call("tk", "windowingsystem") == "win32":
+            root = self._root()
+            app_dir = getattr(root, "app_dir", None)
+            if app_dir is not None:
+                self.iconbitmap(str(app_dir / "assets/splattricia.ico"))
+        refresh_download_caption(self)
         self.configure(background=PANEL)
         master.configure(background=PANEL)
         self.resizable(False, False)
@@ -157,9 +163,7 @@ def refresh_download_caption(window):
 
 class ManualDownloadNotice(ActionDialog):
     def body(self, master):
-        widget = super().body(master)
-        refresh_download_caption(self)
-        return widget
+        return super().body(master)
 
 
 def ask_model_download(title, message, *, parent, language, action):

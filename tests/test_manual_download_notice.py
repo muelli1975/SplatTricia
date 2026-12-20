@@ -92,6 +92,7 @@ def check_opening(window, icon_path):
 if __name__ == '__main__':
     root = tk.Tk()
     icon = Path(__file__).resolve().parents[1] / "assets/splattricia.ico"
+    root.app_dir = icon.parent.parent
     root.iconbitmap(default=str(icon))
     root.update()
     for lang in ('de', 'en'):
