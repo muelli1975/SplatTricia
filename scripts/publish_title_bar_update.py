@@ -116,12 +116,13 @@ def main():
             tag_moved = True
         # Keep the existing release prose. Only refresh existing hash/source references.
         body = Path(config["notes_file"]).read_text(encoding="utf-8") if config.get("notes_file") else old_body
-        for name, item in files.items():
-            body = body.replace(assets[name]['digest'].split(':')[-1], item['digest'].split(':')[-1])
-        if config.get('release_note'):
-            body = body.rstrip() + '\n\n' + config['release_note'] + '\n'
-        api('/releases/' + str(release['id']), 'PATCH', {'body': body, 'target_commitish': sha})
-        notes_updated = True
+        if not config.get('preserve_release_body'):
+            for name, item in files.items():
+                body = body.replace(assets[name]['digest'].split(':')[-1], item['digest'].split(':')[-1])
+            if config.get('release_note'):
+                body = body.rstrip() + '\n\n' + config['release_note'] + '\n'
+            api('/releases/' + str(release['id']), 'PATCH', {'body': body, 'target_commitish': sha})
+            notes_updated = True
         final = api('/releases/tags/' + tag)
         final_assets = {a['name']: a for a in final['assets']}
         assert final['body'] == body and not final['draft'] and current_tag() == sha

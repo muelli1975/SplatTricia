@@ -2,13 +2,13 @@
   "repository": "muelli1975/SplatTricia",
   "tag": "v1.1",
   "branch": "main",
-  "previous_tag": "c6be12475caa279d3c964c981284f7cca4b565e1",
+  "previous_tag": "decc2e9372dbfb6123055d1cc11d3bdac8735c9e",
   "release_id": 413998834,
   "assets": {
-    "SplatTricia_1.1.zip": "sha256:7bfce80a8daac5395786f14cdf626dd325e6ef41bad02ad495769e9c225cfa29",
+    "SplatTricia_1.1.zip": "sha256:b1dbb01b0c1fc673676d7bc447f863ca3a7257c79d55288c5047e3ccd77f53bf",
     "SplatTricia_1.1_Runtime_1.zip": "sha256:f683d9fd1a6d08339004073e84d19e09cd90c9ee97d2c71162b4cf29df30cc35",
     "SplatTricia_1.1_Runtime_2.zip": "sha256:7cfa03d01433706345b95d9c04b819ea29381c2a0123a0b61f0b005cbfacb9be",
-    "SplatTricia_1.1_SHA256SUMS.txt": "sha256:5a268ee08c010a6856047c89fe1cd7aa164cccbcd6dce93bfe15c0c5913d49f9"
+    "SplatTricia_1.1_SHA256SUMS.txt": "sha256:44169de341247428ccd564528fd74fd79db9c636dc3bc969e88fc41143d98556"
   },
   "replace": [
     "SplatTricia_1.1.zip",
@@ -16,5 +16,5 @@
   ],
   "checksums": "SplatTricia_1.1_SHA256SUMS.txt",
   "release_note": "",
-  "notes_file": "docs/releases/1.1.md"
+  "preserve_release_body": true
 }

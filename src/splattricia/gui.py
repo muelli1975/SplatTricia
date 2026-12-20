@@ -4,6 +4,7 @@ import queue
 import sys
 import threading
 import traceback
+import webbrowser
 from pathlib import Path
 from tkinter import filedialog
 from splattricia import app_dialogs as messagebox
@@ -909,10 +910,12 @@ class SplatTriciaApp(ctk.CTk):
             return
         model_path = self.app_dir / "models" / DEFAULT_MODEL_NAME
         if not model_path.is_file():
-            messagebox.showerror(
+            if messagebox.askyesno(
                 self.tr("dialog.model_missing_title"),
                 self.tr("dialog.model_missing", path=model_path, model=DEFAULT_MODEL_NAME),
-            )
+                parent=self, language=self.translator.locale, action=("Modellseite öffnen", "Open model page"),
+            ):
+                webbrowser.open("https://github.com/apple-aiml-research/ml-sharp")
             return
 
         config = ProcessingConfig(
