@@ -1,0 +1,56 @@
+name: Verify and refresh the SplatTricia 1.0 manual model notice
+on:
+  push:
+    branches: [maintenance/download-dialogs-1.0]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: gh release download v1.0 -D base
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: python scripts/refresh_notice.py prepare
+      - run: python -m pip install PyInstaller==6.22.0
+      - run: python -m PyInstaller --noconfirm --clean --distpath rebuilt DownloadNotice.spec
+      - name: Check the rebuilt executable with the original runtime
+        shell: pwsh
+        run: |
+          Copy-Item -Force rebuilt/SplatTricia/SplatTricia.exe portable/SplatTricia/SplatTricia.exe
+          $p = Start-Process portable/SplatTricia/SplatTricia.exe -ArgumentList '--smoke-test' -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'Smoke test timed out' }
+          if ($p.ExitCode -ne 0) { throw 'Application startup failed' }
+      - run: python scripts/refresh_notice.py package
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-notice
+          path: |
+            candidates/
+            release-plan.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-notice
+      - run: python .github/scripts/publish_assets.py v1.0 release-plan.json candidates
+        env:
+          GH_TOKEN: ${{ github.token }}

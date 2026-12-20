@@ -1,0 +1,15 @@
+{
+  "1.1": {
+    "SplatTricia_1.1_Runtime_2.zip": "7cfa03d01433706345b95d9c04b819ea29381c2a0123a0b61f0b005cbfacb9be",
+    "SplatTricia_1.1_Runtime_1.zip": "f683d9fd1a6d08339004073e84d19e09cd90c9ee97d2c71162b4cf29df30cc35",
+    "SplatTricia_1.1.zip": "b1dbb01b0c1fc673676d7bc447f863ca3a7257c79d55288c5047e3ccd77f53bf",
+    "SplatTricia_1.1_SHA256SUMS.txt": "44169de341247428ccd564528fd74fd79db9c636dc3bc969e88fc41143d98556"
+  },
+  "1.0": {
+    "SplatTricia_1.0.zip": "e1bc1fb89ca3e36890de38bf754790fc754a0f442b7fe780cc87e4cec75c820b",
+    "SplatTricia_1.0_Runtime_1.zip": "5a6e78810af48108d4cc70328b3b22958a1d259329b8c4b190e341139bc3b7d3",
+    "SplatTricia_1.0_Runtime_2.zip": "7cfa03d01433706345b95d9c04b819ea29381c2a0123a0b61f0b005cbfacb9be",
+    "SplatTricia_1.0_manifest.json": "07456faef29ecbb69251efc47de12474f0d02238a4721913ec848adf74e151b0",
+    "SplatTricia_1.0_SHA256SUMS.txt": "ed68ad5cabcdcfd7335e3f2e2855329e510dc4d586221c432ec67ecfa6a71212"
+  }
+}
