@@ -47,6 +47,9 @@ ERROR_LOG_NAME = "splattricia_error.log"
 class SplatTriciaApp(ctk.CTk):
     def __init__(self, app_dir: Path) -> None:
         super().__init__()
+        if sys.platform == "win32":
+            self.withdraw()
+            self.attributes("-alpha", 0.0)
         self.app_dir = app_dir
         self.settings_path = app_dir / "settings.json"
         self.settings = load_settings(self.settings_path)
@@ -98,6 +101,14 @@ class SplatTriciaApp(ctk.CTk):
         self._update_window_position_label()
         self.protocol("WM_DELETE_WINDOW", self._on_close)
         self.after(50, self._poll_ui_queue)
+
+        if sys.platform == "win32":
+            # Realize the client area and lay out its children before the first visible frame.
+            self.deiconify()
+            self.update()
+            if self.tk.call("info", "commands", str(self)):
+                self.update_idletasks()
+                self.attributes("-alpha", 1.0)
 
     def _build_layout(self) -> None:
         self.grid_columnconfigure(0, weight=1)
