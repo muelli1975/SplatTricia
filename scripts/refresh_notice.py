@@ -46,6 +46,14 @@ def package():
         name = f'_internal/splattricia/locales/{lang}.json'
         changed['SplatTricia/'+name] = APP/name
     original_files = dict(manifest['files'])
+    changed = {key: path for key, path in changed.items()
+               if original_files.get(key) != digest(path)}
+    # All three members were already added or modified by the published manual
+    # notice. Its baseline-relative count therefore stays the same on this update.
+    assert set(changed) <= {'SplatTricia/SplatTricia.exe',
+                            'SplatTricia/source/src/splattricia/gui.py',
+                            'SplatTricia/source/src/splattricia/app_dialogs.py'}
+    assert set(changed) <= original_files.keys()
     replaced = []
     for item in manifest['packages']:
         name = item['name']
@@ -71,9 +79,6 @@ def package():
         item.update(sha256=digest(new), size=new.stat().st_size)
         assert item['size'] < 2**31
         replaced.append(name)
-    added = set(changed) - set(original_files)
-    manifest['added_files'].extend(sorted(added))
-    manifest['unchanged_files'] -= sum(original_files[n] != manifest['files'][n] for n in changed if n in original_files)
     (OUT/MANIFEST).write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     sums = [(a['name'],a['sha256']) for a in manifest['packages']] + [(MANIFEST,digest(OUT/MANIFEST))]
     (OUT/SUMS).write_text(''.join(f'{value}  {name}\n' for name,value in sums),encoding='ascii')
