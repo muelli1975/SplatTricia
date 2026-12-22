@@ -11,7 +11,7 @@ GOLD = '#c6a95e'
 
 
 class ActionDialog(simpledialog.Dialog):
-    action_button = staticmethod(ttk.Button)
+    action_button = staticmethod(DialogButton)
 
     def __init__(self, parent, title, message, action, cancel=None, *, entry=False, symbol=''):
         self.message = message
