@@ -31,6 +31,12 @@ class DialogTest(unittest.TestCase):
                 def action(dialog):
                     cancel = dialog.initial_focus
                     accept = cancel.master.children['accept']
+                    from splattricia.dialog_buttons import DialogButton
+                    for button in (cancel, accept):
+                        self.assertIsInstance(button, DialogButton)
+                        style = tk.ttk.Style(button)
+                        for state, edge in [('active', '#9c7c38'), ('focus', '#c6a95e')]:
+                            self.assertEqual(style.lookup(button['style'], 'bordercolor', (state,)), edge)
                     self.assertEqual(cancel['text'], cancelled)
                     self.assertEqual(accept['text'], approved)
                     (accept if confirm else cancel).invoke()

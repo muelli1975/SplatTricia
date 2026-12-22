@@ -1,4 +1,5 @@
 """Small application dialogs with explicit actions and native modal keyboard handling."""
+from .dialog_buttons import DialogButton
 import sys
 import tkinter as tk
 from tkinter import font, simpledialog, ttk
@@ -34,6 +35,8 @@ def configure_dialog_styles(window):
 
 
 class ActionDialog(simpledialog.Dialog):
+    action_button = staticmethod(DialogButton)
+
     def __init__(self, parent, title, message, action, cancel=None, *, entry=False, symbol=''):
         self.message = message
         self.action_text = action
@@ -85,9 +88,9 @@ class ActionDialog(simpledialog.Dialog):
         actions = tk.Frame(self, background=PANEL)
         actions.pack(anchor='e', padx=17, pady=(4, 14))
         if self.cancel_text:
-            cancel = ttk.Button(actions, name='cancel', text=self.cancel_text, command=self.cancel, style='Dialog.TButton')
+            cancel = self.action_button(actions, name='cancel', text=self.cancel_text, command=self.cancel, style='Dialog.TButton')
             cancel.pack(side='left', padx=(0, 8))
-        accept = ttk.Button(actions, name='accept', text=self.action_text, command=self.ok, style='Dialog.TButton')
+        accept = self.action_button(actions, name='accept', text=self.action_text, command=self.ok, style='Dialog.TButton')
         accept.pack(side='left')
         for button in actions.winfo_children():
             for key in ('<Return>', '<KP_Enter>'):
@@ -154,6 +157,10 @@ def refresh_download_caption(window):
 
 
 class ManualDownloadNotice(ActionDialog):
+    @staticmethod
+    def action_button(parent, **options):
+        return DialogButton(parent, **options)
+
     def body(self, master):
         widget = super().body(master)
         refresh_download_caption(self)
