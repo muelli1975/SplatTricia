@@ -2,14 +2,13 @@ from __future__ import annotations
 
 from dataclasses import replace
 from pathlib import Path
-from tkinter import ttk
 import customtkinter as ctk
 
-from .app_dialogs import configure_dialog_styles
+from .dialog_buttons import DialogButton
 
 from .export_options import WiggleOptions
 from .theme import (BG_MAIN, INPUT_BG, PANEL, PANEL_HOVER, BORDER, TEXT,
-                    TEXT_MUTED, TEXT_DISABLED, START_TEXT, START_BORDER, START_HOVER_BG, START_HOVER_TEXT,
+                    TEXT_MUTED, TEXT_DISABLED,
                     FONT_FAMILY, RADIUS_CONTROL)
 
 
@@ -65,16 +64,10 @@ class WiggleDialog(ctk.CTkToplevel):
         self.error.grid(row=6, column=0, columnspan=2, sticky="ew", padx=20, pady=(4, 0))
         buttons = ctk.CTkFrame(self, fg_color="transparent")
         buttons.grid(row=7, column=0, columnspan=2, sticky="e", padx=20, pady=16)
-        style = configure_dialog_styles(self)
-        primary = "Primary.Dialog.TButton"
-        style.configure(primary, foreground=START_TEXT, bordercolor=START_BORDER)
-        style.map(primary, foreground=[("active", START_HOVER_TEXT)],
-                  background=[("active", START_HOVER_BG)],
-                  bordercolor=[("focus", START_TEXT), ("active", START_TEXT)])
-        self.cancel_button = ttk.Button(buttons, text=self.tr("wiggle.cancel"),
-                                        command=self.destroy, style="Dialog.TButton")
-        self.apply_button = ttk.Button(buttons, text=self.tr("wiggle.apply"),
-                                       command=self._save, style=primary)
+        self.cancel_button = DialogButton(buttons, text=self.tr("wiggle.cancel"),
+                                        command=self.destroy)
+        self.apply_button = DialogButton(buttons, text=self.tr("wiggle.apply"),
+                                       command=self._save)
         for column, button in enumerate((self.cancel_button, self.apply_button)):
             button.grid(row=0, column=column, padx=(8, 0), sticky="ew")
             for key in ("<Return>", "<KP_Enter>"):
