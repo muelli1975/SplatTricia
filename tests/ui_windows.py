@@ -13,6 +13,8 @@ unpack=Path('ui-unpacked').resolve()
 with zipfile.ZipFile(archive) as z:z.extractall(unpack)
 exe,=[p for p in unpack.rglob(APP+'.exe') if '_internal' not in p.parts]
 sha=hashlib.file_digest(exe.open('rb'),'sha256').hexdigest()
+if os.getenv('REVIEW_SHA'):
+    assert sha==os.environ['REVIEW_SHA']
 print('FROZEN',exe,sha,flush=True)
 u.MonitorFromWindow.restype=W.HANDLE
 def monitor(hwnd):
@@ -104,6 +106,10 @@ def run(dpi,lang):
                 press(dh,27)
                 time.sleep(.4)
                 result['escape']=not u.IsWindowVisible(dh)
+            if os.getenv('REVIEW_SHA'):
+                from ui_review import check
+                try:check(h,result,windows,proc,out,name,press,APP)
+                except Exception:result['review_error']=traceback.format_exc()
             result['responsive']=not u.IsHungAppWindow(h)
         return result
     finally:
