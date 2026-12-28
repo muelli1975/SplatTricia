@@ -1,4 +1,4 @@
-SplatTricia 1.1
+SplatTricia 1.2
 =================
 
 SplatTricia is a local Windows tool for automatically converting individual 2D

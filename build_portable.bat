@@ -3,7 +3,7 @@ setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 
 set "APP_NAME=SplatTricia"
-set "VERSION=1.1"
+set "VERSION=1.2"
 set "PYTHON=%CD%\venv\Scripts\python.exe"
 set "PYINSTALLER=%CD%\venv\Scripts\pyinstaller.exe"
 set "DIST_DIR=%CD%\dist\%APP_NAME%"

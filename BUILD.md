@@ -1,4 +1,4 @@
-# SplatTricia 1.1 build notes
+# SplatTricia 1.2 build notes
 
 SplatTricia is developed and built on Windows. The release is intentionally a
 portable onedir application; users do not need a Python installation.
@@ -64,7 +64,7 @@ The script:
 6. generates the aggregated third-party `LICENSES.txt`;
 7. creates the `source` snapshot from an explicit allow-list;
 8. runs release verification;
-9. creates `SplatTricia_1.1.zip`.
+9. creates `SplatTricia_1.2.zip`.
 
 ## Source snapshot
 

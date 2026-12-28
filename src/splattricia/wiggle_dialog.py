@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from . import ui_ctk as ui_widgets
 from dataclasses import replace
 from pathlib import Path
 import customtkinter as ctk
@@ -48,10 +49,10 @@ class WiggleDialog(ctk.CTkToplevel):
                      dropdown_fg_color=INPUT_BG, dropdown_hover_color=PANEL_HOVER,
                      text_color=TEXT, dropdown_text_color=TEXT, text_color_disabled=TEXT_DISABLED,
                      corner_radius=RADIUS_CONTROL)
-        self.format_menu = ctk.CTkOptionMenu(self, values=list(self.formats.values()),
+        self.format_menu = ui_widgets.CTkOptionMenu(self, values=list(self.formats.values()),
                                             command=self._format_changed, **style)
-        self.size_menu = ctk.CTkOptionMenu(self, values=[], **style)
-        self.fps_menu = ctk.CTkOptionMenu(self, values=[], **style)
+        self.size_menu = ui_widgets.CTkOptionMenu(self, values=[], **style)
+        self.fps_menu = ui_widgets.CTkOptionMenu(self, values=[], **style)
         self.duration = ctk.CTkEntry(self, fg_color=INPUT_BG, border_color=BORDER, text_color=TEXT)
         self.duration.insert(0, f"{options.cycle_seconds:g}")
         self.cycles = ctk.CTkEntry(self, fg_color=INPUT_BG, border_color=BORDER, text_color=TEXT)

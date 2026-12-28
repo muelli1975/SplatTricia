@@ -1,4 +1,4 @@
-# SplatTricia 1.1 release checklist
+# SplatTricia 1.2 release checklist
 
 This checklist is intentionally short. It verifies the behaviours that matter
 for a stable release rather than repeating every development experiment.
@@ -8,7 +8,7 @@ for a stable release rather than repeating every development experiment.
 - `verify_release.py` passes.
 - `requirements-lock.txt` is regenerated from the release environment.
 - The portable build is produced by `build_portable.bat`.
-- The final ZIP is named `SplatTricia_1.1.zip`.
+- The final ZIP is named `SplatTricia_1.2.zip`.
 - The ZIP contains the `source` directory for the same source state.
 - `source\LICENSE.txt` is present and contains the SplatTricia MIT License.
 - `source\requirements-lock.txt` is present.

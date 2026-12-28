@@ -1,4 +1,4 @@
-SplatTricia 1.1
+SplatTricia 1.2
 =================
 
 SplatTricia ist ein lokales Windows-Werkzeug zur automatischen Konvertierung
