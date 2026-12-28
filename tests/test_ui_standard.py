@@ -64,10 +64,25 @@ class StandardTests(unittest.TestCase):
         root.update()
         before = button.winfo_geometry()
         for key in ("Return", "KP_Enter", "space"):
-            for _ in range(3):
-                button.event_generate("<KeyPress-" + key + ">")
-            button.event_generate("<KeyRelease-" + key + ">")
+            count = len(hits)
+            self.ui.action(button, "start")
+            if key == "KP_Enter" and root.tk.call("tk", "windowingsystem") == "win32":
+                # Both Enter keys use VK_RETURN. Only the keypad key has the
+                # extended bit, which Tk event_generate cannot set on Windows.
+                import ctypes
+                from ctypes import wintypes
+                post = ctypes.windll.user32.PostMessageW
+                post.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+                post.restype = wintypes.BOOL
+                for flags in (0x011C0001, 0x411C0001, 0x411C0001):
+                    self.assertTrue(post(button.winfo_id(), 0x0100, 0x0D, flags))
+                self.assertTrue(post(button.winfo_id(), 0x0101, 0x0D, 0xC11C0001))
+            else:
+                for _ in range(3):
+                    button.event_generate("<KeyPress-" + key + ">")
+                button.event_generate("<KeyRelease-" + key + ">")
             root.update()
+            self.assertEqual(len(hits) - count, 1, key)
         self.assertEqual(len(hits), 3)
         button.state(["disabled"])
         button.event_generate("<KeyPress-space>")
@@ -98,7 +113,7 @@ class StandardTests(unittest.TestCase):
             root.tk.call("ttk::combobox::Unpost", box)
         self.assertFalse(self.errors, self.errors)
 
-    def test_ctk_focus_hover_and_checkbox(self):
+    def test_widget_focus_hover_and_checkbox(self):
         try:
             import customtkinter as ctk
         except ImportError as exc:
