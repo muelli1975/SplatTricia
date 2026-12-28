@@ -26,7 +26,8 @@ def _ui04_probe(root):
         now=data['frames'][-1]['items']
         data['moved']=[key for key in old.keys()|now.keys() if old.get(key)!=now.get(key)]
         data['tk']=float(root.tk.call('tk','scaling'))
-        data['ctk']=root._get_widget_scaling() if hasattr(root,'_get_widget_scaling') else None
+        try:data["ctk"]=root._get_window_scaling()
+        except Exception:data["ctk"]=None
         data['title']=root.title()
         hwnd=user.GetAncestor(root.winfo_id(),2)
         data['dpi']=user.GetDpiForWindow(hwnd)
@@ -82,7 +83,7 @@ def _ui04_probe(root):
             button=choices[0]
             before=rect(button)
             tk.Misc.focus_force(button)
-            root.update_idletasks()
+            root.update()
             target=getattr(button,'_canvas',button)
             def state():
                 if isinstance(button,ttk.Button):
@@ -91,7 +92,7 @@ def _ui04_probe(root):
             data['probe']=[str(button),state()]
             for seq in ('<Enter>','<Leave>'):
                 target.event_generate(seq,x=5,y=5)
-                root.update_idletasks()
+                root.update()
                 data['probe'].append(state())
                 if before!=rect(button):data['problems'].append(['hover movement',str(button)])
             tk.Misc.focus_force(root)
