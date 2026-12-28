@@ -74,6 +74,23 @@ def check(h,result,windows,proc,out,name,press,app):
         u.SetCursorPos(2,2)
         cold=snap(None)
         result['hover']=[btn[1],rect(btn[2]),ImageChops.difference(base,hot).getbbox(),ImageChops.difference(cold,base).getbbox()]
+    for path, label, coords, disabled in buttons:
+        if label not in ("F1 · Bedienhilfe", "F1 · Controls"):
+            continue
+        result["help_button"] = [label, rect(coords)]
+        move(coords)
+        snap("help-hover")
+        if click(coords):
+            time.sleep(.65)
+            dlgs=[j for j in windows(proc.pid) if j[0]!=h and j[1]]
+            if dlgs:
+                dh,caption,_=dlgs[0]
+                result["help_click"]=[caption,box(dh)]
+                press(dh,27)
+                time.sleep(.35)
+                result["help_return"] = not u.IsWindowVisible(dh) and u.GetForegroundWindow()==h
+        u.SetCursorPos(2,2)
+        break
     fields=[(n,i) for n,i in enumerate(p['fields']) if seen(i[-1])]
     result['menus']=[]
     for n,i in fields:
@@ -90,7 +107,7 @@ def check(h,result,windows,proc,out,name,press,app):
         time.sleep(.75)
         dlgs=[j for j in windows(proc.pid) if j[0]!=h and j[1]]
         if dlgs:
-            dh,caption,_=dlgs[0]
+            dh,caption,_=max(dlgs,key=lambda j:(j[2][2]-j[2][0])*(j[2][3]-j[2][1]))
             bounds=box(dh)
             snap('dlg'+str(len(result['dialogs'])))
             press(dh,27)

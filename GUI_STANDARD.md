@@ -1,6 +1,6 @@
 # SplatTricia 1.2 · Entwicklungsstand
 
-Maßgeblich ist der [gemeinsame Gestaltungs- und Bedienstandard 0.4](https://github.com/muelli1975/StereoFine/blob/140a4b61a5b26b782615d330fef3ea610db3dd9f/docs/Gestaltungs-und-Bedienstandard_0.4.md). Die Fassung vom 28. Dezember 2026 legt insbesondere die Zustände für Hover, Tastaturfokus und gesperrte Aktionen fest. Sie ergänzt die bisherigen projektspezifischen Vorgaben.
+Maßgeblich ist der [gemeinsame Gestaltungs- und Bedienstandard 0.5](https://github.com/muelli1975/StereoFine/blob/7955dc621715d23aed3f9f96dd4a51ffbcc8724a/docs/Gestaltungs-und-Bedienstandard_0.5.md). Die Fassung vom 28. Dezember 2026 legt auch F1-Bedienhilfe, Fenstergrenzen, scrollbare Bereiche und lesbare Auswahlmarkierungen fest. Sie ergänzt die bisherigen projektspezifischen Vorgaben.
 
 ## Besonderheiten und Prüffälle
 

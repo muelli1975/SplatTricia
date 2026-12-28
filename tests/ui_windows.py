@@ -10,7 +10,8 @@ out=Path('ui-results').resolve()
 out.mkdir(exist_ok=True)
 archive,=Path('ui-package').glob('*.zip')
 unpack=Path('ui-unpacked').resolve()
-with zipfile.ZipFile(archive) as z:z.extractall(unpack)
+if not (unpack.exists() and os.environ.get("UI05_REUSE") == "1"):
+    with zipfile.ZipFile(archive) as z:z.extractall(unpack)
 exe,=[p for p in unpack.rglob(APP+'.exe') if '_internal' not in p.parts]
 sha=hashlib.file_digest(exe.open('rb'),'sha256').hexdigest()
 if os.getenv('REVIEW_SHA'):
@@ -106,7 +107,7 @@ def run(dpi,lang):
                 press(dh,27)
                 time.sleep(.4)
                 result['escape']=not u.IsWindowVisible(dh)
-            if os.getenv('REVIEW_SHA'):
+            if os.getenv('REVIEW_SHA') or os.getenv('UI05_REVIEW'):
                 from ui_review import check
                 try:check(h,result,windows,proc,out,name,press,APP)
                 except Exception:result['review_error']=traceback.format_exc()

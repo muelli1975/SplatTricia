@@ -1,4 +1,4 @@
-name: SplatTricia 1.2 · Windows UI 0.4 test only
+name: SplatTricia 1.2 · Windows UI 0.5 test only
 'on':
   push:
     branches:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   windows-test:
-    if: contains(github.event.head_commit.message, '[ui04-test]')
+    if: contains(github.event.head_commit.message, '[ui05-test]')
     runs-on: windows-2022
     timeout-minutes: 65
     env:
@@ -54,8 +54,13 @@ jobs:
         compression-level: 0
     - run: python -m pip install Pillow
       name: Set up desktop capture
+    - name: Normal EXE starts, restarts and repeated F1 in all three DPI modes
+      run: python tests/ui_launch.py SplatTricia 1.2
     - run: python tests/ui_windows.py SplatTricia 1.2
-      name: Exercise freshly extracted EXE in both languages at 96, 120 and 144 DPI
+      name: Check packaged EXE geometry, dialogs and interaction in both languages
+      env:
+        UI05_REUSE: '1'
+        UI05_REVIEW: '1'
     - uses: actions/upload-artifact@v4
       with:
         name: SplatTricia-1.2-Windows-UI-Checks

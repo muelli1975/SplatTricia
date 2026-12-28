@@ -10,7 +10,7 @@ ADAPTER = ROOT / "src/splattricia"
 
 class StandardTests(unittest.TestCase):
     def test_pinned_adapters(self):
-        for name, digest in {'ui_standard.py': '8b782b7d3ae011da81ac7cab3394893ba140e769d12f4370ed632835b963dc93', 'ui_ctk.py': '31e3e0441122efb616168635efc7298bb9dcf39db29f4ead33729ada13d4070b'}.items():
+        for name, digest in {'ui_standard.py': '6228c49e033d466605c673ab0eb713c4510cf86c18024349d207c1605d96e4d5', 'ui_ctk.py': '31e3e0441122efb616168635efc7298bb9dcf39db29f4ead33729ada13d4070b'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 
@@ -26,6 +26,15 @@ class StandardTests(unittest.TestCase):
         spec = spec_from_file_location("standard04", ADAPTER / "ui_standard.py")
         self.ui = module_from_spec(spec)
         spec.loader.exec_module(self.ui)
+
+    def test_work_area_includes_caption_and_taskbar(self):
+        for scale, bottom in ((1, 1032), (1.25, 1020), (1.5, 1008)):
+            bounds = (20, 10, 1920, bottom)
+            w, h, x, y = self.ui.fit_bounds(bounds, (1480, 980), scale, (24, 80))
+            self.assertGreaterEqual(x, 20)
+            self.assertGreaterEqual(y, 10)
+            self.assertLessEqual(x + round(w * scale) + 24, 1920)
+            self.assertLessEqual(y + round(h * scale) + 80, bottom)
 
     def test_single_border_and_precedence(self):
         colors = self.ui.colors
@@ -107,6 +116,8 @@ class StandardTests(unittest.TestCase):
             self.assertEqual(root.tk.call(lb, "get", 1), "✓  " + labels[1])
             x, _, width, _ = root.tk.call(lb, "bbox", 1)
             self.assertLessEqual(x + width, root.tk.call("winfo", "width", lb))
+            self.assertNotEqual(root.tk.call(lb, "itemcget", 1, "-selectforeground"),
+                                root.tk.call(lb, "itemcget", 1, "-selectbackground"))
             self.assertEqual(box.get(), labels[1])
             self.assertEqual(tuple(box.cget("values")), labels)
         finally:

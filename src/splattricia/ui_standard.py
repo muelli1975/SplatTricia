@@ -1,8 +1,8 @@
-"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.4 (offline copy)."""
+"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.5 (offline copy)."""
 import tkinter as tk
 from tkinter import font, ttk
 
-STANDARD = "0.4"
+STANDARD = "0.5"
 BASE, EDGE, TEXT, MUTED = "#181818", "#333333", "#f2f2f2", "#727272"
 GOLD, LIGHT, RED = "#9c7c38", "#c6a95e", "#7f3939"
 
@@ -118,7 +118,8 @@ def _mark_list(root, event):
     root.setvar(variable, tuple(("✓  " if i == index else "    ") + v
                                 for i, v in enumerate(values)))
     if 0 <= index < len(values):
-        call(lb, "itemconfigure", index, "-foreground", LIGHT, "-selectforeground", LIGHT)
+        call(lb, "itemconfigure", index, "-foreground", LIGHT, "-selectforeground", LIGHT,
+             "-selectbackground", "#282828")
         call(lb, "selection", "set", index)
         call(lb, "activate", index)
         call(lb, "see", index)
@@ -234,3 +235,44 @@ def action(widget, role):
     root._ui_roles[name] = role
     _button_style(root, ttk.Style(root), name, False)
     widget.configure(style=name)
+
+
+def fit_bounds(work, size, scale, frame):
+    """Client size in toolkit units and outer origin in desktop coordinates."""
+    l, t, r, b = work
+    fw, fh = frame
+    width = max(1, min(size[0], int((r - l - fw - 8) / scale)))
+    height = max(1, min(size[1], int((b - t - fh - 8) / scale)))
+    x = l + max(0, (r - l - fw - round(width * scale)) // 2)
+    y = t + max(0, (b - t - fh - round(height * scale)) // 2)
+    return width, height, x, y
+
+
+def work_area(window):
+    """Read the Windows work area in the same DPI context as the Tk window."""
+    if window.tk.call("tk", "windowingsystem") == "win32":
+        import ctypes
+        from ctypes.wintypes import RECT
+        area = RECT()
+        if ctypes.windll.user32.SystemParametersInfoW(48, 0, ctypes.byref(area), 0):
+            return area.left, area.top, area.right, area.bottom
+    return 0, 0, window.winfo_screenwidth(), window.winfo_screenheight()
+
+
+def fit_window(window, width, height, minimum, *, scale=1, menu=False):
+    """Set a definite position before revealing the window, avoiding OS cascading."""
+    import ctypes
+    if window.tk.call("tk", "windowingsystem") != "win32":
+        return
+    user = ctypes.windll.user32
+    # Native frame and caption follow the calling application's DPI awareness.
+    edge = user.GetSystemMetrics(92)
+    fw = 2 * (user.GetSystemMetrics(32) + edge)
+    fh = 2 * (user.GetSystemMetrics(33) + edge) + user.GetSystemMetrics(4)
+    if menu:
+        fh += user.GetSystemMetrics(15)
+    bounds = work_area(window)
+    w, h, x, y = fit_bounds(bounds, (width, height), scale, (fw, fh))
+    window.minsize(min(w, minimum[0]), min(h, minimum[1]))
+    window.geometry(f"{w}x{h}+{x}+{y}")
+    return w, h
