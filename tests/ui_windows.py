@@ -116,20 +116,21 @@ def run(dpi,lang):
         for h,_,_ in windows(proc.pid):u.PostMessageW(h,16,0,0)
         try:proc.wait(3)
         except subprocess.TimeoutExpired:proc.kill();proc.wait()
-rows=[]
-try:
-    for dpi in [96,120,144]:
-        print('DISPLAY',dpi,scale(dpi),info(),monitor(0),flush=True)
-        for lang in ['de','en']:
-            try:row=run(dpi,lang)
-            except Exception:
-                traceback.print_exc()
-                row=dict(target=dpi,lang=lang,failure=traceback.format_exc())
-            rows.append(row)
-            (out/'results.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
-            p=row.get('probe',{})
-            print('QA',dpi,lang,row.get('monitor'),row.get('window'),str(row.get('title'))[:45],row.get('rect'),row.get('inside'),len(row.get('visible',[])),p.get('tk'),p.get('ctk'),p.get('complete'),len(p.get('fields',[])),len(p.get('moved',[])),len(p.get('problems',[])),bool(row.get('help')),row.get('escape'),row.get('responsive'),str(row.get('failure',''))[-80:],flush=True)
-            print('DETAIL',dpi,lang,str(p.get('problems',[]))[:460],str(p.get('error',''))[:100],str(p.get('probe',''))[:170],flush=True)
-finally:scale(96)
-if not all(r.get('monitor')==r['target'] and r.get('responsive') and r.get('probe',{}).get('complete') for r in rows):
-    raise SystemExit('Incomplete EXE measurements. Inspect results.json.')
+if __name__=='__main__':
+    rows=[]
+    try:
+        for dpi in [96,120,144]:
+            print('DISPLAY',dpi,scale(dpi),info(),monitor(0),flush=True)
+            for lang in ['de','en']:
+                try:row=run(dpi,lang)
+                except Exception:
+                    traceback.print_exc()
+                    row=dict(target=dpi,lang=lang,failure=traceback.format_exc())
+                rows.append(row)
+                (out/'results.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
+                p=row.get('probe',{})
+                print('QA',dpi,lang,row.get('monitor'),row.get('window'),str(row.get('title'))[:45],row.get('rect'),row.get('inside'),len(row.get('visible',[])),p.get('tk'),p.get('ctk'),p.get('complete'),len(p.get('fields',[])),len(p.get('moved',[])),len(p.get('problems',[])),bool(row.get('help')),row.get('escape'),row.get('responsive'),str(row.get('failure',''))[-80:],flush=True)
+                print('DETAIL',dpi,lang,str(p.get('problems',[]))[:460],str(p.get('error',''))[:100],str(p.get('probe',''))[:170],flush=True)
+    finally:scale(96)
+    if not all(r.get('monitor')==r['target'] and r.get('responsive') and r.get('probe',{}).get('complete') for r in rows):
+        raise SystemExit('Incomplete EXE measurements. Inspect results.json.')
