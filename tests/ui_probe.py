@@ -1,0 +1,112 @@
+"""Diagnostics embedded only in the Windows test bundle. No production entry point."""
+def _ui04_probe(root):
+    import ctypes as c
+    import json
+    from pathlib import Path
+    from tkinter import ttk, font
+    import tkinter as tk
+    user=c.windll.user32
+    output=Path('ui04.json')
+    data={'frames':[], 'problems':[], 'fields':[], 'buttons':[]}
+    def record():
+        output.write_text(json.dumps(data,ensure_ascii=False),encoding='utf-8')
+    def walk(w):
+        for x in w.winfo_children():
+            if isinstance(x,tk.Toplevel) or not x.winfo_ismapped():continue
+            yield x
+            yield from walk(x)
+    def rect(w):
+        return [w.winfo_rootx(),w.winfo_rooty(),w.winfo_width(),w.winfo_height()]
+    def measure(f,t):
+        return int(root.tk.call('font','measure',f,str(t)))
+    def label_width(w):
+        return w.winfo_width()-2*int(w.cget('padx') or 0)
+    def audit():
+        old=data['frames'][0]['items']
+        now=data['frames'][-1]['items']
+        data['moved']=[key for key in old.keys()|now.keys() if old.get(key)!=now.get(key)]
+        data['tk']=float(root.tk.call('tk','scaling'))
+        data['ctk']=root._get_widget_scaling() if hasattr(root,'_get_widget_scaling') else None
+        data['title']=root.title()
+        hwnd=user.GetAncestor(root.winfo_id(),2)
+        data['dpi']=user.GetDpiForWindow(hwnd)
+        data['root']=rect(root)
+        style=ttk.Style(root)
+        choices=[]
+        for w in walk(root):
+            try:
+                cls=type(w).__name__
+                if isinstance(w,ttk.Combobox):
+                    vals=list(w.cget('values') or [w.get()])
+                    f=w.cget('font')
+                    arrow=next((i for i in range(w.winfo_width()) if 'arrow' in w.identify(i,w.winfo_height()//2)),w.winfo_width()-18)
+                    space=arrow-5
+                elif isinstance(w,ttk.Menubutton):
+                    vals=[w.cget('text')]
+                    f=style.lookup(w.cget('style') or 'TMenubutton','font') or 'TkDefaultFont'
+                    space=w.winfo_width()-18
+                    menu=w.cget('menu')
+                    if menu:
+                        need=int(root.tk.call('winfo','reqwidth',menu))
+                        data.setdefault('popup_requests',[]).append([str(w),need])
+                elif hasattr(w,'_values') and getattr(w,'_text_label',None):
+                    lab=w._text_label
+                    f=lab.cget('font')
+                    vals=list(w.cget('values') or [w.get()])
+                    space=label_width(lab)
+                    if int(lab.cget('wraplength') or 0)>0:
+                        sample=tk.Label(root,font=f,wraplength=lab.cget('wraplength'),padx=0,pady=0,borderwidth=0)
+                        for val in vals:
+                            sample.configure(text=val)
+                            if sample.winfo_reqheight()>lab.winfo_height()+1:
+                                data['problems'].append(['wrap',str(w),val,sample.winfo_reqheight(),lab.winfo_height()])
+                        sample.destroy()
+                        space=None
+                else:
+                    if isinstance(w,ttk.Button) or hasattr(w,'role'):
+                        disabled=w.instate(['disabled']) if isinstance(w,ttk.Button) else w.cget('state')=='disabled'
+                        data['buttons'].append([str(w),str(w.cget('text')),rect(w),disabled])
+                        if not disabled and w.winfo_rooty()>=root.winfo_rooty() and w.winfo_rooty()+w.winfo_height()<=root.winfo_rooty()+root.winfo_height():
+                            choices.append(w)
+                    continue
+                txt=max(vals,key=lambda v:measure(f,v))
+                used=measure(f,txt)
+                data['fields'].append([str(w),cls,txt,used,space,rect(w)])
+                if space is not None and used>space:
+                    data['problems'].append(['width',str(w),txt,used,space])
+            except Exception as e:
+                data['problems'].append(['inspect',str(w),str(e)])
+        data['frames']=[f['rect'] for f in data['frames']]
+        record()
+        if choices:
+            button=choices[0]
+            before=rect(button)
+            tk.Misc.focus_force(button)
+            root.update_idletasks()
+            target=getattr(button,'_canvas',button)
+            def state():
+                if isinstance(button,ttk.Button):
+                    return list(button.state())
+                return [button._canvas.itemcget('standard04','outline'),button._canvas.itemcget('standard04','dash')]
+            data['probe']=[str(button),state()]
+            for seq in ('<Enter>','<Leave>'):
+                target.event_generate(seq,x=5,y=5)
+                root.update_idletasks()
+                data['probe'].append(state())
+                if before!=rect(button):data['problems'].append(['hover movement',str(button)])
+            tk.Misc.focus_force(root)
+        data['complete']=True
+        record()
+    def sample():
+        try:
+            if not root.winfo_viewable() or float(root.attributes('-alpha'))==0:
+                root.after(100,sample)
+                return
+            items={str(w):rect(w) for w in walk(root) if isinstance(w,(ttk.Button,ttk.Combobox,ttk.Menubutton,ttk.Checkbutton)) or hasattr(w,'role') or hasattr(w,'_values')}
+            data['frames'].append({'rect':rect(root),'items':items})
+            if len(data['frames'])<8:root.after(180,sample)
+            else:audit()
+        except Exception as e:
+            data['error']=repr(e)
+            record()
+    root.after(80,sample)
