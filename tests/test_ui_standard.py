@@ -61,6 +61,8 @@ class StandardTests(unittest.TestCase):
 
     def test_header_pixels_and_control_fonts(self):
         root = self.window()
+        # Tk can share display scaling with the next interpreter on X11.
+        self.addCleanup(root.tk.call, "tk", "scaling", root.tk.call("tk", "scaling"))
         for dpi in (96, 120, 144):
             root.tk.call("tk", "scaling", dpi / 72)
             self.assertEqual(self.ui.heading_font(root)[1:], (-round(26 * dpi / 96), "bold"))
