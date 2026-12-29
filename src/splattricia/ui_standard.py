@@ -1,8 +1,8 @@
-"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.7 (offline copy)."""
+"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.8 (offline copy)."""
 import tkinter as tk
 from tkinter import font, ttk
 
-STANDARD = "0.7"
+STANDARD = "0.8"
 BASE, EDGE, TEXT, MUTED = "#181818", "#333333", "#f2f2f2", "#727272"
 GOLD, LIGHT, RED = "#9c7c38", "#c6a95e", "#7f3939"
 
@@ -226,9 +226,54 @@ def control_fonts(root, *, compact=False, ctk_theme=None):
                 family=family, size=9 if compact else 10, weight="normal")
 
 
+def control_colors(style, *, numbers=False):
+    """Only paint existing elements. Keep native dimensions and arrow layouts."""
+    thumb = [("disabled", "#282828"), ("pressed", "#808080"),
+             ("active", "#737373"), ("!disabled", "#555555")]
+    for name in ("TScrollbar", "Vertical.TScrollbar", "Horizontal.TScrollbar",
+                 "Dialog.Vertical.TScrollbar"):
+        style.configure(name, background="#555555", troughcolor=BASE, arrowcolor="#b8b8b8")
+        style.map(name, background=thumb, lightcolor=thumb, darkcolor=thumb,
+                  arrowcolor=[("disabled", MUTED), ("!disabled", "#b8b8b8")])
+    arrow = [("disabled", MUTED), ("!disabled", LIGHT)]
+    for name in ("TCombobox", "TMenubutton"):
+        style.map(name, arrowcolor=arrow)
+    if numbers:
+        style.map("TSpinbox", arrowcolor=arrow,
+                  background=[("disabled", "#202020"), ("active", "#404040"),
+                              ("!disabled", "#282828")])
+        _number_wheel(style.master)
+
+
+def _number_wheel(root):
+    """Route one wheel event either to the spinbox or to its scrolling parent."""
+    def wheel(event):
+        box = event.widget
+        if box.instate(["disabled"]) or str(box.tk.call("focus")) != str(box):
+            return
+        delta = 1 if event.num == 4 else -1 if event.num == 5 else event.delta
+        if delta:
+            # Use Tk's own stepping, range limits and validation even at a bound.
+            box.event_generate("<<Increment>>" if delta > 0 else "<<Decrement>>")
+        return "break"
+
+    # Replace only the ttk spinbox wheel binding. Returning normally skips
+    # native stepping but leaves the toplevel's scroll handler in the chain.
+    system = root.tk.call("tk", "windowingsystem")
+    root.bind_class("TSpinbox", "<MouseWheel>", wheel)
+    if system == "x11":
+        for sequence in ("<Button-4>", "<Button-5>"):
+            root.bind_class("TSpinbox", sequence, wheel)
+    elif system == "aqua":
+        root.bind_class("TSpinbox", "<Option-MouseWheel>", wheel)
+
+
 def install(root, *, starts=(), stops=(), compact=False, ctk_theme=None):
     """Register once per Tk interpreter, leaving other application shortcuts alone."""
     control_fonts(root, compact=compact, ctk_theme=ctk_theme)
+    if ctk_theme is not None:
+        ctk_theme["CTkScrollbar"].update(button_color="#555555", button_hover_color="#737373")
+        control_colors(ttk.Style(root))
     root._ui_images = []
     root._ui_roles = {**dict.fromkeys(starts, "start"), **dict.fromkeys(stops, "danger")}
     for cls in ("TButton", "TCheckbutton", "TMenubutton"):

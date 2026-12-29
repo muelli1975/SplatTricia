@@ -109,6 +109,27 @@ def _ui04_probe(root):
                 data['probe'].append(state())
                 if before!=rect(button):data['problems'].append(['hover movement',str(button)])
             tk.Misc.focus_force(root)
+        # Read the active theme in the extracted EXE. Never substitute a test palette.
+        def inks(name, option):
+            return [str(style.lookup(name, option, state)) for state in
+                    ((), ('active',), ('disabled', 'active'))]
+        palette = data['control_colors'] = {}
+        for name in ('Vertical.TScrollbar', 'Horizontal.TScrollbar', 'Dialog.Vertical.TScrollbar'):
+            palette[name] = inks(name, 'background')
+        palette['arrows'] = {name: inks(name, 'arrowcolor') for name in ('TCombobox', 'TMenubutton')}
+        palette['visible'] = []
+        for widget in walk(root):
+            kind = type(widget).__name__
+            if kind in ('CTkScrollbar', 'CTkSlider'):
+                prefix = 'scrollbar' if kind == 'CTkScrollbar' else 'button'
+                palette['visible'].append([kind, str(widget.cget(prefix + '_color')),
+                                           str(widget.cget(prefix + '_hover_color')), rect(widget)])
+            elif kind in ('CTkComboBox', 'CTkOptionMenu'):
+                palette['visible'].append([kind, widget._canvas.itemcget('dropdown_arrow', 'fill'),
+                                           str(widget.cget('state')), rect(widget)])
+            elif isinstance(widget, ttk.Button) and len(str(widget.cget('text'))) == 1:
+                role = widget.cget('style') or 'TButton'
+                palette['visible'].append(['symbol', str(widget.cget('text')), style.layout(role)[0][0]])
         data['complete']=True
         record()
     def sample():

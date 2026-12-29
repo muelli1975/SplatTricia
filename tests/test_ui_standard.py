@@ -10,7 +10,7 @@ ADAPTER = ROOT / "src/splattricia"
 
 class StandardTests(unittest.TestCase):
     def test_pinned_adapters(self):
-        for name, digest in {'ui_standard.py': '9071dcc20f2c7d14779f076f3e2dbc95b15f586cd270a909b2e8101403376021', 'ui_ctk.py': '31e3e0441122efb616168635efc7298bb9dcf39db29f4ead33729ada13d4070b'}.items():
+        for name, digest in {'ui_standard.py': 'fc72593732f53169616954c09904dcfa35d2da3df501ccef674580090014e550', 'ui_ctk.py': '31e3e0441122efb616168635efc7298bb9dcf39db29f4ead33729ada13d4070b'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 
@@ -73,6 +73,33 @@ class StandardTests(unittest.TestCase):
         self.ui.control_fonts(root, ctk_theme=theme)
         self.assertEqual(theme["CTkFont"]["size"], 13)
         self.assertEqual(theme["CTkFont"]["weight"], "normal")
+
+    def test_control_palette_and_symbol_geometry(self):
+        root = self.window()
+        style = self.ttk.Style(root)
+        style.theme_use("clam")
+        bar = self.ttk.Scrollbar(root)
+        bar.set(.2, .5)
+        symbol = self.ttk.Button(root, text="ⓘ")
+        bar.pack()
+        symbol.pack()
+        root.update()
+        size = (bar.winfo_reqwidth(), bar.winfo_reqheight(), symbol.winfo_geometry())
+        self.ui.control_colors(style, numbers=True)
+        for name in ("Vertical.TScrollbar", "Horizontal.TScrollbar", "Dialog.Vertical.TScrollbar"):
+            for state, ink in (((), "#555555"), (("active",), "#737373"),
+                               (("disabled", "active"), "#282828")):
+                self.assertEqual(style.lookup(name, "background", state), ink)
+        for name in ("TCombobox", "TMenubutton", "TSpinbox"):
+            self.assertEqual(style.lookup(name, "arrowcolor"), self.ui.LIGHT)
+            self.assertEqual(style.lookup(name, "arrowcolor", ("disabled",)), self.ui.MUTED)
+        self.assertEqual(style.lookup("TSpinbox", "background", ("active",)), "#404040")
+        for state in ("focus", "active", "disabled"):
+            symbol.state([state])
+            root.update()
+            self.assertEqual(size, (bar.winfo_reqwidth(), bar.winfo_reqheight(), symbol.winfo_geometry()))
+        self.assertEqual(symbol.cget("text"), "ⓘ")
+        self.assertFalse(self.errors, self.errors)
 
     def test_start_does_not_cancel_on_key_repeat(self):
         root = self.window()

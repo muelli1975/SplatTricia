@@ -353,7 +353,7 @@ class SplatTriciaApp(ctk.CTk):
         self.main_canvas = Canvas(viewport, background=BG_MAIN, highlightthickness=0)
         self.main_canvas.grid(row=0, column=0, sticky="nsew")
         self.main_scrollbar = ctk.CTkScrollbar(viewport, command=self.main_canvas.yview,
-            fg_color=BG_MAIN, button_color=BORDER, button_hover_color=BUTTON_HOVER)
+            fg_color=BG_MAIN)
         self.main_canvas.configure(yscrollcommand=self.main_scrollbar.set)
         main = ctk.CTkFrame(self.main_canvas, fg_color=BG_MAIN)
         self.main_area = main
