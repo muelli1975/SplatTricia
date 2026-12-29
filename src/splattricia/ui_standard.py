@@ -230,12 +230,12 @@ def control_colors(style, *, numbers=False):
     """Only paint existing elements. Keep native dimensions and arrow layouts."""
     thumb = [("disabled", "#282828"), ("pressed", "#808080"),
              ("active", "#737373"), ("!disabled", "#555555")]
+    arrow = [("disabled", MUTED), ("!disabled", LIGHT)]
     for name in ("TScrollbar", "Vertical.TScrollbar", "Horizontal.TScrollbar",
                  "Dialog.Vertical.TScrollbar"):
-        style.configure(name, background="#555555", troughcolor=BASE, arrowcolor="#b8b8b8")
+        style.configure(name, background="#555555", troughcolor=BASE, arrowcolor=LIGHT)
         style.map(name, background=thumb, lightcolor=thumb, darkcolor=thumb,
-                  arrowcolor=[("disabled", MUTED), ("!disabled", "#b8b8b8")])
-    arrow = [("disabled", MUTED), ("!disabled", LIGHT)]
+                  arrowcolor=arrow)
     for name in ("TCombobox", "TMenubutton"):
         style.map(name, arrowcolor=arrow)
     if numbers:

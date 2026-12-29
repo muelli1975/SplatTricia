@@ -1,6 +1,6 @@
 # SplatTricia 1.2 · Entwicklungsstand
 
-Maßgeblich ist der [gemeinsame Gestaltungs- und Bedienstandard 0.8](https://github.com/muelli1975/StereoFine/blob/3d20af733f2d46bd2f8d7f3226d35e17a225c2f2/docs/Gestaltungs-und-Bedienstandard_0.8.md). Fassung 0.8 ergänzt die Regeln für Pfeile, Scrollleisten, Symbolbuttons und das Mausrad an Zahlenfeldern. Schieberegler und Trennlinien bleiben unverändert. Die Version steht im Hauptfenster nur in der Systemtitelleiste im Format „Programmname – Version“.
+Maßgeblich ist der [gemeinsame Gestaltungs- und Bedienstandard 0.8](https://github.com/muelli1975/StereoFine/blob/3cc0e1319019cc9dc81a7248f369dadfadc6291d/docs/Gestaltungs-und-Bedienstandard_0.8.md). Fassung 0.8 ergänzt die Regeln für Pfeile, Scrollleisten, Symbolbuttons und das Mausrad an Zahlenfeldern. Vorhandene Scrollleistenpfeile sind hellgold, gesperrte Pfeile und Griffe bleiben grau. Schieberegler und Trennlinien bleiben unverändert. Die Version steht im Hauptfenster nur in der Systemtitelleiste im Format „Programmname – Version“.
 
 ## Besonderheiten und Prüffälle
 

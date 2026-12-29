@@ -117,6 +117,13 @@ def _ui04_probe(root):
         for name in ('Vertical.TScrollbar', 'Horizontal.TScrollbar', 'Dialog.Vertical.TScrollbar'):
             palette[name] = inks(name, 'background')
         palette['arrows'] = {name: inks(name, 'arrowcolor') for name in ('TCombobox', 'TMenubutton')}
+        for name in ('Vertical.TScrollbar', 'Horizontal.TScrollbar'):
+            palette['arrows'][name] = inks(name, 'arrowcolor')
+            pressed = [style.lookup(name, key, ('pressed',)) for key in ('arrowcolor', 'background')]
+            if (palette['arrows'][name] != ['#c6a95e', '#c6a95e', '#727272'] or
+                    palette[name] != ['#555555', '#737373', '#282828'] or
+                    pressed != ['#c6a95e', '#808080']):
+                data['problems'].append(['scrollbar', name, pressed])
         palette['visible'] = []
         for widget in walk(root):
             kind = type(widget).__name__

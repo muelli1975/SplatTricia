@@ -10,7 +10,7 @@ ADAPTER = ROOT / "src/splattricia"
 
 class StandardTests(unittest.TestCase):
     def test_pinned_adapters(self):
-        for name, digest in {'ui_standard.py': 'fc72593732f53169616954c09904dcfa35d2da3df501ccef674580090014e550', 'ui_ctk.py': '31e3e0441122efb616168635efc7298bb9dcf39db29f4ead33729ada13d4070b'}.items():
+        for name, digest in {'ui_standard.py': '5aeaf97b04792eaa8c488896a72ed0bf83e30b5fb949f42875e19babbf65548b', 'ui_ctk.py': '31e3e0441122efb616168635efc7298bb9dcf39db29f4ead33729ada13d4070b'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 
@@ -90,8 +90,11 @@ class StandardTests(unittest.TestCase):
         self.ui.control_colors(style, numbers=True)
         for name in ("Vertical.TScrollbar", "Horizontal.TScrollbar", "Dialog.Vertical.TScrollbar"):
             for state, ink in (((), "#555555"), (("active",), "#737373"),
-                               (("disabled", "active"), "#282828")):
+                               (("pressed",), "#808080"), (("disabled", "active"), "#282828"),
+                               (("disabled", "pressed"), "#282828")):
                 self.assertEqual(style.lookup(name, "background", state), ink)
+                arrow = "#727272" if "disabled" in state else "#c6a95e"
+                self.assertEqual(style.lookup(name, "arrowcolor", state), arrow)
         for name in ("TCombobox", "TMenubutton", "TSpinbox"):
             self.assertEqual(style.lookup(name, "arrowcolor"), self.ui.LIGHT)
             self.assertEqual(style.lookup(name, "arrowcolor", ("disabled",)), self.ui.MUTED)
