@@ -10,7 +10,7 @@ ADAPTER = ROOT / "src/splattricia"
 
 class StandardTests(unittest.TestCase):
     def test_pinned_adapters(self):
-        for name, digest in {'ui_standard.py': '6228c49e033d466605c673ab0eb713c4510cf86c18024349d207c1605d96e4d5', 'ui_ctk.py': '31e3e0441122efb616168635efc7298bb9dcf39db29f4ead33729ada13d4070b'}.items():
+        for name, digest in {'ui_standard.py': '9071dcc20f2c7d14779f076f3e2dbc95b15f586cd270a909b2e8101403376021', 'ui_ctk.py': '31e3e0441122efb616168635efc7298bb9dcf39db29f4ead33729ada13d4070b'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 
@@ -58,6 +58,21 @@ class StandardTests(unittest.TestCase):
         root.report_callback_exception = lambda *args: self.errors.append(args)
         self.ui.install(root)
         return root
+
+    def test_header_pixels_and_control_fonts(self):
+        root = self.window()
+        for dpi in (96, 120, 144):
+            root.tk.call("tk", "scaling", dpi / 72)
+            self.assertEqual(self.ui.heading_font(root)[1:], (-round(26 * dpi / 96), "bold"))
+            self.assertEqual(self.ui.heading_font(root, subtitle=True)[1:], (-round(14 * dpi / 96), "normal"))
+        for compact, points in ((False, 10), (True, 9)):
+            self.ui.control_fonts(root, compact=compact)
+            for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont"):
+                self.assertEqual(int(root.tk.call("font", "configure", name, "-size")), points)
+        theme = {"CTkFont": {"size": 11, "weight": "bold"}}
+        self.ui.control_fonts(root, ctk_theme=theme)
+        self.assertEqual(theme["CTkFont"]["size"], 13)
+        self.assertEqual(theme["CTkFont"]["weight"], "normal")
 
     def test_start_does_not_cancel_on_key_repeat(self):
         root = self.window()

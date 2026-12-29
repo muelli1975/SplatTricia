@@ -1,8 +1,8 @@
-"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.5 (offline copy)."""
+"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.7 (offline copy)."""
 import tkinter as tk
 from tkinter import font, ttk
 
-STANDARD = "0.5"
+STANDARD = "0.7"
 BASE, EDGE, TEXT, MUTED = "#181818", "#333333", "#f2f2f2", "#727272"
 GOLD, LIGHT, RED = "#9c7c38", "#c6a95e", "#7f3939"
 
@@ -205,8 +205,30 @@ def _blur(event):
         event.widget.state(["!user1"])
 
 
-def install(root, *, starts=(), stops=()):
+def heading_font(root, *, subtitle=False):
+    """Tk negative sizes are physical pixels. Convert from 96 dpi once."""
+    family = font.nametofont("TkDefaultFont", root=root).actual("family")
+    size = 14 if subtitle else 26
+    pixels = round(size * round(root.winfo_fpixels("1i")) / 96)
+    return family, -pixels, "normal" if subtitle else "bold"
+
+
+def control_fonts(root, *, compact=False, ctk_theme=None):
+    """Set inherited control fonts before measuring the first layout."""
+    family = ("Segoe UI" if root.tk.call("tk", "windowingsystem") == "win32"
+              else font.nametofont("TkDefaultFont", root=root).actual("family"))
+    if ctk_theme is not None:
+        # CTk already scales logical pixels. Explicit title, status and symbol fonts win.
+        ctk_theme["CTkFont"].update(family=family, size=13, weight="normal")
+    else:
+        for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont", "TkHeadingFont"):
+            font.nametofont(name, root=root).configure(
+                family=family, size=9 if compact else 10, weight="normal")
+
+
+def install(root, *, starts=(), stops=(), compact=False, ctk_theme=None):
     """Register once per Tk interpreter, leaving other application shortcuts alone."""
+    control_fonts(root, compact=compact, ctk_theme=ctk_theme)
     root._ui_images = []
     root._ui_roles = {**dict.fromkeys(starts, "start"), **dict.fromkeys(stops, "danger")}
     for cls in ("TButton", "TCheckbutton", "TMenubutton"):

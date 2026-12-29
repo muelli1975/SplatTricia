@@ -76,7 +76,7 @@ def _bind_entry_focus(root):
 class SplatTriciaApp(ctk.CTk):
     def __init__(self, app_dir: Path) -> None:
         super().__init__()
-        ui.install(self)
+        ui.install(self, ctk_theme=ctk.ThemeManager.theme)
         _bind_entry_focus(self)
         if sys.platform == "win32":
             self.withdraw()

@@ -33,6 +33,19 @@ def _ui04_probe(root):
         data['dpi']=user.GetDpiForWindow(hwnd)
         data['root']=rect(root)
         style=ttk.Style(root)
+        # Record effective fonts, including inner CTk labels, before moving focus.
+        data['typography'] = []
+        for widget in walk(root):
+            if not isinstance(widget, (tk.Label, ttk.Label, ttk.Button, ttk.Menubutton,
+                                       ttk.Entry, ttk.Treeview, ttk.Checkbutton)):
+                continue
+            spec = widget.cget('font') if 'font' in widget.keys() else None
+            if not spec:
+                spec = style.lookup(widget.cget('style') or widget.winfo_class(), 'font') or 'TkDefaultFont'
+            face = font.Font(root=root, font=spec)
+            text = str(widget.cget('text')) if 'text' in widget.keys() else ''
+            data['typography'].append([str(widget), text[:65], rect(widget), str(spec),
+                                       face.actual('family'), face.actual('weight'), face.metrics('linespace')])
         choices=[]
         for w in walk(root):
             try:
