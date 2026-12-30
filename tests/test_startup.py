@@ -15,7 +15,7 @@ from splattricia import gui
 
 
 def fake_app():
-    return SimpleNamespace(_backend_ready=Future(), _backend_checked=False, is_running=False,
+    return SimpleNamespace(_backend_ready=Future(), _closing=False, _backend_checked=False, is_running=False,
                            ui_queue=queue.Queue(), cancel_event=threading.Event(),
                            _on_controller_event=Mock(), error_log_lines=[], _finish_error=Mock(),
                            winfo_exists=lambda: False)
@@ -78,6 +78,22 @@ class StartupTest(unittest.TestCase):
         gui.SplatTriciaApp._processing_worker(app, None, ROOT, ROOT, False)
         self.assertEqual(app.ui_queue.get_nowait(), ('cancelled',None))
         self.assertFalse(app._backend_ready.done())
+
+    def test_close_during_import_keeps_tk_alive_until_completion(self):
+        app = fake_app()
+        app._save_paths, app.after, app.withdraw, app.destroy = Mock(), Mock(), Mock(), Mock()
+        app._finish_close = lambda: gui.SplatTriciaApp._finish_close(app)
+        gui.SplatTriciaApp._on_close(app)
+        gui.SplatTriciaApp._on_close(app)
+        app._save_paths.assert_called_once()
+        app.withdraw.assert_called_once()
+        app.after.assert_called_once_with(40, app._finish_close)
+        app.destroy.assert_not_called()
+        app._backend_ready.set_exception(RuntimeError('unavailable'))
+        gui.SplatTriciaApp._poll_ui_queue(app)
+        app._finish_error.assert_not_called()
+        app.after.call_args.args[1]()
+        app.destroy.assert_called_once()
 
     def test_backend_error_reported_once_idle_or_busy(self):
         for busy in (True,False):

@@ -131,6 +131,7 @@ class SplatTriciaApp(ctk.CTk):
         self.progress_value = ctk.DoubleVar(value=0)
         self._backend_ready = None
         self._backend_checked = False
+        self._closing = False
         self.worker_thread: threading.Thread | None = None
         self.cancel_event = threading.Event()
         self.ui_queue: queue.Queue[tuple[str, object]] = queue.Queue()
@@ -1082,6 +1083,8 @@ class SplatTriciaApp(ctk.CTk):
         self.ui_queue.put(("event", event))
 
     def _poll_ui_queue(self) -> None:
+        if self._closing:
+            return
         if not self._backend_checked and self._backend_ready is not None and self._backend_ready.done():
             self._backend_checked = True
             # A waiting worker reports its own error through the same queue.
@@ -1263,6 +1266,8 @@ class SplatTriciaApp(ctk.CTk):
             messagebox.showerror(self.tr("dialog.error_title"), str(exc))
 
     def _on_close(self) -> None:
+        if self._closing:
+            return
         if self.is_running:
             if not messagebox.askyesno(
                 self.tr("dialog.close_title"), self.tr("dialog.close_running"), language=self.translator.locale, action=('Beenden und schließen', 'Stop and close'), parent=self
@@ -1270,6 +1275,16 @@ class SplatTriciaApp(ctk.CTk):
                 return
             self.cancel_event.set()
         self._save_paths()
+        self._closing = True
+        if self._backend_ready is not None and not self._backend_ready.done():
+            # Keep Tk alive on the UI thread during native module initialization.
+            self.withdraw()
+        self._finish_close()
+
+    def _finish_close(self) -> None:
+        if self._backend_ready is not None and not self._backend_ready.done():
+            self.after(40, self._finish_close)
+            return
         self.destroy()
 
 
