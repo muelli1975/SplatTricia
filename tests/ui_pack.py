@@ -1,9 +1,12 @@
 from pathlib import Path
-import sys,hashlib,shutil,zipfile,json,os
-app,version,source=sys.argv[1:]
+import sys,shutil,zipfile,json,os
+from ui_evidence import identity, filename, describe
+app,version,source=sys.argv[1:4]
+mode, = sys.argv[4:] or ['probe']
+build=identity(app,version,mode)
 dest=Path("ui-package")
 dest.mkdir(exist_ok=True)
-zipname=dest/f"{app}_{version}_Test_Windows_x64.zip"
+zipname=dest/filename(build)
 if source=='portable':
     base=Path('portable')/app
     for name in ['BUILD_INFO.json','build-info.json']:
@@ -21,6 +24,9 @@ if source=='portable':
 else:
     original,=Path().glob(source)
     shutil.copyfile(original,zipname)
-with zipname.open('rb') as f:sha=hashlib.file_digest(f,'sha256').hexdigest()
+manifest=describe(zipname,build)
+(dest/'build.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
+sha=manifest['archive_sha256']
+print('BUILD_IDENTITY',json.dumps(manifest))
 print('PACKAGE',zipname,zipname.stat().st_size,sha)
 (dest/'SHA256SUMS.txt').write_text(f'{sha}  {zipname.name}\n',encoding='ascii')

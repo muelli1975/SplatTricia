@@ -2,6 +2,38 @@
 from ui_windows import *
 from ui_review import box
 from PIL import ImageChops
+from ui_ready import sample
+from ui_evidence import checked, check_speed, report, digest
+reference=json.loads(Path(__file__).with_name('ui_reference.json').read_text(encoding='utf-8'))
+if reference['app'] != APP:
+    raise ValueError('Wrong application reference')
+# A pinned historical replay has no build record and cannot certify a new package.
+if os.getenv('REVIEW_SHA') and not archive.with_name('build.json').exists():
+    build=None
+    print('HISTORICAL REPLAY ONLY: no build provenance',flush=True)
+else:
+    build=checked(archive,APP,VERSION,sha)
+    report(out,build,reference,'pending')
+
+
+def first_tab(h, bounds):
+    if u.GetForegroundWindow()!=h:
+        return None
+    before=ImageGrab.grab(bbox=tuple(bounds))
+    start=time.monotonic()
+    u.keybd_event(9,0,0,0)
+    time.sleep(.035)
+    u.keybd_event(9,0,2,0)
+    while time.monotonic()-start<1.2:
+        if u.GetForegroundWindow()!=h:
+            return None
+        delta=ImageChops.difference(before,ImageGrab.grab(bbox=tuple(bounds)))
+        if delta.getbbox():
+            return round(time.monotonic()-start,3)
+        time.sleep(.015)
+    return None
+
+
 assert not os.environ.get('UI04_TEST_EXE')
 folder=exe.parent
 if APP=='DiaDoris':
@@ -26,7 +58,9 @@ def observe(dpi,iteration):
                 h,title,_=wins[-1]
                 b=box(h)
                 stamp=time.monotonic()
-                if not frames:until=stamp+3.1
+                if not frames:
+                    result['first']=sample(h,start)
+                    until=stamp+3.1
                 if not frames or frames[-1][1:]!=[title,b]:frames.append([round(stamp-start,3),title,b])
                 if len(images)<8 or stamp-start-frames[0][0]>2.5:
                     if b[2]>b[0] and b[3]>b[1]:
@@ -44,7 +78,9 @@ def observe(dpi,iteration):
             if i==0 or i==len(images)-1 or change:
                 img.save(out/(tag+'-'+str(i)+'.png'))
             result['images'].append([stamp,change])
-        if iteration==1:
+        result['settled']=sample(h,start)
+        result['tab_seconds']=first_tab(h,result['frame'])
+        if iteration==1 and result['tab_seconds']:
             for j in range(2):
                 press(h,112)
                 time.sleep(.8)
@@ -72,9 +108,22 @@ try:
         for iteration in (0,1):
             try:r=observe(dpi,iteration)
             except Exception:r=dict(target=dpi,iteration=iteration,failure=traceback.format_exc())
+            r['sequence']=len(records)+1
+            r['build']=build
             records.append(r)
             print('OBSERVED',r,flush=True)
             (out/'normal.json').write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding='utf-8')
 finally:scale(96)
 from ui_results import validate
-validate(records, APP, sha, launch=True)
+try:
+    validate(records, APP, sha, launch=True)
+    for row in records:
+        check_speed(row,reference)
+    if build and checked(archive,APP,VERSION,digest(exe))!=build:
+        raise ValueError('Build changed during measurement')
+except (Exception,SystemExit):
+    if build:
+        report(out,build,reference,'failed')
+    raise
+if build:
+    report(out,build,reference,'passed')

@@ -1,0 +1,16 @@
+{
+  "app": "SplatTricia",
+  "run": 52816605842,
+  "exe_sha256": "f294604069a2f56c0edc65e0e87dd8db062422d3e1febd9a25b8c421962b70f1",
+  "archive_sha256": "3fec56765973e7bb05c72c5d944fdb3ff407ccfdaa4fb76786630392a16b67fa",
+  "seconds": [
+    7.343,
+    2.328,
+    2.454,
+    2.266,
+    2.516,
+    2.375
+  ],
+  "mode": "probe",
+  "workflow_commit": "da4f2bfe1f25370a53d8fd438e90f4243845a911"
+}
