@@ -52,6 +52,7 @@ def observe(dpi,iteration):
     frames=[]
     try:
         until=start+40
+        loading=result['loading']=[]
         while time.monotonic()<until:
             wins=windows(proc.pid)
             if wins:
@@ -61,6 +62,8 @@ def observe(dpi,iteration):
                 if not frames:
                     result['first']=sample(h,start)
                     until=stamp+3.1
+                if not loading or stamp-start-loading[-1]['at']>=.08:
+                    loading.append(sample(h,start))
                 if not frames or frames[-1][1:]!=[title,b]:frames.append([round(stamp-start,3),title,b])
                 if len(images)<8 or stamp-start-frames[0][0]>2.5:
                     if b[2]>b[0] and b[3]>b[1]:
@@ -119,6 +122,8 @@ try:
     validate(records, APP, sha, launch=True)
     for row in records:
         check_speed(row,reference)
+        if not row['loading'] or any(not x['responded'] or x['delay']>.35 for x in row['loading']):
+            raise ValueError('Unresponsive during backend initialization')
     if build and checked(archive,APP,VERSION,digest(exe))!=build:
         raise ValueError('Build changed during measurement')
 except (Exception,SystemExit):

@@ -7,12 +7,13 @@ permissions:
   contents: read
 jobs:
   windows-test:
-    if: contains(github.event.head_commit.message, '[ui05-test]')
+    if: github.event.repository.private == false && (contains(github.event.head_commit.message, '[ui05-test]') || contains(github.event.head_commit.message, '[startup-test]'))
     runs-on: windows-2022
     timeout-minutes: 65
     env:
       OPENBLAS_NUM_THREADS: '1'
       PYTHONUTF8: '1'
+      BUILD_MODE: ${{ contains(github.event.head_commit.message, '[startup-test]') && 'regular' || 'probe' }}
     steps:
     - uses: actions/checkout@v4
       with:
@@ -22,7 +23,12 @@ jobs:
         python-version: 3.12.10
     - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
       shell: powershell
-    - run: python tests/ui_prepare.py src/splattricia/ui_standard.py
+    - name: Check startup ordering, cancellation and native failures
+      run: |
+        python -m pip install customtkinter==5.2.2 darkdetect==0.8.0 packaging==25.0 Pillow==11.3.0
+        python tests/test_startup.py
+    - if: env.BUILD_MODE == 'probe'
+      run: python tests/ui_prepare.py src/splattricia/ui_standard.py
       name: Include opt-in measurement in the test build
     - name: Download verified existing runtime packages
       env:
@@ -43,20 +49,26 @@ jobs:
 
         '
     - run: Remove-Item -Recurse -Force base
-    - run: python tests/ui_pack.py SplatTricia 1.2 "portable"
+    - run: python tests/ui_pack.py SplatTricia 1.2 "portable" ${{ env.BUILD_MODE }}
       name: Stage Windows test archive and SHA-256
     - uses: actions/upload-artifact@v4
       with:
         name: SplatTricia-1.2-Windows-Test
         path: ui-package/
         if-no-files-found: error
-        retention-days: 14
+        retention-days: ${{ env.BUILD_MODE == 'regular' && 2 || 14 }}
         compression-level: 0
     - run: python -m pip install Pillow
       name: Set up desktop capture
     - name: Normal EXE starts, restarts and repeated F1 in all three DPI modes
       run: python tests/ui_launch.py SplatTricia 1.2
-    - run: python tests/ui_windows.py SplatTricia 1.2
+    - name: Verify the native extension, close during startup, UI and exports
+      if: always() && env.BUILD_MODE == 'regular' && hashFiles('ui-package/build.json') != ''
+      env:
+        UI05_REUSE: '1'
+      run: python tests/ui_backend.py SplatTricia 1.2
+    - if: env.BUILD_MODE == 'probe'
+      run: python tests/ui_windows.py SplatTricia 1.2
       name: Check packaged EXE geometry, dialogs and interaction in both languages
       env:
         UI05_REUSE: '1'

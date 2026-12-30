@@ -129,6 +129,8 @@ class SplatTriciaApp(ctk.CTk):
         self._syncing_float_sliders = False
         self.status_text = ctk.StringVar(value=self.tr("status.ready"))
         self.progress_value = ctk.DoubleVar(value=0)
+        self._backend_ready = None
+        self._backend_checked = False
         self.worker_thread: threading.Thread | None = None
         self.cancel_event = threading.Event()
         self.ui_queue: queue.Queue[tuple[str, object]] = queue.Queue()
@@ -1043,6 +1045,17 @@ class SplatTriciaApp(ctk.CTk):
         rebuild_ply: bool,
     ) -> None:
         try:
+            # Importing the controller loads gsplat. Its bundled CUDA extension
+            # must be registered before that import, including on an early click.
+            if self._backend_ready is not None:
+                while not self._backend_ready.done():
+                    if self.cancel_event.wait(.05):
+                        self.ui_queue.put(("cancelled", None))
+                        return
+                self._backend_ready.result()
+            if self.cancel_event.is_set():
+                self.ui_queue.put(("cancelled", None))
+                return
             from .controller import ProcessingCancelled, ProcessingController
         except Exception as exc:
             self.ui_queue.put(("error", (exc, traceback.format_exc())))
@@ -1069,6 +1082,14 @@ class SplatTriciaApp(ctk.CTk):
         self.ui_queue.put(("event", event))
 
     def _poll_ui_queue(self) -> None:
+        if not self._backend_checked and self._backend_ready is not None and self._backend_ready.done():
+            self._backend_checked = True
+            # A waiting worker reports its own error through the same queue.
+            if not self.is_running:
+                try:
+                    self._backend_ready.result()
+                except Exception as exc:
+                    self.ui_queue.put(("error", (exc, traceback.format_exc())))
         try:
             while True:
                 kind, payload = self.ui_queue.get_nowait()
@@ -1252,13 +1273,21 @@ class SplatTriciaApp(ctk.CTk):
         self.destroy()
 
 
-def main(app_dir: Path) -> int:
+def main(app_dir: Path, prepare_backend=None) -> int:
     app = SplatTriciaApp(app_dir)
-    app.mainloop()
+    if prepare_backend is None:
+        app.mainloop()
+    else:
+        # Start once, after the first frame. Keep Tk on its owning thread.
+        # On early close, finish native imports before interpreter shutdown.
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=1, thread_name_prefix="gsplat") as loader:
+            app._backend_ready = loader.submit(prepare_backend)
+            app.mainloop()
     return 0
 
 
-def run_gui() -> int:
+def run_gui(*, prepare_backend=None) -> int:
     if "--self-test" in sys.argv:
         from .smoke_test import run
         position = sys.argv.index("--self-test")
@@ -1267,4 +1296,4 @@ def run_gui() -> int:
         app_dir = Path(sys.executable).resolve().parent
     else:
         app_dir = Path(__file__).resolve().parents[2]
-    return main(app_dir)
+    return main(app_dir, prepare_backend)

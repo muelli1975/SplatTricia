@@ -87,16 +87,26 @@ def run() -> int:
             sys.path.insert(0, str(src_dir))
 
     try:
-        install_portable_gsplat_backend()
+        check = "--smoke-test" in sys.argv or "--self-test" in sys.argv
+        if check:
+            # Package checks must still fail immediately for an unusable backend.
+            install_portable_gsplat_backend()
 
-        # Vor dem Smoke-Test importieren: Der Test bestaetigt damit sowohl das
-        # GUI-Paket als auch die native gsplat-Erweiterung im portablen Build.
         from splattricia.gui import run_gui
 
         if "--smoke-test" in sys.argv:
             return 0
+        if check or not getattr(sys, "frozen", False):
+            return int(run_gui())
 
-        return int(run_gui())
+        def prepare_backend():
+            try:
+                install_portable_gsplat_backend()
+            except Exception:
+                write_startup_error(base_dir)
+                raise
+
+        return int(run_gui(prepare_backend=prepare_backend))
     except Exception:
         write_startup_error(base_dir)
         raise
