@@ -198,11 +198,10 @@ def run(output_dir: Path) -> int:
         return 1
 
 
-def _run_checks(output_dir):
+def _check_gui(output_dir):
     from .gui import SplatTriciaApp
     from .wiggle_dialog import WiggleDialog
     from .theme import BG_MAIN, TEXT_DISABLED
-    import splattricia.gui as gui
     layouts = []
     for locale in ('de', 'en'):
         for scale in (1.0, 1.25, 1.5):
@@ -246,7 +245,16 @@ def _run_checks(output_dir):
                         cancel, accept = dialog.cancel_button, dialog.apply_button
                         assert cancel.winfo_rootx() + cancel.winfo_width() <= accept.winfo_rootx()
                         assert cancel.tk_focusNext() == accept
-                        assert accept.cget("style") == "Primary.Dialog.TButton"
+                        # DialogButton derives the style name from its palette.
+                        # Test the rendered state rules, including pointer + focus.
+                        from tkinter import ttk
+                        styles = ttk.Style(dialog)
+                        for button in (cancel, accept):
+                            style = button.cget("style")
+                            assert styles.lookup(style, "foreground") == "#f2f2f2"
+                            assert styles.lookup(style, "bordercolor", ("active",)) == "#9c7c38"
+                            assert styles.lookup(style, "bordercolor", ("focus",)) == "#c6a95e"
+                            assert styles.lookup(style, "bordercolor", ("active","focus","user1")) == "#9c7c38"
                         assert set(dialog.formats)=={'mp4','gif','avif','png'}
                         assert dialog.format_menu.cget('values')==list(dialog.formats.values())
                         assert dialog.cget('fg_color') == BG_MAIN
@@ -319,6 +327,12 @@ def _run_checks(output_dir):
                     app.destroy()
     ctk.set_widget_scaling(1.0)
     ctk.set_window_scaling(1.0)
+    return layouts
+
+
+def _run_checks(output_dir):
+    import splattricia.gui as gui
+    layouts = _check_gui(output_dir)
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
         def view(weight):

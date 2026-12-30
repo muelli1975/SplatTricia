@@ -1,0 +1,33 @@
+name: Check GUI portion of startup self-test
+on:
+  push:
+    branches: [development/1.2]
+permissions:
+  contents: read
+jobs:
+  gui:
+    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[startup-check]')
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.12.10
+    - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      shell: powershell
+    - run: python -m pip install customtkinter==5.2.2 darkdetect==0.8.0 packaging==25.0 Pillow==11.3.0 numpy
+    - shell: bash
+      run: |
+        export PYTHONPATH=src
+        python - <<'PY'
+        from pathlib import Path
+        from splattricia.smoke_test import _check_gui
+        out = Path('gui-check')
+        out.mkdir()
+        checks = _check_gui(out)
+        assert len(checks)==6
+        print(checks)
+        PY
