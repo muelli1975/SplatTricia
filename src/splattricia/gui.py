@@ -317,15 +317,17 @@ class SplatTriciaApp(ctk.CTk):
     def _build_header(self) -> None:
         header = ctk.CTkFrame(self, corner_radius=0, fg_color=BG_SOFT)
         header.grid(row=0, column=0, sticky="ew")
-        header.grid_columnconfigure(0, weight=1)
-        ctk.CTkLabel(
+        header.grid_columnconfigure(1, weight=1)
+        title = ctk.CTkLabel(
             header, text=APP_NAME, font=ctk.CTkFont(family=FONT_FAMILY, size=26, weight="bold"),
             text_color=GOLD_LIGHT,
-        ).grid(row=0, column=0, sticky="w", padx=24, pady=(18, 2))
-        ctk.CTkLabel(
+        )
+        title.grid(row=0, column=0, sticky="w", padx=(24, 12), pady=16)
+        subtitle = ctk.CTkLabel(
             header, text=self.tr("app.subtitle"), font=ctk.CTkFont(family=FONT_FAMILY, size=14),
             text_color=TEXT_MUTED,
-        ).grid(row=1, column=0, sticky="w", padx=24, pady=(0, 16))
+        )
+        subtitle.grid(row=0, column=1, sticky="w", pady=(8, 0))
         language_values = ["Deutsch", "English"]
         current = "English" if self.translator.locale == "en" else "Deutsch"
         self.language_menu = ui_widgets.CTkOptionMenu(
@@ -343,7 +345,7 @@ class SplatTriciaApp(ctk.CTk):
             corner_radius=RADIUS_CONTROL,
         )
         self.language_menu.set(current)
-        self.language_menu.grid(row=0, column=1, rowspan=2, padx=24, pady=18)
+        self.language_menu.grid(row=0, column=2, padx=24, pady=16)
 
     def _build_main_area(self) -> None:
         viewport = ctk.CTkFrame(self, fg_color="transparent")
