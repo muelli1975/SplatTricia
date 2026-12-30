@@ -32,12 +32,25 @@ def _settle(widget):
 
 def _check_children(parent):
     for child in parent.winfo_children():
+        root = parent.winfo_toplevel()
+        if child is getattr(root, 'main_scrollbar', None) and not child.winfo_ismapped():
+            # grid_remove leaves the previous geometry on an unneeded scrollbar.
+            assert root.main_area.winfo_height() <= root.main_canvas.winfo_height() + 2
+            continue
         if child.__class__.__name__ == 'CTkButton' and child._text_label is not None:
             assert child._text_label.winfo_reqwidth() <= child._text_label.winfo_width(), ('button text clipped',str(child))
         if child.__class__.__name__.startswith('CTk'):
             assert child.winfo_x() >= -2 and child.winfo_y() >= -2, ('control origin', str(child))
             assert child.winfo_x() + child.winfo_width() <= parent.winfo_width() + 2, ('control width', str(child), child.winfo_x(), child.winfo_width(), parent.winfo_width())
-            assert child.winfo_y() + child.winfo_height() <= parent.winfo_height() + 2, ('control height', str(child), child.winfo_y(), child.winfo_height(), parent.winfo_height())
+            if child is getattr(root, 'main_area', None) and root.main_scrollbar.winfo_ismapped():
+                # This is the one vertically scrollable canvas window. Its
+                # controls must fit it and its full extent must be reachable.
+                assert parent is root.main_canvas
+                assert parent.bbox(root.main_window) == (0,0,parent.winfo_width(),child.winfo_height())
+                assert tuple(map(int,parent.cget('scrollregion').split())) == parent.bbox(root.main_window)
+                assert 0 < parent.yview()[1] < 1
+            else:
+                assert child.winfo_y() + child.winfo_height() <= parent.winfo_height() + 2, ('control height', str(child), child.winfo_y(), child.winfo_height(), parent.winfo_height())
         _check_children(child)
 
 
