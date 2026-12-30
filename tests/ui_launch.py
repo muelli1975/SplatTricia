@@ -76,4 +76,5 @@ try:
             print('OBSERVED',r,flush=True)
             (out/'normal.json').write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding='utf-8')
 finally:scale(96)
-assert all(r.get('monitor')==r['target'] and r.get('responsive') and r.get('exit')==0 for r in records)
+from ui_results import validate
+validate(records, APP, sha, launch=True)
