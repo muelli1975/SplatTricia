@@ -56,6 +56,41 @@ def test_options_preserve_settings_per_format_and_do_not_upscale():
         WiggleOptions(format='png', png_height=720).validate()
 
 
+def test_png_rollback_preserves_frames_after_install_and_restore_errors():
+    import tempfile
+    from pathlib import Path
+    from unittest.mock import patch
+
+    for restore_fails in (False, True):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            output = root / "frames"
+            output.mkdir()
+            (output / "000001.png").write_bytes(b"previous")
+            replace = Path.replace
+
+            def fail_install(path, destination):
+                if destination == output and (path.name == "new_frames" or restore_fails):
+                    raise PermissionError("simulated locked folder")
+                return replace(path, destination)
+
+            with patch.object(Path, "replace", fail_install):
+                try:
+                    export_wiggle(lambda _: np.zeros((9, 17, 3), dtype=np.uint8), (17, 9),
+                                  WiggleOptions(format="png", cycle_seconds=0.5), output, root / "_temp")
+                except OSError as error:
+                    if restore_fails:
+                        recovered, = root.glob(".wiggle-backup-*/frames")
+                        assert str(recovered) in str(error)
+                    else:
+                        recovered = output
+                        assert not list(root.glob(".wiggle-backup-*"))
+                else:
+                    raise AssertionError("The simulated error was ignored")
+            assert (recovered / "000001.png").read_bytes() == b"previous"
+            assert not list((root / "_temp").iterdir())
+
+
 def test_png_sequence_replaces_whole_previous_cycle(tmp_path):
     output = tmp_path / 'wiggle' / 'photo_30fps_frames'
     output.mkdir(parents=True)

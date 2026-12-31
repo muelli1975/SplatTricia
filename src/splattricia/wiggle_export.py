@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -58,6 +59,52 @@ def _run_ffmpeg(arguments: list[str], log: Path, cancel, write=None) -> None:
                 process.kill()
             process.wait()
             raise
+
+
+def _frame_names(folder: Path) -> list[str]:
+    """Only the exporter's numbered frames may be replaced as a set."""
+    if (folder.is_symlink() or getattr(folder, "is_junction", lambda: False)()
+            or not folder.is_dir()):
+        raise FileExistsError(f"Kein regulärer Bildordner / Not a regular frame folder: {folder}")
+    names = []
+    for item in folder.iterdir():
+        if (not re.fullmatch(r"[0-9]{6}\.png", item.name) or item.name == "000000.png"
+                or item.is_symlink() or not item.is_file()):
+            raise FileExistsError(
+                f"Fremder Eintrag im Zielordner / Unrelated entry in output folder: {item}")
+        names.append(item.name)
+    return names
+
+
+def _install_frames(staged: Path, output: Path, cancel) -> None:
+    check_cancelled(cancel)
+    if not output.exists() and not output.is_symlink():
+        staged.replace(output)
+        return
+    _frame_names(output)
+    # Keep the last complete sequence outside the auto-cleaned render workspace.
+    recovery = Path(tempfile.mkdtemp(prefix=".wiggle-backup-", dir=output.parent))
+    previous = recovery / "frames"
+    try:
+        output.replace(previous)
+        try:
+            names = _frame_names(previous)
+            check_cancelled(cancel)
+            staged.replace(output)
+        except BaseException:
+            try:
+                previous.replace(output)
+            except OSError as error:
+                raise OSError(
+                    f"Vorherige Bildfolge gesichert unter / Previous frames preserved in: {previous}"
+                ) from error
+            raise
+        for name in names:
+            (previous / name).unlink()
+        previous.rmdir()
+    finally:
+        if not previous.exists():
+            recovery.rmdir()
 
 
 def export_wiggle(render_view: Callable[[float], np.ndarray], source_size: tuple[int, int],
@@ -154,28 +201,13 @@ def export_wiggle(render_view: Callable[[float], np.ndarray], source_size: tuple
                 for frame in frames:
                     frame.close()
         else:
-            # The caller places _temp beside wiggle in the selected output root.
             staged = work / "new_frames"
-            backup = work / "previous_frames"
             staged.mkdir()
-            try:
-                for index, path in enumerate(sequence, start=1):
-                    check_cancelled(cancel)
-                    shutil.copyfile(path, staged / f"{index:06d}.png")
-                    if progress:
-                        progress(0.7 + 0.2 * index / count)
-                if output.exists():
-                    output.replace(backup)
-                try:
-                    staged.replace(output)
-                except BaseException:
-                    if backup.exists():
-                        backup.replace(output)
-                    raise
-            finally:
-                if staged.exists():
-                    shutil.rmtree(staged)
-                if backup.exists() and output.exists():
-                    shutil.rmtree(backup)
+            for index, path in enumerate(sequence, start=1):
+                check_cancelled(cancel)
+                shutil.copyfile(path, staged / f"{index:06d}.png")
+                if progress:
+                    progress(0.7 + 0.2 * index / count)
+            _install_frames(staged, output, cancel)
         if progress:
             progress(1.0)

@@ -492,7 +492,50 @@ def _check_gui(output_dir):
     return layouts
 
 
+def _check_png_replacement():
+    """Exercise the final copy, cancellation and mixed folders without a model."""
+    import tempfile
+    from .wiggle_export import export_wiggle, ExportCancelled
+
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        output = root / "frames"
+        output.mkdir()
+        first = output / "000001.png"
+        first.write_bytes(b"previous")
+        note = output / "notes.txt"
+        note.write_bytes(b"keep")
+        options = WiggleOptions(format="png", cycle_seconds=0.5)
+
+        def render(weight):
+            return np.full((9, 17, 3), round(200 * weight), dtype=np.uint8)
+
+        args = render, (17, 9), options, output, root / "_temp"
+        try:
+            export_wiggle(*args)
+        except FileExistsError:
+            pass
+        else:
+            raise AssertionError("Mixed folder was replaced")
+        assert note.read_bytes() == b"keep" and first.read_bytes() == b"previous"
+        note.unlink()
+        progress = [0.0]
+        try:
+            export_wiggle(*args, progress=progress.append, cancel=lambda: progress[-1] >= 0.899)
+        except ExportCancelled:
+            pass
+        else:
+            raise AssertionError("Late cancellation ignored")
+        assert first.read_bytes() == b"previous" and len(list(output.iterdir())) == 1
+        export_wiggle(*args)
+        assert len(list(output.iterdir())) == options.frame_count
+        with Image.open(first) as frame:
+            assert frame.size == (17, 9)
+        assert not list(root.glob(".wiggle-backup-*"))
+
+
 def _run_checks(output_dir):
+    _check_png_replacement()
     import splattricia.gui as gui
     layouts = _check_gui(output_dir)
     with tempfile.TemporaryDirectory() as folder:
