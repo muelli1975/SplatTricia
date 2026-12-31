@@ -6,6 +6,46 @@ name: SplatTricia 1.2 · Windows UI 0.5 test only
 permissions:
   contents: read
 jobs:
+  response:
+    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[response-test]')
+    runs-on: windows-2022
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        repository: muelli1975/StereoFine
+        ref: 3d85b6b0e548550be05a3ea6ebec909c4a9ecf63
+        path: checks
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /tests/desktop_costs.py
+          /tests/package_sources.py
+          /tests/ui_ready.py
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.12.10
+    - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      shell: powershell
+    - run: python -m pip install Pillow==11.3.0 psutil==7.0.0 pywin32==311
+    - name: Resolve the selected regular ZIP and its declared predecessor
+      env:
+        GH_TOKEN: ${{ github.token }}
+        NOTE: ${{ github.event.head_commit.message }}
+        PREDECESSOR: '{"version":"1.1","commit":"9482963230946a43d3b81b5c498d5db59e5f3795","files":[["SplatTricia_1.1.zip","1ae4ed781399b9727b56d620b04cc50564e7f25aef2d893eb10df0d6b1963137"],["SplatTricia_1.1_Runtime_1.zip","f683d9fd1a6d08339004073e84d19e09cd90c9ee97d2c71162b4cf29df30cc35"],["SplatTricia_1.1_Runtime_2.zip","7cfa03d01433706345b95d9c04b819ea29381c2a0123a0b61f0b005cbfacb9be"]]}'
+      run: python checks/tests/package_sources.py
+    - name: Check digests and measure both applications on the same desktop
+      run: python checks/tests/desktop_costs.py
+    - uses: actions/upload-artifact@v4
+      if: always() && hashFiles('desktop-costs.json') != ''
+      with:
+        name: SplatTricia-Windows-response
+        retention-days: 7
+        path: desktop-costs.json
+        if-no-files-found: error
   package-inventory:
     if: github.event.repository.private == false && contains(github.event.head_commit.message, '[inventory-test]')
     runs-on: ubuntu-24.04
