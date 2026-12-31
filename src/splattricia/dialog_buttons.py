@@ -10,8 +10,10 @@ def dialog_style(parent, source, ink=None, disabled_ink=None):
         # Waiting for <Map> can change the requested height of the first dialog.
         from .ui_standard import _button_style
         name = 'DialogAction.TButton'
-        styles.configure(name, relief='raised', borderwidth=2, font=('Segoe UI', 10),
-                         width=-11, anchor='center', padding=(9, 5))
+        # Reconfiguring an unchanged style invalidates all themed windows.
+        if not styles.configure(name):
+            styles.configure(name, relief='raised', borderwidth=2, font=('Segoe UI', 10),
+                             width=-11, anchor='center', padding=(9, 5))
         _button_style(parent._root(), styles, name, menu=False)
         return name
     # Standalone dialogs can also be opened without the main window.

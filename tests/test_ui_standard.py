@@ -157,6 +157,34 @@ class StandardTests(unittest.TestCase):
         self.addCleanup(sys.path.pop, 0)
         return import_module(ADAPTER.name + ".dialog_buttons")
 
+    def test_dialog_actions_do_not_reconfigure_existing_styles(self):
+        from unittest.mock import patch
+        buttons = self.dialog_module()
+        root = self.window()
+        style = self.ttk.Style(root)
+        style.theme_use("clam")
+        dialog = self.tk.Toplevel(root)
+        first = buttons.DialogButton(dialog, text="Schließen")
+        first.pack()
+        root.update()
+        writes = []
+        configure = self.ttk.Style.configure
+
+        def observe(instance, name, *args, **kw):
+            if kw:
+                writes.append((name, kw))
+            return configure(instance, name, *args, **kw)
+
+        with patch.object(self.ttk.Style, "configure", observe):
+            second = buttons.DialogButton(dialog, text="Schließen")
+            second.pack()
+            root.update()
+        self.assertEqual(writes, [])
+        self.assertEqual(first.cget("style"), second.cget("style"))
+        self.assertEqual((first.winfo_reqwidth(), first.winfo_reqheight()),
+                         (second.winfo_reqwidth(), second.winfo_reqheight()))
+        self.assertEqual(self.errors, [])
+
     def test_dialog_actions(self):
         buttons = self.dialog_module()
         root = self.window()
