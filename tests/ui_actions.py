@@ -78,8 +78,10 @@ def check_actions(app, row):
     require(changed and inside(changed, (0,0,width,height)), 'missing hover response')
     require(remaining is None, 'hover did not clear inside control')
     keys, change = row['nav']
+    x, y, w, h = row['client']
     require(len(keys) == 4 and all(key is True for key in keys) and change
-            and inside(change, row['work']), 'no visible keyboard navigation')
+            and inside(change, row['work']) and inside(change, (x, y, x + w, y + h)),
+            'no visible keyboard navigation inside the application')
     require(row['frame'] == row['restored'], 'window did not restore its bounds')
     check_menu_targets(row)
     if app in HELP:

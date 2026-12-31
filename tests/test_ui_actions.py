@@ -11,7 +11,7 @@ def fixture(app,lang):
     i=('de','en').index(lang)
     r=dict(lang=lang,frame=[0,0,800,600],restored=[0,0,800,600],work=[0,0,1024,760],
            hover=[HOVER[app][i],[8,8,90,35],[0,0,82,27],None],hit=True,
-           nav=[[True]*4,[1,1,6,6]],dialogs=[],dialog_checks={},client=[10,20,780,560],
+           nav=[[True]*4,[31,22,36,26]],dialogs=[],dialog_checks={},client=[10,20,780,560],
            probe=dict(root=[15,25,780,560], fields=[
                ['.a','Menu','Alpha',5,100,[25,45,100,30]],
                ['.b','Menu','Beta',5,100,[25,85,100,30]],
@@ -94,6 +94,8 @@ class RequiredActions(unittest.TestCase):
                     dict(menus=[first, [1, 'Beta', first[2]]]),
                     dict(help=[row['help'][0], [-4, 0, 40, 50], 96]),
                     dict(dialog_checks={'unused': {}}),
+                    dict(nav=[[True] * 4, [950, 693, 960, 704]]),
+                    dict(nav=[[True] * 4, [9, 20, 17, 26]]),
                     dict(nav=[[True] * 4, [1, 1, 1, 1]])):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 check_actions(app, dict(row, **bad))

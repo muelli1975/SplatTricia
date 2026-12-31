@@ -102,7 +102,13 @@ def check(h,result,windows,proc,out,name,press,app):
     try:keys.append(press(h,9))
     finally:u.keybd_event(16,0,2,0)
     b=snap('back')
-    result['nav']=[keys,ImageChops.difference(a,b).getbbox()]
+    # Compare only the application client. Desktop and taskbar changes are unrelated.
+    window = (pt.x, pt.y, pt.x + cr.right, pt.y + cr.bottom)
+    changed = ImageChops.difference(a.crop(window), b.crop(window)).getbbox()
+    if changed:
+        x1, y1, x2, y2 = changed
+        changed = (x1 + pt.x, y1 + pt.y, x2 + pt.x, y2 + pt.y)
+    result['nav'] = [keys, changed]
     lang=result['lang']
     target=HOVER[app][('de','en').index(lang)]
     buttons=visible_buttons()
