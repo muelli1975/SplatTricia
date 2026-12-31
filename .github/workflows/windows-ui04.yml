@@ -6,6 +6,20 @@ name: SplatTricia 1.2 · Windows UI 0.5 test only
 permissions:
   contents: read
 jobs:
+  startup:
+    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[startup-test]')
+    runs-on: windows-2022
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+    - uses: muelli1975/StereoFine/.github/actions/early-start@76d649821f679333ab958d8bd84d07c04613d5db
+      with:
+        token: ${{ github.token }}
   response:
     if: github.event.repository.private == false && contains(github.event.head_commit.message, '[response-test]')
     runs-on: windows-2022
