@@ -16,6 +16,7 @@ from .cache import (
 from .config import ProcessingConfig
 from .cuda_utils import release_cuda_cache, require_cuda
 from .image_input import collect_images, make_item_key
+from .photo_profiles import check_paths
 from .metadata import copy_metadata_to_outputs
 from .models import ProcessingItem, ProgressEvent
 from .naming import build_suffix
@@ -138,8 +139,8 @@ class ProcessingController:
             )
             ply_path, cache_metadata_path = cache_paths(temp_dir, key, identity)
             output_stem = f"{key}{suffix}"
-            sbs_path = sbs_dir / f"{output_stem}_sbs.jpg"
-            anaglyph_path = anaglyph_dir / f"{output_stem}_anaglyph.jpg"
+            sbs_path, anaglyph_path, cross_path = self.config.photos.paths(
+                output_dir, output_stem, self.config.save_cross)
             item = ProcessingItem(
                 source_path=image_path,
                 key=key,
@@ -147,7 +148,7 @@ class ProcessingController:
                 cache_metadata_path=cache_metadata_path,
                 sbs_path=sbs_path,
                 anaglyph_path=anaglyph_path,
-                cross_path=output_dir / "cross" / f"{output_stem}_cross.jpg" if self.config.save_cross else None,
+                cross_path=cross_path,
                 cache_identity=identity,
                 cache_valid=False,
                 depth_path=output_dir / "depth_maps" / f"{key}_depth.png" if self.config.save_depth_map else None,
@@ -165,6 +166,7 @@ class ProcessingController:
             item.cache_valid = cache_valid
             items.append(item)
 
+        check_paths(items, images)
         pending = [
             item
             for item in items
@@ -320,6 +322,7 @@ class ProcessingController:
 
             try:
                 metrics = render_ply_to_outputs(
+                    photos=self.config.photos,
                     ply_path=item.ply_path,
                     sbs_path=item.sbs_path,
                     anaglyph_path=item.anaglyph_path,

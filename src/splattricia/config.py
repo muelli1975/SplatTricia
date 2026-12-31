@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from .photo_profiles import Photos
 from .export_options import WiggleOptions
 
 
@@ -27,6 +28,7 @@ class ProcessingConfig:
     save_depth_map: bool = False
     save_wiggle: bool = False
     wiggle: WiggleOptions = WiggleOptions()
+    photos: Photos = Photos()
 
     def validate(self) -> None:
         if self.save_wiggle:

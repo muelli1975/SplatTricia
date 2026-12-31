@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from . import ui_standard as ui
+from .photo_profiles import Photos
+from .photo_dialog import PhotoDialog
 import queue
 import sys
 import threading
@@ -111,6 +113,7 @@ class SplatTriciaApp(ctk.CTk):
         expire_logs(self.app_dir)
         self.settings_path = app_dir / "settings.json"
         self.settings = load_settings(self.settings_path)
+        self.photos = Photos.load(self.settings.get("photos"))
         self.translator = Translator(str(self.settings.get("language", "de")))
         self.tr = self.translator.tr
 
@@ -139,7 +142,7 @@ class SplatTriciaApp(ctk.CTk):
             value=bool(self.settings.get("use_input_subfolder", True))
         )
         self.use_ply_cache = ctk.BooleanVar(value=True)
-        self.append_settings_to_filename = ctk.BooleanVar(value=False)
+        self.append_settings_to_filename = ctk.BooleanVar(value=bool(self.settings.get("append_settings_to_filename", False)))
         self.gray_anaglyph = ctk.BooleanVar(value=bool(self.settings.get("gray_anaglyph", False)))
         self.save_cross = ctk.BooleanVar(value=bool(self.settings.get("save_cross", False)))
         self.save_depth_map = ctk.BooleanVar(value=bool(self.settings.get("save_depth_map", False)))
@@ -210,6 +213,7 @@ class SplatTriciaApp(ctk.CTk):
             self.input_file_button,
             self.input_folder_button,
             self.output_button,
+            self.photos_button,
             self.defaults_button,
             self.clear_temp_button,
         ):
@@ -223,12 +227,7 @@ class SplatTriciaApp(ctk.CTk):
 
         for checkbox in (
             self.input_subfolder_check,
-            self.gray_anaglyph_check,
-            self.save_cross_check,
             self.use_ply_cache_check,
-            self.append_settings_check,
-            self.save_depth_check,
-            self.save_wiggle_check,
         ):
             self._set_checkbox_enabled(checkbox, not running)
 
@@ -245,7 +244,6 @@ class SplatTriciaApp(ctk.CTk):
         self._update_output_state()
         self._update_backshift_state()
         self._update_floating_window_state()
-        self._update_wiggle_state()
 
     def _build_header(self) -> None:
         header = ctk.CTkFrame(self, corner_radius=0, fg_color=BG_SOFT)
@@ -405,28 +403,10 @@ class SplatTriciaApp(ctk.CTk):
             command=self.choose_output_folder,
         )
         self.output_button.grid(row=0, column=1, sticky="e")
-        self.gray_anaglyph_check = _checkbox(
-            parent, text=self.tr("option.gray_anaglyph"), variable=self.gray_anaglyph, command=self._save_paths
-        )
-        self.gray_anaglyph_check.grid(row=10, column=0, sticky="w", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
-        self.save_cross_check = _checkbox(
-            parent, text=self.tr("option.save_cross"), variable=self.save_cross,
-            command=self._save_paths,
-        )
-        self.save_cross_check.grid(row=11, column=0, sticky="w", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
-        self.save_depth_check = _checkbox(parent, text=self.tr("option.save_depth_map"),
-                                               variable=self.save_depth_map, command=self._save_paths)
-        self.save_depth_check.grid(row=12, column=0, sticky="w", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
-        wiggle_row = ctk.CTkFrame(parent, fg_color="transparent")
-        wiggle_row.grid(row=13, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.INSET))
-        wiggle_row.grid_columnconfigure(0, weight=1)
-        self.save_wiggle_check = _checkbox(wiggle_row, text=self.tr("option.save_wiggle"),
-                                                variable=self.save_wiggle, command=self._on_wiggle_changed,
-                                                width=190)
-        self.save_wiggle_check.grid(row=0, column=0, sticky="w", padx=(0, ui.GAP_CONTROL))
-        self.wiggle_button = _button(wiggle_row, text=self.tr("wiggle.settings"), width=110,
-                                           command=self._open_wiggle_dialog)
-        self.wiggle_button.grid(row=0, column=1, sticky="e")
+        self.photos_button = ui_widgets.CTkButton(
+            parent, text="Output options …" if self.translator.locale == "en" else "Ausgabeoptionen …",
+            command=self._open_photos)
+        self.photos_button.grid(row=10, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
         self._separator(parent, 14, pady=(ui.GAP_CONTROL, ui.GAP_LABEL))
         self._section_title(parent, "section.options", 15)
         self.use_ply_cache_check = _checkbox(
@@ -435,28 +415,23 @@ class SplatTriciaApp(ctk.CTk):
         self.use_ply_cache_check.grid(
             row=16, column=0, sticky="w", padx=ui.INSET, pady=(0, ui.GAP_CONTROL)
         )
-        self.append_settings_check = _checkbox(
-            parent, text=self.tr("option.append_settings"),
-            variable=self.append_settings_to_filename,
-        )
-        self.append_settings_check.grid(
-            row=17, column=0, sticky="w", padx=ui.INSET, pady=(0, ui.GAP_CONTROL)
-        )
 
-    def _update_wiggle_state(self) -> None:
-        self.wiggle_button.configure(state="normal" if self.save_wiggle.get() and not self.is_running else "disabled")
-
-    def _on_wiggle_changed(self) -> None:
-        self._update_wiggle_state()
-        self._save_paths()
-
-    def _open_wiggle_dialog(self) -> None:
-        if self.is_running or not self.save_wiggle.get():
+    def _open_photos(self):
+        if self.is_running:
             return
-        def apply(options):
-            self.wiggle_options = options
+        variables = dict(gray=self.gray_anaglyph, cross=self.save_cross, depth=self.save_depth_map,
+                         append=self.append_settings_to_filename, wiggle=self.save_wiggle)
+
+        def accept(photos, values, wiggle):
+            self.photos = photos
+            self.wiggle_options = wiggle
+            for name, var in variables.items():
+                var.set(values[name])
             self._save_paths()
-        WiggleDialog(self, self.wiggle_options, apply)
+
+        return PhotoDialog(self, self.translator.locale, self.photos,
+                           {k: v.get() for k, v in variables.items()}, accept,
+                           wiggle=self.wiggle_options, editor=WiggleDialog)
 
     def _build_stereo_card(self, parent) -> None:
         self._section_title(parent, "section.stereo", 0)
@@ -662,6 +637,8 @@ class SplatTriciaApp(ctk.CTk):
                 "last_input_folder": self.input_folder.get(),
                 "last_output_folder": self.output_folder.get(),
                 "use_input_subfolder": bool(self.use_input_subfolder.get()),
+                "photos": self.photos.dump(),
+                "append_settings_to_filename": bool(self.append_settings_to_filename.get()),
                 "save_depth_map": bool(self.save_depth_map.get()),
                 "save_cross": bool(self.save_cross.get()),
                 "gray_anaglyph": bool(self.gray_anaglyph.get()),
@@ -847,6 +824,7 @@ class SplatTriciaApp(ctk.CTk):
         self.float_top.set(0)
         self.float_bottom.set(0)
         self.float_lr_symmetric.set(True)
+        self.photos = Photos()
         self.gray_anaglyph.set(False)
         self.save_cross.set(False)
         self.append_settings_to_filename.set(False)
@@ -854,7 +832,6 @@ class SplatTriciaApp(ctk.CTk):
         self.save_depth_map.set(False)
         self.save_wiggle.set(False)
         self.wiggle_options = WiggleOptions()
-        self._update_wiggle_state()
         self._save_paths()
         self._update_backshift_state()
         self._update_floating_window_state()
@@ -916,6 +893,7 @@ class SplatTriciaApp(ctk.CTk):
             float_right_permille=round(float(self.float_right.get())),
             float_top_permille=round(float(self.float_top.get())),
             float_bottom_permille=round(float(self.float_bottom.get())),
+            photos=self.photos,
             gray_anaglyph=bool(self.gray_anaglyph.get()),
             save_cross=bool(self.save_cross.get()),
             append_settings_to_filename=bool(self.append_settings_to_filename.get()),

@@ -10,6 +10,7 @@ import torch
 from sharp.utils.gaussians import load_ply
 from sharp.utils.gsplat import GSplatRenderer
 
+from .photo_profiles import Photos, eight, write_photo
 from .anaglyph import make_anaglyph
 from .floating_window import apply_floating_window
 from .output_writer import save_anaglyph_jpeg, save_cross_jpeg, save_sbs_jpeg
@@ -53,7 +54,7 @@ def _notify(
 def render_ply_to_outputs(
     ply_path: Path,
     sbs_path: Path,
-    anaglyph_path: Path,
+    anaglyph_path: Path | None,
     device: torch.device,
     deviation_permille: float,
     window_position_percent: float,
@@ -66,6 +67,7 @@ def render_ply_to_outputs(
     jpeg_quality_sbs: int,
     jpeg_quality_anaglyph: int,
     progress_callback: RenderProgressCallback | None = None,
+    photos: Photos = Photos(),
     cross_path: Path | None = None,
     depth_path: Path | None = None,
     wiggle_path: Path | None = None,
@@ -119,7 +121,12 @@ def render_ply_to_outputs(
                 image_height=height,
             )
         torch.cuda.synchronize()
-        left_rgb = _tensor_to_rgb8(left_rendering.color[0])
+        def pixels(color):
+            if not photos.precision(cross_path is not None):
+                return _tensor_to_rgb8(color)
+            return (color.permute(1, 2, 0).float().clamp(0, 1).mul(65535)
+                    .round().cpu().numpy().astype(np.uint16))
+        left_rgb = pixels(left_rendering.color[0])
         del left_rendering
 
         _notify(progress_callback, "render_right", 0.43)
@@ -132,7 +139,7 @@ def render_ply_to_outputs(
                 image_height=height,
             )
         torch.cuda.synchronize()
-        right_rgb = _tensor_to_rgb8(right_rendering.color[0])
+        right_rgb = pixels(right_rendering.color[0])
         del right_rendering
 
         left_rgb, right_rgb = apply_floating_window(
@@ -145,19 +152,30 @@ def render_ply_to_outputs(
         )
 
         _notify(progress_callback, "save_sbs", 0.60)
-        save_sbs_jpeg(left_rgb, right_rgb, sbs_path, jpeg_quality_sbs)
+        if photos.sbs == "jpg95":
+            save_sbs_jpeg(eight(left_rgb), eight(right_rgb), sbs_path, jpeg_quality_sbs)
+        else:
+            write_photo(sbs_path, np.concatenate((left_rgb, right_rgb), axis=1), photos.sbs)
         if cross_path is not None:
             check_cancelled(cancel_callback)
-            save_cross_jpeg(left_rgb, right_rgb, cross_path)
-
-        _notify(progress_callback, "anaglyph", 0.72)
-        anaglyph_start = time.perf_counter()
-        anaglyph = make_anaglyph(left_rgb, right_rgb, gray=gray_anaglyph)
-        anaglyph_seconds = time.perf_counter() - anaglyph_start
-
-        _notify(progress_callback, "save_anaglyph", 0.90)
-        save_anaglyph_jpeg(anaglyph, anaglyph_path, jpeg_quality_anaglyph)
-
+            if photos.cross == "jpg90":
+                save_cross_jpeg(eight(left_rgb), eight(right_rgb), cross_path)
+            else:
+                write_photo(cross_path, np.concatenate((right_rgb, left_rgb), axis=1), photos.cross)
+        anaglyph_seconds = 0.0
+        if anaglyph_path is not None and photos.enabled:
+            _notify(progress_callback, "anaglyph", 0.72)
+            start = time.perf_counter()
+            if not photos.anaglyph.endswith("16"):
+                left_rgb, right_rgb = eight(left_rgb), eight(right_rgb)
+            anaglyph = make_anaglyph(left_rgb, right_rgb, gray=gray_anaglyph)
+            anaglyph_seconds = time.perf_counter() - start
+            _notify(progress_callback, "save_anaglyph", 0.90)
+            if photos.anaglyph == "jpg90":
+                save_anaglyph_jpeg(anaglyph, anaglyph_path, jpeg_quality_anaglyph)
+            else:
+                write_photo(anaglyph_path, anaglyph, photos.anaglyph)
+            del anaglyph
         # Optional exports do not alter any existing stereo geometry or masks.
         if depth_path is not None:
             check_cancelled(cancel_callback)
@@ -189,7 +207,7 @@ def render_ply_to_outputs(
                           cancel=cancel_callback)
 
         final = setup.final_measurement
-        del renderer, left_rgb, right_rgb, anaglyph
+        del renderer, left_rgb, right_rgb
         return RenderMetrics(
             measured_deviation_permille=final.range_px / width * 1000.0,
             anaglyph_seconds=anaglyph_seconds,

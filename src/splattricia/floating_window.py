@@ -8,7 +8,7 @@ def _apply_black_mask(image: np.ndarray, mask: Image.Image) -> np.ndarray:
     mask_array = np.asarray(mask, dtype=np.float32) / 255.0
     output = image.astype(np.float32).copy()
     output *= 1.0 - mask_array[..., None]
-    return np.clip(output, 0, 255).astype(np.uint8)
+    return np.clip(output, 0, np.iinfo(image.dtype).max).astype(image.dtype)
 
 
 def _make_triangle_mask(

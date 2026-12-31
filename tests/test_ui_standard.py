@@ -9,6 +9,63 @@ ADAPTER = ROOT / "src/splattricia"
 
 
 class StandardTests(unittest.TestCase):
+
+    def test_output_format_draft_and_layout(self):
+        import sys
+        from importlib import import_module
+        try:
+            import customtkinter as ctk
+        except ImportError as exc:
+            self.skipTest(str(exc))
+        if not hasattr(ctk, "set_appearance_mode"):
+            self.skipTest("Logic-only test double")
+        try:
+            root = ctk.CTk()
+        except self.tk.TclError as exc:
+            self.skipTest(str(exc))
+        self.addCleanup(root.destroy)
+        sys.path.insert(0, str(ADAPTER.parent))
+        try:
+            mod = import_module(ADAPTER.name + ".photo_dialog")
+        finally:
+            sys.path.pop(0)
+        mod.ui.install(root, ctk_theme=ctk.ThemeManager.theme)
+        root.geometry("800x600")
+        root.update()
+        for scale in (1, 1.25, 1.5):
+            ctk.set_widget_scaling(scale)
+            self.addCleanup(ctk.set_widget_scaling, 1)
+            for lang in ('de', 'en'):
+                saved = []
+                opts = mod.Photos(sbs='png16', enabled=False, sbs_suffix='_cs')
+                def show():
+                    dialog = mod.PhotoDialog(root, lang, opts, dict(gray=True, cross=True, depth=True, append=True),
+                                             lambda *args: saved.append(args))
+                    root.update()
+                    return dialog
+                dlg = show()
+                for w in (dlg.sbs, dlg.ana_box, dlg.mode, dlg.ana, dlg.cross, dlg.entries['cross_suffix'],
+                          dlg.reset_button, dlg.cancel_button, dlg.apply_button):
+                    x = w.winfo_rootx() - dlg.winfo_rootx()
+                    y = w.winfo_rooty() - dlg.winfo_rooty()
+                    self.assertGreaterEqual(x, 0)
+                    self.assertGreaterEqual(y, 0)
+                    self.assertLessEqual(x + w.winfo_width(), dlg.winfo_width())
+                    self.assertLessEqual(y + w.winfo_height(), dlg.winfo_height())
+                self.assertLess(dlg.mode.winfo_rootx() + dlg.mode.winfo_width(), dlg.ana.winfo_rootx())
+                self.assertEqual(dlg.ana.cget('state'), 'disabled')
+                dlg.reset_button.invoke()
+                dlg.cancel_button.invoke()
+                self.assertFalse(saved)
+                dlg = show()
+                dlg.apply_button.invoke()
+                self.assertEqual(saved[0][0], opts)
+                dlg = show()
+                dlg.reset_button.invoke()
+                dlg.apply_button.invoke()
+                self.assertEqual(saved[-1][0], mod.Photos())
+                self.assertFalse(any(saved[-1][1].values()))
+
     def test_spacing_roles(self):
         ui = self.ui
         self.assertEqual((ui.GAP_LABEL, ui.GAP_CONTROL, ui.INSET, ui.GAP_SECTION), (4, 8, 12, 16))

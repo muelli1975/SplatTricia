@@ -14,7 +14,7 @@ class ProcessingItem:
     ply_path: Path
     cache_metadata_path: Path
     sbs_path: Path
-    anaglyph_path: Path
+    anaglyph_path: Path | None
     cache_identity: CacheIdentity
     cache_valid: bool
     status: str = "offen"

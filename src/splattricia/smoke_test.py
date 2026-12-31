@@ -229,7 +229,8 @@ def _check_action(button, edge, fill, ink):
 def _check_wiggle_cancel(app, root):
     original = app.wiggle_options
     persisted = (root/'settings.json').read_bytes()
-    app.wiggle_button.invoke()
+    draft = app._open_photos()
+    draft.wiggle_button.invoke()
     _settle(app)
     dialog = app.grab_current()
     def enter(field, value):
@@ -249,7 +250,10 @@ def _check_wiggle_cancel(app, root):
     app.update()
     dialog.duration.event_generate('<Escape>')
     _settle(app)
-    assert not dialog.winfo_exists() and app.grab_current() is None
+    assert not dialog.winfo_exists() and app.grab_current() is draft
+    draft.reset_button.invoke()
+    draft.cancel_button.invoke()
+    assert app.grab_current() is None and app.save_wiggle.get()
     assert app.wiggle_options == original and (root/'settings.json').read_bytes() == persisted
 
 
@@ -311,7 +315,7 @@ def _check_gui(output_dir):
                 app = SplatTriciaApp(root)
                 try:
                     _settle(app)
-                    assert app.wiggle_button.cget('state') == 'disabled'
+                    assert not app.save_wiggle.get()
                     _check_children(app)
                     initial_geometry = _layout_geometry(app)
                     app.focus_force()
@@ -329,13 +333,13 @@ def _check_gui(output_dir):
                     app._save_paths()
                     saved_outputs = load_settings(root/'settings.json')
                     assert saved_outputs['save_cross'] and saved_outputs['gray_anaglyph']
-                    app.save_wiggle_check.toggle()
-                    assert app.wiggle_button.cget('state') == 'normal'
-                    _assert_layout_unchanged(app,initial_geometry)
-                    app.save_wiggle_check.toggle()
-                    _assert_layout_unchanged(app,initial_geometry)
-                    app.save_wiggle_check.toggle()
-                    _assert_layout_unchanged(app,initial_geometry)
+                    for enabled in (True, False, True):
+                        draft = app._open_photos()
+                        draft.wiggle_box.invoke()
+                        assert draft.wiggle_button.cget('state') == ('normal' if enabled else 'disabled')
+                        draft.apply_button.invoke()
+                        assert app.save_wiggle.get() == enabled
+                        _assert_layout_unchanged(app, initial_geometry)
                     if scale == 1.0:
                         _main_screenshot(app, output_dir/f'gui-{locale}.png')
                     _check_wiggle_cancel(app, root)
@@ -415,14 +419,11 @@ def _check_gui(output_dir):
                     _assert_layout_unchanged(app,before_start)
                     app.status_text.set('Processing / ' + 'long_filename_' * 30 + '.jpg')
                     _assert_layout_unchanged(app,before_start)
-                    assert app.save_wiggle_check.cget('state') == 'disabled'
-                    assert app.save_cross_check.cget('state') == 'disabled'
-                    assert app.gray_anaglyph_check.cget('state') == 'disabled'
-                    assert app.wiggle_button.cget('state') == 'disabled'
+                    assert app.photos_button.cget('state') == 'disabled'
                     app.is_running = False
                     app._set_processing_controls(False)
                     _assert_layout_unchanged(app,before_start)
-                    assert app.wiggle_button.cget('state') == 'normal'
+                    assert app.photos_button.cget('state') == 'normal'
                     app.use_ply_cache_check.toggle()
                     assert app.use_ply_cache.get()
                     # Existing slider values and mutual locks retain their defaults.

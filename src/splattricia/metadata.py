@@ -29,7 +29,7 @@ def copy_metadata_to_outputs(
     und Orientation werden nicht kopiert, weil die Ausgabepixel bereits fertig
     ausgerichtet und neu berechnet sind.
     """
-    destinations = [path for path in destination_paths if path.is_file()]
+    destinations = [path for path in destination_paths if path.is_file() and path.suffix.lower() != ".png"]
     if not destinations:
         return MetadataCopyResult(copied=False, skipped=True)
     if exiftool_path is None or not exiftool_path.is_file():
@@ -47,6 +47,7 @@ def copy_metadata_to_outputs(
                 str(source_path),
                 "--Preview:all",
                 "--Orientation",
+                "--ICC_Profile", "--ExifImageWidth", "--ExifImageHeight",
                 *[str(path) for path in destinations],
             ],
             stdout=subprocess.PIPE,
