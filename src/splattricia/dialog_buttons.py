@@ -5,6 +5,14 @@ from tkinter import ttk
 
 def dialog_style(parent, source, ink=None, disabled_ink=None):
     styles = ttk.Style(parent)
+    if hasattr(parent._root(), '_ui_roles'):
+        # Keep the existing dialog metrics. The shared Map handler owns the
+        # neutral appearance, focus and activation in the application.
+        name = 'DialogAction.TButton'
+        styles.configure(name, relief='raised', borderwidth=2, font=('Segoe UI', 10),
+                         width=-11, anchor='center', padding=(9, 5))
+        return name
+    # Standalone dialogs can also be opened without the main window.
     role = source or 'TButton'
     disabled = disabled_ink or styles.lookup(role, 'foreground', ('disabled',)) or '#727272'
     in_dialog = isinstance(parent.winfo_toplevel(), tk.Toplevel)
@@ -48,6 +56,8 @@ class DialogButton(ttk.Button):
     def __init__(self, parent, *, ink=None, disabled_ink=None, **options):
         style = options.pop('style', '')
         super().__init__(parent, style=dialog_style(parent, style, ink, disabled_ink), **options)
+        if hasattr(parent._root(), '_ui_roles'):
+            return
         self.bind('<ButtonPress-1>', lambda event: self.state(['user1']), add='+')
         self.bind('<FocusOut>', lambda event: self.state(['!user1']), add='+')
         self.bind('<KeyPress>', self._keyboard, add='+')

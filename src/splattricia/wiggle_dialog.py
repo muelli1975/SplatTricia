@@ -71,18 +71,11 @@ class WiggleDialog(ctk.CTkToplevel):
                                        command=self._save)
         for column, button in enumerate((self.cancel_button, self.apply_button)):
             button.grid(row=0, column=column, padx=(8, 0), sticky="ew")
-            for key in ("<Return>", "<KP_Enter>"):
-                button.bind(key, self._activate_button)
         self.bind("<Escape>", lambda event: self.destroy())
         self.format_menu.set(self.formats[options.format])
         self._refresh()
         self.update_idletasks()
         self._activate()
-
-    @staticmethod
-    def _activate_button(event):
-        event.widget.invoke()
-        return "break"
 
     def _activate(self):
         if self.winfo_exists():

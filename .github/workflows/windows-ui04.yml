@@ -139,6 +139,8 @@ jobs:
         python-version: 3.12.10
     - name: Check missing actions, language, response, focus and duplicate events
       run: python tests/test_ui_actions.py
+    - name: Verify dialog input including native keypad Enter
+      run: python -m unittest discover -s tests -p test_ui_standard.py -k test_dialog_actions -v
     - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
       shell: powershell
     - name: Verify the source version, packaging and documentation
