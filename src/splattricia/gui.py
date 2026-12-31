@@ -47,6 +47,21 @@ ERROR_LOG_NAME = "splattricia_error.log"
 
 
 
+def _button(*args, **kwargs):
+    button = ui_widgets.CTkButton(*args, **kwargs)
+    button.grid_propagate(False)
+    return button
+
+
+def _checkbox(*args, **kwargs):
+    return ui_widgets.CTkCheckBox(*args, text_color=TEXT, text_color_disabled=TEXT_DISABLED, **kwargs)
+
+
+def _path_entry(parent, *, textvariable):
+    return ctk.CTkEntry(parent, textvariable=textvariable, fg_color=INPUT_BG, border_color=BORDER,
+                        text_color=TEXT, placeholder_text_color=TEXT_MUTED, corner_radius=RADIUS_CONTROL)
+
+
 def _bind_entry_focus(root):
     # CTk draws its own border around the native Entry. Restore the exact
     # per-field style on exit, including the original corner geometry.
@@ -136,7 +151,6 @@ class SplatTriciaApp(ctk.CTk):
         self.error_log_lines: list[str] = []
         self._last_progress_value = 0.0
         self._build_layout()
-        self._apply_widget_style()
         self._set_processing_controls(running=False)
         self._update_window_position_label()
         self.protocol("WM_DELETE_WINDOW", self._on_close)
@@ -156,47 +170,6 @@ class SplatTriciaApp(ctk.CTk):
         self._build_header()
         self._build_main_area()
         self._build_footer()
-
-    def _apply_widget_style(self) -> None:
-        """Wendet die zentrale Palette auf alle Standard-Bedienelemente an."""
-
-        def walk(widget):
-            try:
-                name = widget.__class__.__name__
-                if isinstance(widget, ui_widgets.CTkButton):
-                    # Only geometry is local. The adapter handles each role.
-                    widget.grid_propagate(False)
-                elif isinstance(widget, ui_widgets.CTkCheckBox):
-                    widget.configure(text_color=TEXT, text_color_disabled=TEXT_DISABLED)
-                elif name == "CTkSlider":
-                    widget.configure(
-                        fg_color=SLIDER_TRACK,
-                        progress_color=SLIDER_PROGRESS,
-                        button_color=SLIDER_BUTTON,
-                        button_hover_color=SLIDER_BUTTON_HOVER,
-                    )
-                elif name == "CTkProgressBar":
-                    widget.configure(fg_color=PROGRESS_TRACK, progress_color=GOLD)
-                elif name == "CTkEntry":
-                    widget.configure(
-                        fg_color=INPUT_BG,
-                        border_color=BORDER,
-                        text_color=TEXT,
-                        placeholder_text_color=TEXT_MUTED,
-                        corner_radius=RADIUS_CONTROL,
-                    )
-            except Exception as exc:
-                self.error_log_lines.append(
-                    f"UI-Stil konnte für {name} nicht angewendet werden: {exc}\n"
-                    f"{traceback.format_exc()}"
-                )
-            for child in widget.winfo_children():
-                walk(child)
-
-        warning_count_before = len(self.error_log_lines)
-        walk(self)
-        if len(self.error_log_lines) > warning_count_before:
-            self._write_error_log()
 
     def _set_slider_enabled(self, slider, enabled: bool) -> None:
         slider.configure(
@@ -368,9 +341,9 @@ class SplatTriciaApp(ctk.CTk):
         frame = ctk.CTkFrame(parent, fg_color="transparent")
         frame.grid(row=row + 1, column=0, sticky="ew", padx=20, pady=(0, 14))
         frame.grid_columnconfigure(0, weight=1)
-        entry = ctk.CTkEntry(frame, textvariable=variable)
+        entry = _path_entry(frame, textvariable=variable)
         entry.grid(row=0, column=0, sticky="ew", padx=(0, 8))
-        button = ui_widgets.CTkButton(
+        button = _button(
             frame, text=self.tr("button.choose"), width=110, command=command
         )
         button.grid(row=0, column=1, sticky="e")
@@ -394,7 +367,7 @@ class SplatTriciaApp(ctk.CTk):
         )
         self._separator(parent, 5, pady=(8, 4))
         self._section_title(parent, "section.output", 6)
-        self.input_subfolder_check = ui_widgets.CTkCheckBox(
+        self.input_subfolder_check = _checkbox(
             parent, text=self.tr("option.input_subfolder"),
             variable=self.use_input_subfolder, command=self._on_output_mode_changed,
         )
@@ -408,44 +381,44 @@ class SplatTriciaApp(ctk.CTk):
         output_row = ctk.CTkFrame(parent, fg_color="transparent")
         output_row.grid(row=9, column=0, sticky="ew", padx=20, pady=(0, 8))
         output_row.grid_columnconfigure(0, weight=1)
-        self.output_entry = ctk.CTkEntry(output_row, textvariable=self.output_folder)
+        self.output_entry = _path_entry(output_row, textvariable=self.output_folder)
         self.output_entry.grid(row=0, column=0, sticky="ew", padx=(0, 8))
-        self.output_button = ui_widgets.CTkButton(
+        self.output_button = _button(
             output_row, text=self.tr("button.choose"), width=110,
             command=self.choose_output_folder,
         )
         self.output_button.grid(row=0, column=1, sticky="e")
-        self.gray_anaglyph_check = ui_widgets.CTkCheckBox(
+        self.gray_anaglyph_check = _checkbox(
             parent, text=self.tr("option.gray_anaglyph"), variable=self.gray_anaglyph, command=self._save_paths
         )
         self.gray_anaglyph_check.grid(row=10, column=0, sticky="w", padx=20, pady=(0, 8))
-        self.save_cross_check = ui_widgets.CTkCheckBox(
+        self.save_cross_check = _checkbox(
             parent, text=self.tr("option.save_cross"), variable=self.save_cross,
             command=self._save_paths,
         )
         self.save_cross_check.grid(row=11, column=0, sticky="w", padx=20, pady=(0, 8))
-        self.save_depth_check = ui_widgets.CTkCheckBox(parent, text=self.tr("option.save_depth_map"),
+        self.save_depth_check = _checkbox(parent, text=self.tr("option.save_depth_map"),
                                                variable=self.save_depth_map, command=self._save_paths)
         self.save_depth_check.grid(row=12, column=0, sticky="w", padx=20, pady=(0, 8))
         wiggle_row = ctk.CTkFrame(parent, fg_color="transparent")
         wiggle_row.grid(row=13, column=0, sticky="ew", padx=20, pady=(0, 12))
         wiggle_row.grid_columnconfigure(0, weight=1)
-        self.save_wiggle_check = ui_widgets.CTkCheckBox(wiggle_row, text=self.tr("option.save_wiggle"),
+        self.save_wiggle_check = _checkbox(wiggle_row, text=self.tr("option.save_wiggle"),
                                                 variable=self.save_wiggle, command=self._on_wiggle_changed,
                                                 width=190)
         self.save_wiggle_check.grid(row=0, column=0, sticky="w", padx=(0, 8))
-        self.wiggle_button = ui_widgets.CTkButton(wiggle_row, text=self.tr("wiggle.settings"), width=110,
+        self.wiggle_button = _button(wiggle_row, text=self.tr("wiggle.settings"), width=110,
                                            command=self._open_wiggle_dialog)
         self.wiggle_button.grid(row=0, column=1, sticky="e")
         self._separator(parent, 14, pady=(8, 4))
         self._section_title(parent, "section.options", 15)
-        self.use_ply_cache_check = ui_widgets.CTkCheckBox(
+        self.use_ply_cache_check = _checkbox(
             parent, text=self.tr("option.reuse_ply"), variable=self.use_ply_cache
         )
         self.use_ply_cache_check.grid(
             row=16, column=0, sticky="w", padx=20, pady=(0, 8)
         )
-        self.append_settings_check = ui_widgets.CTkCheckBox(
+        self.append_settings_check = _checkbox(
             parent, text=self.tr("option.append_settings"),
             variable=self.append_settings_to_filename,
         )
@@ -504,7 +477,7 @@ class SplatTriciaApp(ctk.CTk):
         )
         self.window_backshift_slider.grid(row=11, column=0, sticky="ew", padx=20, pady=(0, 10))
         self.backshift_hint = self._hint(parent, "hint.window_back", 12, pady=(0, 18))
-        self.defaults_button = ui_widgets.CTkButton(
+        self.defaults_button = _button(
             parent, text=self.tr("button.defaults"), command=self.reset_defaults
         )
         self.defaults_button.grid(
@@ -514,7 +487,7 @@ class SplatTriciaApp(ctk.CTk):
     def _build_options_card(self, parent) -> None:
         self._section_title(parent, "section.floating_window", 0)
         self._hint(parent, "hint.floating_window", 1, pady=(0, 12))
-        self.float_symmetry_check = ui_widgets.CTkCheckBox(
+        self.float_symmetry_check = _checkbox(
             parent, text=self.tr("option.symmetric"),
             variable=self.float_lr_symmetric, command=self._on_float_symmetry_changed,
         )
@@ -549,7 +522,7 @@ class SplatTriciaApp(ctk.CTk):
         self.float_bottom_slider.grid(row=10, column=0, sticky="ew", padx=20, pady=(0, 12))
         self._separator(parent, 11, pady=(10, 4))
         self._section_title(parent, "section.maintenance", 12)
-        self.clear_temp_button = ui_widgets.CTkButton(
+        self.clear_temp_button = _button(
             role="danger", master=parent, text=self.tr("button.clear_temp"), command=self.clear_temp_files
         )
         self.clear_temp_button.grid(row=13, column=0, sticky="ew", padx=20, pady=(0, 8))
@@ -577,12 +550,12 @@ class SplatTriciaApp(ctk.CTk):
         self.progress.set(0)
         buttons = ctk.CTkFrame(footer, fg_color="transparent")
         buttons.grid(row=0, column=1, rowspan=2, sticky="e", padx=24, pady=14)
-        self.start_button = ui_widgets.CTkButton(
+        self.start_button = _button(
             role="start", master=buttons, text=self.tr("button.start"), width=130, height=42,
             font=ctk.CTkFont(family=FONT_FAMILY, size=15, weight="bold"), command=self.start_processing,
         )
         self.start_button.grid(row=0, column=0, padx=(0, 10))
-        self.cancel_button = ui_widgets.CTkButton(
+        self.cancel_button = _button(
             role="danger", master=buttons, text=self.tr("button.cancel"), width=130, height=42,
             command=self.cancel_processing, state="disabled",
         )
