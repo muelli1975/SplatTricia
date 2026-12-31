@@ -1,4 +1,4 @@
-"""CustomTkinter adapter for Gestaltungs- und Bedienstandard 0.4."""
+"""CustomTkinter controls for desktop standard 0.10."""
 import tkinter as tk
 from tkinter import font
 import customtkinter as ctk
@@ -93,7 +93,8 @@ class CTkButton(_Control, ctk.CTkButton):
 
 class CTkCheckBox(_Control, ctk.CTkCheckBox):
     def __init__(self, *args, **kwargs):
-        kwargs.update(checkbox_width=24, checkbox_height=24, corner_radius=0, border_width=1)
+        kwargs.setdefault("height", 28)
+        kwargs.update(checkbox_width=24, checkbox_height=24, corner_radius=2, border_width=1)
         super().__init__(*args, **kwargs)
         self._navigation()
 
@@ -104,21 +105,40 @@ class CTkCheckBox(_Control, ctk.CTkCheckBox):
     def _paint(self):
         disabled = self._state == "disabled"
         fill = ("#444444" if disabled else ui.GOLD) if self._check_state else "#202020"
-        edge = ui.EDGE if disabled else ui.TEXT if self._over else ui.LIGHT if self._focused else "#757575"
+        edge = ui.EDGE if disabled else ui.LIGHT if self._over else "#757575"
         for tag, color in (("inner_parts", fill), ("border_parts", edge)):
             self._canvas.itemconfig(tag, fill=color, outline=color)
         self._canvas.itemconfig("checkmark", fill=ui.TEXT)
+        # Draw one dashed edge on the existing perimeter. Never resize the
+        # checkbox or display a second ring while the pointer is over it.
+        canvas = self._canvas
+        canvas.delete("check_focus")
+        if self._focused and not (disabled or self._over):
+            x, y = canvas.winfo_width() - 1, canvas.winfo_height() - 1
+            r = round(self._apply_widget_scaling(self._corner_radius))
+            if min(x, y) > 2 * r:
+                canvas.create_line(r, 0, x-r, 0, x, r, x, y-r, x-r, y, r, y,
+                                   0, y-r, 0, r, r, 0, fill=ui.LIGHT, width=1,
+                                   dash=(3, 2), tags="check_focus")
 
 
 class CTkOptionMenu(_Control, ctk.CTkOptionMenu):
     def __init__(self, *args, lines=1, **kwargs):
+        kwargs.setdefault("height", 46 if lines > 1 else 28)
         kwargs.update(corner_radius=0, dynamic_resizing=False)
         super().__init__(*args, **kwargs)
         self._navigation()
+        self._full_choice = ui.ControlHint(self, self._overflow_text)
         if lines > 1:
             self._text_label.configure(height=lines, justify="left")
             self._text_label.bind("<Configure>", self._wrap, add="+")
         tk.Misc.bind(self, "<Down>", lambda e: self._open_key(), add="+")
+
+    def _overflow_text(self):
+        label = self._text_label
+        face = font.Font(root=self, font=label.cget("font"))
+        value = self.get()
+        return value if face.measure(value) > label.winfo_width() - 6 and not label.winfo_pixels(label.cget("wraplength")) else ""
 
     def _open_key(self):
         self.invoke()
@@ -140,9 +160,11 @@ class CTkOptionMenu(_Control, ctk.CTkOptionMenu):
             self._open_dropdown_menu()
 
     def _open_dropdown_menu(self):
+        self._full_choice.hide()
         menu = self._dropdown_menu
         size = font.Font(root=self, font=menu.tk.call(menu._w, "cget", "-font")).metrics("linespace")
         self._ticks = [ui.tick(self, active, size) for active in (False, True)]
         for index, value in enumerate(self._values):
             menu.entryconfigure(index, image=self._ticks[value == self.get()], compound="left")
+        menu.configure(activebackground="#393939", activeforeground=ui.TEXT)
         super()._open_dropdown_menu()

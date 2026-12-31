@@ -1,8 +1,8 @@
-"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.8 (offline copy)."""
+"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.10 (offline copy)."""
 import tkinter as tk
 from tkinter import font, ttk
 
-STANDARD = "0.8"
+STANDARD = "0.10"
 BASE, EDGE, TEXT, MUTED = "#181818", "#333333", "#f2f2f2", "#727272"
 GOLD, LIGHT, RED = "#9c7c38", "#c6a95e", "#7f3939"
 
@@ -82,10 +82,19 @@ def _checkbox_style(root, style, name):
         size = max(24, round(18 * float(root.tk.call("tk", "scaling"))))
         def box(selected=False, disabled=False, hover=False, focus=False):
             img = tk.PhotoImage(master=root, width=size + 5, height=size)
-            line = EDGE if disabled else LIGHT if focus else TEXT if hover else "#757575"
-            fill = "#444444" if disabled else GOLD if selected else "#202020"
-            img.put(line, to=(0, 0, size, size))
-            img.put(fill, to=(1, 1, size-1, size-1))
+            edge = EDGE if disabled else LIGHT if hover else "#757575"
+            fill = ("#444444" if disabled else GOLD) if selected else "#202020"
+            radius = max(1, round(size / 12))
+            for y in range(size):
+                inset = max(0, radius - min(y, size - 1 - y))
+                img.put(edge, to=(inset, y, size - inset, y + 1))
+                if 0 < y < size - 1:
+                    img.put(fill, to=(inset + 1, y, size - 1 - inset, y + 1))
+            if focus:
+                for i in range(radius, size - radius):
+                    if (i - radius) % 5 < 3:
+                        for x, y in ((i, 0), (i, size - 1), (0, i), (size - 1, i)):
+                            img.put(LIGHT, to=(x, y))
             if selected:
                 draw_tick(img, size, TEXT)
             root._ui_images.append(img)
@@ -117,6 +126,9 @@ def _mark_list(root, event):
     # Tk rebuilds this display list at every posting, including after Escape.
     root.setvar(variable, tuple(("✓  " if i == index else "    ") + v
                                 for i, v in enumerate(values)))
+    # Native list navigation moves the dotted active row independently of the tick.
+    call(lb, "configure", "-activestyle", "dotbox", "-selectbackground", "#393939",
+         "-selectforeground", TEXT, "-exportselection", 0)
     if 0 <= index < len(values):
         call(lb, "itemconfigure", index, "-foreground", LIGHT, "-selectforeground", LIGHT,
              "-selectbackground", "#282828")
@@ -135,7 +147,7 @@ def _fit_popup(event):
     if not values:
         return
     f = font.Font(root=box, font=box.cget("font"))
-    need = max(f.measure(v) for v in values) + 2 * f.metrics("linespace") + 8
+    need = max(f.measure(v) for v in values) + f.measure("✓  ") + f.metrics("linespace") + logical_px(box, 12)
     extra = max(0, min(need, box.winfo_screenwidth()) - box.winfo_width())
     original = box.cget("style") or "TCombobox"
     if not extra and not original.startswith("Fit04"):
@@ -143,7 +155,10 @@ def _fit_popup(event):
     if not original.startswith("Fit04"):
         original = "Fit04%d.%s" % (box.winfo_id(), original)
         box.configure(style=original)
-    shift = max(0, box.winfo_rootx() + box.winfo_width() + extra - box.winfo_screenwidth())
+    x = box.winfo_rootx()
+    left, _, right, _ = hint_area(box, x + box.winfo_width() // 2, box.winfo_rooty())
+    extra = max(0, min(extra, right - left - box.winfo_width()))
+    shift = max(0, x + box.winfo_width() + extra - right)
     ttk.Style(box).configure(original, postoffset=(-min(extra, shift), 0, extra, 0))
 
 
@@ -272,6 +287,9 @@ def install(root, *, starts=(), stops=(), compact=False, ctk_theme=None):
     """Register once per Tk interpreter, leaving other application shortcuts alone."""
     control_fonts(root, compact=compact, ctk_theme=ctk_theme)
     if ctk_theme is not None:
+        for cls in ("CTkEntry", "CTkComboBox", "CTkOptionMenu"):
+            if cls in ctk_theme:
+                ctk_theme[cls]["corner_radius"] = 0
         ctk_theme["CTkScrollbar"].update(button_color="#555555", button_hover_color="#737373")
         control_colors(ttk.Style(root))
     root._ui_images = []
@@ -343,3 +361,164 @@ def fit_window(window, width, height, minimum, *, scale=1, menu=False):
     window.minsize(min(w, minimum[0]), min(h, minimum[1]))
     window.geometry(f"{w}x{h}+{x}+{y}")
     return w, h
+
+
+def logical_px(widget, value):
+    """Tk scaling is pixels per point. CTk's own dimensions stay logical."""
+    return round(value * float(widget.tk.call("tk", "scaling")) * .75)
+
+
+def hint_area(widget, x, y):
+    """Return work area in root coordinates, including negative origins."""
+    system = widget.tk.call("tk", "windowingsystem")
+    if system == "win32":
+        import ctypes as ct
+        from ctypes import wintypes as wt
+
+        class Info(ct.Structure):
+            _fields_ = [("size", wt.DWORD), ("rect", wt.RECT),
+                        ("work", wt.RECT), ("flags", wt.DWORD)]
+
+        user = ct.windll.user32
+        nearest = user.MonitorFromPoint
+        nearest.argtypes = (wt.POINT, wt.DWORD)
+        nearest.restype = wt.HANDLE
+        handle = nearest(wt.POINT(x, y), 2)
+        info = Info(ct.sizeof(Info))
+        if handle and user.GetMonitorInfoW(wt.HANDLE(handle), ct.byref(info)):
+            r = info.work
+            return r.left, r.top, r.right, r.bottom
+    left, top = widget.winfo_vrootx(), widget.winfo_vrooty()
+    right, bottom = left + widget.winfo_vrootwidth(), top + widget.winfo_vrootheight()
+    return left, top, right, bottom
+
+
+def hint_origin(bounds, field, size, gap):
+    left, top, right, bottom = bounds
+    x, y, width, height = field
+    w, h = size
+    below, above = y + height + gap, y - gap - h
+    if below + h > bottom and (above >= top or y - top > bottom - y - height):
+        below = above
+    return max(left, min(x, right - w)), max(top, min(below, bottom - h))
+
+
+def hint_label(window, text, limit=None):
+    """Use one label so the frame is outside the text padding."""
+    px = lambda n: max(1, logical_px(window, n))
+    label = tk.Label(window, text=text, foreground=TEXT, background="#303030",
+                     font=(font.nametofont("TkDefaultFont", root=window).actual("family"), -px(12)), justify="left", borderwidth=0,
+                     padx=px(10), pady=px(7), highlightthickness=1,
+                     highlightbackground="#858585", highlightcolor="#858585",
+                     wraplength=min(px(340), limit) if limit else px(340))
+    label.pack()
+    return label
+
+
+def _dismiss_hint(root):
+    current = getattr(root, "_displayed_hint", None)
+    if current is not None:
+        current.hide()
+        return "break"
+
+
+def watch_hint(owner):
+    """Place Escape before widget shortcuts, even when focus is elsewhere."""
+    root = owner.control._root()
+    _dismiss_hint(root)
+    root._displayed_hint = owner
+    if not hasattr(root, "_hint_tag"):
+        root._hint_tag = "DismissControlHint"
+        root.bind_class(root._hint_tag, "<Escape>", lambda event: _dismiss_hint(root))
+        def lose_focus(event):
+            _dismiss_hint(root)
+        root.bind_class(root._hint_tag, "<FocusOut>", lose_focus)
+    path = str(root.tk.call("focus"))
+    owner.focus_path = path
+    if path:
+        tags = root.tk.splitlist(root.tk.call("bindtags", path))
+        if root._hint_tag not in tags:
+            root.tk.call("bindtags", path, (root._hint_tag,) + tags)
+
+
+def forget_hint(owner):
+    root = owner.control._root()
+    if getattr(root, "_displayed_hint", None) is owner:
+        root._displayed_hint = None
+        path = owner.focus_path
+        if path and root.tk.call("winfo", "exists", path):
+            tags = root.tk.splitlist(root.tk.call("bindtags", path))
+            root.tk.call("bindtags", path, tuple(t for t in tags if t != root._hint_tag))
+
+
+class ControlHint:
+    """One timer per target. Crossing the six-pixel gap does not close the hint."""
+    def __init__(self, widget, text, enabled=lambda: True):
+        self.control, self.text, self.enabled = widget, text, enabled
+        self.window = self.timer = self.bridge = None
+        for seq in ("<Enter>", "<FocusIn>"):
+            widget.bind(seq, self.schedule, add="+")
+        for seq in ("<ButtonPress>", "<FocusOut>", "<Unmap>", "<Destroy>", "<Escape>"):
+            widget.bind(seq, self.hide, add="+")
+        widget.bind("<Leave>", self.leave, add="+")
+        # CustomTkinter delegates its public bind method to canvas and label.
+        if hasattr(widget, "_canvas"):
+            for seq in ("<FocusIn>", "<FocusOut>", "<Destroy>", "<Unmap>"):
+                tk.Misc.bind(widget, seq, self.schedule if seq == "<FocusIn>" else self.hide, add="+")
+
+    def stay(self, event=None):
+        if self.bridge is not None:
+            self.control.after_cancel(self.bridge)
+            self.bridge = None
+
+    def leave(self, event=None):
+        if self.window is None:
+            self.hide()
+        else:
+            self.stay()
+            self.bridge = self.control.after(160, self.hide)
+
+    def schedule(self, event=None):
+        self.stay()
+        if self.window is None and self.timer is None and self.enabled():
+            self.timer = self.control.after(500, self.show)
+
+    def hide(self, event=None):
+        self.stay()
+        if self.timer is not None:
+            self.control.after_cancel(self.timer)
+            self.timer = None
+        if self.window is not None:
+            forget_hint(self)
+            window, self.window = self.window, None
+            window.destroy()
+            if event is not None and event.keysym == "Escape":
+                return "break"
+
+    def show(self):
+        self.timer = None
+        widget = self.control
+        if not widget.winfo_viewable() or not self.enabled() or self.window is not None:
+            return
+        text = self.text() if callable(self.text) else self.text
+        if not text:
+            return
+        x, y = widget.winfo_rootx(), widget.winfo_rooty()
+        w, h = widget.winfo_width(), widget.winfo_height()
+        bounds = hint_area(widget, x + w // 2, y + h // 2)
+        win = self.window = tk.Toplevel(widget, takefocus=False)
+        win.withdraw()
+        win.overrideredirect(True)
+        if widget.tk.call("tk", "windowingsystem") == "win32":
+            win.attributes("-toolwindow", True)
+        hint_label(win, text, max(1, bounds[2] - bounds[0] - logical_px(widget, 24)))
+        win.bind("<Enter>", self.stay)
+        win.bind("<Leave>", self.leave)
+        win.update_idletasks()
+        if self.window is not win:
+            return
+        size = win.winfo_reqwidth(), win.winfo_reqheight()
+        left, top = hint_origin(bounds, (x, y, w, h), size, logical_px(widget, 6))
+        win.geometry(f"+{left}+{top}")
+        watch_hint(self)
+        win.deiconify()
