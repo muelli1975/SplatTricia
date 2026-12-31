@@ -105,6 +105,21 @@ jobs:
       with:
         persist-credentials: false
     - run: python3 tests/test_ui_actions.py -v
+    - uses: actions/setup-python@v5
+      with:
+        python-version: 3.12.10
+    - name: Check virtual display and Tk availability
+      run: |
+        python -c 'import tkinter; print(tkinter.TkVersion)'
+        if ! (command -v Xvfb && command -v xauth && command -v xvfb-run); then
+          sudo timeout 75 apt-get -o Acquire::Retries=1 update
+          sudo timeout 75 apt-get -o Acquire::Retries=1 install -y xvfb xauth
+        fi
+    - run: python -m pip install customtkinter==5.2.2 Pillow==11.3.0
+    - name: Check dialog roles, geometry and activation under Tk
+      run: xvfb-run -a python -u -m unittest discover -s tests -p test_ui_standard.py -v
+    - name: Check standalone dialogs with their own keyboard handling
+      run: xvfb-run -a python -u tests/test_app_dialogs.py -v
     - run: python3 -m py_compile tests/ui_review.py tests/ui_probe.py
 
   windows-test:

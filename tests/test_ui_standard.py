@@ -147,6 +147,49 @@ class StandardTests(unittest.TestCase):
         self.assertEqual(before, button.winfo_geometry())
         self.assertFalse(self.errors, self.errors)
 
+    def test_dialog_actions(self):
+        spec = spec_from_file_location("dialog_buttons", ADAPTER / "dialog_buttons.py")
+        buttons = module_from_spec(spec)
+        spec.loader.exec_module(buttons)
+        root = self.window()
+        style = self.ttk.Style(root)
+        style.theme_use("clam")
+        top = self.tk.Toplevel(root)
+        top.geometry("+40+40")
+        hits = []
+        for source in ("", "Primary.TButton", "Dialog.TButton"):
+            button = buttons.DialogButton(top, text="Übernehmen", style=source,
+                                          command=lambda: hits.append(1))
+            button.pack()
+            root.update()
+            name = button.cget("style")
+            self.assertEqual(style.layout(name)[0][0], "Standard04.normal")
+            self.assertEqual(button.bindtags()[0], "Standard04Keys")
+            self.assertEqual(button.bindtags().count("Standard04Keys"), 1)
+            self.assertEqual(int(style.lookup(name, "width")), -11)
+            self.assertEqual(tuple(map(int, root.tk.splitlist(style.lookup(name, "padding")))), (9, 5))
+            size = (button.winfo_width(), button.winfo_height())
+            print("DIALOG_METRICS", source or "default", size, style.lookup(name, "font"))
+            button.focus_force()
+            root.update()
+            for state, color in (((), self.ui.TEXT), (("focus",), self.ui.TEXT),
+                                 (("active",), self.ui.TEXT), (("disabled", "active"), self.ui.MUTED)):
+                self.assertEqual(style.lookup(name, "foreground", state), color)
+                button.state(["!active", "!disabled", *state])
+                root.update()
+                self.assertEqual(size, (button.winfo_width(), button.winfo_height()))
+            for disabled in (False, True):
+                button.state(["disabled" if disabled else "!disabled", "!active"])
+                for key in ("Return", "KP_Enter", "space"):
+                    count = len(hits)
+                    for repeat in range(3):
+                        button.event_generate("<KeyPress-%s>" % key)
+                    button.event_generate("<KeyRelease-%s>" % key)
+                    root.update()
+                    self.assertEqual(len(hits) - count, int(not disabled), (source, key))
+            button.destroy()
+        self.assertFalse(self.errors, self.errors)
+
     def test_long_popup_preserves_selection(self):
         root = self.window()
         if root.tk.call("tk", "windowingsystem") == "aqua":
