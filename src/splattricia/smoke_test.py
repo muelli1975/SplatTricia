@@ -511,6 +511,8 @@ def _run_checks(output_dir):
             assert not is_valid_cache(ply,record,build_cache_identity(src,*params))
         Image.new('RGB',(16,12),'#56789a').save(src)
         assert not is_valid_cache(ply,record,build_cache_identity(src,checkpoint,1080,35.))
+        ply.write_bytes(ply.read_bytes().replace(b'vertex 0', b'vertex 1'))
+        assert not is_valid_cache(ply,record,identity)
         ply.write_bytes(b'')
         assert not is_valid_cache(ply,record,identity)
         def view(weight):

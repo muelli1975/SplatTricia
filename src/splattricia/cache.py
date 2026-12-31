@@ -123,6 +123,7 @@ def write_cache_record(
             "fixed_focal_length_mm": identity.fixed_focal_length_mm,
             "ply_name": ply_path.name,
             "ply_size": stat.st_size,
+            "ply_fingerprint": fingerprint_file(ply_path),
             "created_utc": datetime.now(timezone.utc).isoformat(),
         },
     )
@@ -140,6 +141,7 @@ def is_valid_cache(
             payload = json.load(handle)
         if not isinstance(payload, dict):
             return False
+        size = ply_path.stat().st_size
         return (
             payload.get("cache_version") == CACHE_VERSION
             and payload.get("source_fingerprint") == identity.source_fingerprint
@@ -149,8 +151,12 @@ def is_valid_cache(
             and float(payload.get("fixed_focal_length_mm"))
             == identity.fixed_focal_length_mm
             and payload.get("ply_name") == ply_path.name
-            and int(payload.get("ply_size", -1)) == ply_path.stat().st_size
-            and ply_path.stat().st_size > 0
+            and size > 0
+            and type(payload.get("ply_size")) is int
+            and payload["ply_size"] == size
+            # Existing records predate the digest. Preserve their original reuse rules.
+            and ("ply_fingerprint" not in payload or
+                 payload["ply_fingerprint"] == fingerprint_file(ply_path))
         )
     except (OSError, ValueError, TypeError, OverflowError):
         return False
