@@ -150,21 +150,31 @@ class StandardTests(unittest.TestCase):
         self.assertEqual(before, button.winfo_geometry())
         self.assertFalse(self.errors, self.errors)
 
+    def dialog_module(self):
+        from importlib import import_module
+        import sys
+        sys.path.insert(0, str(ADAPTER.parent))
+        self.addCleanup(sys.path.pop, 0)
+        return import_module(ADAPTER.name + ".dialog_buttons")
+
     def test_dialog_actions(self):
-        spec = spec_from_file_location("dialog_buttons", ADAPTER / "dialog_buttons.py")
-        buttons = module_from_spec(spec)
-        spec.loader.exec_module(buttons)
+        buttons = self.dialog_module()
         root = self.window()
         style = self.ttk.Style(root)
         style.theme_use("clam")
         top = self.tk.Toplevel(root)
         top.geometry("+40+40")
         hits = []
-        for source in ("", "Primary.TButton", "Dialog.TButton"):
+        for source in ("Input.TButton", "", "Primary.TButton", "Dialog.TButton"):
             button = buttons.DialogButton(top, text="Übernehmen", style=source,
                                           command=lambda: hits.append(1))
+            top.withdraw()
             button.pack()
+            top.update_idletasks()
+            before = (button.winfo_reqwidth(), button.winfo_reqheight())
+            top.deiconify()
             root.update()
+            self.assertEqual(before, (button.winfo_reqwidth(), button.winfo_reqheight()))
             name = button.cget("style")
             self.assertEqual(style.layout(name)[0][0], "Standard04.normal")
             self.assertEqual(button.bindtags()[0], "Standard04Keys")
@@ -195,9 +205,7 @@ class StandardTests(unittest.TestCase):
         self.assertFalse(self.errors, self.errors)
 
     def test_dialog_actions_without_application(self):
-        spec = spec_from_file_location("dialog_buttons", ADAPTER / "dialog_buttons.py")
-        buttons = module_from_spec(spec)
-        spec.loader.exec_module(buttons)
+        buttons = self.dialog_module()
         try:
             root = self.tk.Tk()
         except self.tk.TclError as exc:

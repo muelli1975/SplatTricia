@@ -114,7 +114,10 @@ def _screenshot(widget, path):
             pixels=ctypes.create_string_buffer(width*height*4)
             gdi.SelectObject(memory,previous)
             assert gdi.GetDIBits(memory,bitmap,0,height,pixels,ctypes.byref(header),0)==height
-            Image.frombytes('RGB',(width,height),pixels.raw,'raw','BGRX').save(path)
+            frame = Image.frombytes('RGB',(width,height),pixels.raw,'raw','BGRX')
+            if path is None:
+                return frame, rectangle.left, rectangle.top
+            frame.save(path)
         finally:
             gdi.SelectObject(memory,previous)
             gdi.DeleteObject(bitmap)
@@ -123,7 +126,10 @@ def _screenshot(widget, path):
     else:
         from PIL import ImageGrab
         x, y = widget.winfo_rootx(), widget.winfo_rooty()
-        ImageGrab.grab(bbox=(x, y, x+widget.winfo_width(), y+widget.winfo_height())).save(path)
+        frame = ImageGrab.grab(bbox=(x, y, x+widget.winfo_width(), y+widget.winfo_height()))
+        if path is None:
+            return frame.convert("RGB"), x, y
+        frame.save(path)
 
 
 def _main_screenshot(app, path):
@@ -247,6 +253,44 @@ def _check_wiggle_cancel(app, root):
     assert app.wiggle_options == original and (root/'settings.json').read_bytes() == persisted
 
 
+def _check_dialog_edges(dialog, buttons):
+    """The standard draws a tiled image, independent of clam bordercolor."""
+    from tkinter import ttk
+    styles = ttk.Style(dialog)
+    for button in buttons:
+        style = button.cget("style")
+        assert styles.layout(style)[0][0] == "Standard04.normal"
+        assert styles.lookup(style, "foreground") == "#f2f2f2"
+        assert button.bindtags()[0] == "Standard04Keys"
+    geometry = [b.winfo_geometry() for b in buttons]
+    for states, color, dashed in (
+            (("!focus", "!user1", "active"), (156, 124, 56), False),
+            (("focus", "!user1", "!active"), (198, 169, 94), True),
+            (("focus", "user1", "active"), (156, 124, 56), False)):
+        undo = [b.state(states) for b in buttons]
+        try:
+            dialog.update_idletasks()
+            frame, left, top = _screenshot(dialog, None)
+            for b in buttons:
+                x = b.winfo_rootx() - left
+                y = b.winfo_rooty() - top
+                width = b.winfo_width()
+                edge = range(x + 3, x + width - 3)
+                counts = [sum(frame.getpixel((px, y + offset)) == color for px in edge)
+                          for offset in range(3)]
+                info = (b.cget("text"), states, counts, width, x, y)
+                assert len(edge) > 20, info
+                if dashed:
+                    assert 0 < counts[0] < len(edge) and counts[1:] == [0, 0], info
+                else:
+                    assert counts == [len(edge), len(edge), 0], info
+            assert geometry == [b.winfo_geometry() for b in buttons]
+        finally:
+            for button, restore in zip(buttons, undo):
+                button.state(restore)
+    dialog.update_idletasks()
+
+
 def _check_gui(output_dir):
     from .gui import SplatTriciaApp
     from .wiggle_dialog import WiggleDialog
@@ -305,16 +349,7 @@ def _check_gui(output_dir):
                         cancel, accept = dialog.cancel_button, dialog.apply_button
                         assert cancel.winfo_rootx() + cancel.winfo_width() <= accept.winfo_rootx()
                         assert cancel.tk_focusNext() == accept
-                        # DialogButton derives the style name from its palette.
-                        # Test the rendered state rules, including pointer + focus.
-                        from tkinter import ttk
-                        styles = ttk.Style(dialog)
-                        for button in (cancel, accept):
-                            style = button.cget("style")
-                            assert styles.lookup(style, "foreground") == "#f2f2f2"
-                            assert styles.lookup(style, "bordercolor", ("active",)) == "#9c7c38"
-                            assert styles.lookup(style, "bordercolor", ("focus",)) == "#c6a95e"
-                            assert styles.lookup(style, "bordercolor", ("active","focus","user1")) == "#9c7c38"
+                        _check_dialog_edges(dialog, (cancel, accept))
                         assert set(dialog.formats)=={'mp4','gif','avif','png'}
                         assert dialog.format_menu.cget('values')==list(dialog.formats.values())
                         assert dialog.cget('fg_color') == BG_MAIN

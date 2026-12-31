@@ -6,11 +6,13 @@ from tkinter import ttk
 def dialog_style(parent, source, ink=None, disabled_ink=None):
     styles = ttk.Style(parent)
     if hasattr(parent._root(), '_ui_roles'):
-        # Keep the existing dialog metrics. The shared Map handler owns the
-        # neutral appearance, focus and activation in the application.
+        # Resolve the final layout before a hidden dialog measures its children.
+        # Waiting for <Map> can change the requested height of the first dialog.
+        from .ui_standard import _button_style
         name = 'DialogAction.TButton'
         styles.configure(name, relief='raised', borderwidth=2, font=('Segoe UI', 10),
                          width=-11, anchor='center', padding=(9, 5))
+        _button_style(parent._root(), styles, name, menu=False)
         return name
     # Standalone dialogs can also be opened without the main window.
     role = source or 'TButton'
