@@ -379,17 +379,37 @@ def _check_gui(output_dir):
                             _check_children(dialog)
                             if scale == 1.0:
                                 _screenshot(dialog, output_dir/f'wiggle-{choice}-{locale}.png')
+                        dialog.format_menu.set('GIF')
                         dialog._format_changed('GIF')
+                        assert dialog.size_menu.get() == '800'
+                        assert dialog.size_menu.cget('values') == ['512', '640', '800', '1024']
+                        for value in dialog.size_menu.cget('values'):
+                            dialog.size_menu.set(value)
+                            dialog._capture()
+                            assert dialog.options.gif_long_side == int(value)
+                            for dimensions in ((3840, 2160), (2160, 3840)):
+                                assert max(dialog.options.output_size(*dimensions)) == int(value)
+                        dialog.size_menu.set('512')
+                        dialog.format_menu.set('MP4')
+                        dialog._format_changed('MP4')
+                        assert dialog.size_menu.get() == '720'
+                        dialog.format_menu.set('GIF')
+                        dialog._format_changed('GIF')
+                        assert dialog.size_menu.get() == '512'
+                        _settle(app)
+                        _check_children(dialog)
+                        if scale == 1.0:
+                            _screenshot(dialog, output_dir/f'wiggle-GIF-{locale}.png')
                         assert dialog.fps_menu.cget('values') == ['10','15','20','25']
                         assert dialog.fps_menu.get() == '15'
                         dialog.fps_menu.set('25')
-                        dialog.size_menu.set('640')
                         dialog._save()
                     finally:
                         if dialog.winfo_exists():
                             dialog.destroy()
                     _settle(app)
                     saved = WiggleOptions.from_settings(load_settings(root/'settings.json')['wiggle'])
+                    assert saved.gif_long_side == 512
                     assert saved.format == 'gif' and saved.gif_fps == 25 and saved.video_fps == 60
                     assert saved.video_cycles == 1 and saved.cycle_seconds == 1.2
                     assert saved.video_height == 720
@@ -557,5 +577,20 @@ def _check_cross_render():
                 np.testing.assert_array_equal(np.asarray(actual), np.asarray(expected))
                 from PIL import JpegImagePlugin
                 assert JpegImagePlugin.get_sampling(actual) == 0
+            from .photo_profiles import Photos
+            calls.clear()
+            for old in root.glob('*.jpg'):
+                old.unlink()
+            result = module.render_ply_to_outputs(ply_path=root/'test.ply', sbs_path=root/'sbs.png',
+                anaglyph_path=None, cross_path=root/'cross.tif', device=torch.device('cpu'),
+                photos=Photos(sbs='png16', cross='tif16', enabled=False),
+                deviation_permille=20, window_position_percent=100, window_back_permille=0,
+                float_left_permille=10, float_right_permille=0, float_top_permille=0, float_bottom_permille=0,
+                gray_anaglyph=False, jpeg_quality_sbs=95, jpeg_quality_anaglyph=90)
+            assert result.anaglyph_seconds == 0 and not list(root.glob('anaglyph.*'))
+            assert (root/'sbs.png').read_bytes()[24:26] == bytes([16, 2])
+            with Image.open(root/'cross.tif') as image:
+                assert image.tag_v2[258] == (16, 16, 16)
+                assert image.getpixel((16, 8))[1] > image.getpixel((80, 8))[1]
     finally:
         module.load_ply, module.GSplatRenderer, torch.cuda.synchronize, module.save_sbs_jpeg = originals

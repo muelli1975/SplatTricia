@@ -107,7 +107,7 @@ class WiggleDialog(ctk.CTkToplevel):
         self.labels[4].configure(text_color=TEXT if is_mp4 else TEXT_DISABLED)
         is_gif = self.options.format == "gif"
         self.labels[1].configure(text=self.tr("wiggle.size_long" if is_gif else "wiggle.size_height"))
-        sizes = (["640", "800", "1024"] if is_gif else
+        sizes = (["512", "640", "800", "1024"] if is_gif else
                  ["720", "1080", "2160"] if self.options.format in {"mp4", "avif"} else ["1080", "2160"])
         self.size_menu.configure(values=sizes)
         self.size_menu.set(str({"mp4": self.options.video_height, "gif": self.options.gif_long_side,

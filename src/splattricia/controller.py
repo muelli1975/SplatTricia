@@ -87,7 +87,9 @@ class ProcessingController:
         temp_dir = output_dir / "_temp"
         sbs_dir = output_dir / "sbs"
         anaglyph_dir = output_dir / "anaglyph"
-        for directory in (temp_dir, sbs_dir, anaglyph_dir):
+        if self.config.photos.enabled:
+            anaglyph_dir.mkdir(parents=True, exist_ok=True)
+        for directory in (temp_dir, sbs_dir):
             directory.mkdir(parents=True, exist_ok=True)
 
         images = collect_images(input_path, recursive, output_dir)
