@@ -257,6 +257,39 @@ def _check_wiggle_cancel(app, root):
     assert app.wiggle_options == original and (root/'settings.json').read_bytes() == persisted
 
 
+def _choose_wiggle(menu, value):
+    # Invoke the real Tk entry. Setting the visible value bypasses its command.
+    dropdown = menu._dropdown_menu
+    choices = menu.cget("values")
+    assert dropdown.index("end") == len(choices) - 1
+    index = choices.index(value)
+    assert dropdown.entrycget(index, "label").strip() == value
+    dropdown.invoke(index)
+    assert menu.get() == value
+
+
+def _check_inactive_cycles(app, root):
+    original = app.wiggle_options
+    persisted = (root / "settings.json").read_bytes()
+    for choice, invalid in (("GIF", ""), ("AVIF", "0"), ("PNG", "1.5")):
+        draft = app._open_photos()
+        draft.wiggle_button.invoke()
+        _settle(app)
+        dialog = app.grab_current()
+        dialog.cycles.delete(0, "end")
+        dialog.cycles.insert(0, invalid)
+        dialog.apply_button.invoke()
+        assert dialog.error.cget("text") == app.tr("wiggle.invalid_cycles")
+        _choose_wiggle(dialog.format_menu, dialog.formats[choice.lower()])
+        assert dialog.cycles.cget("state") == "disabled" and not dialog.error.cget("text")
+        dialog.apply_button.invoke()
+        _settle(app)
+        assert app.grab_current() is draft and draft.wiggle.format == choice.lower()
+        assert draft.wiggle.video_cycles == original.video_cycles
+        draft.cancel_button.invoke()
+        assert app.wiggle_options == original and (root / "settings.json").read_bytes() == persisted
+
+
 def _check_dialog_edges(dialog, buttons):
     """The standard draws a tiled image, independent of clam bordercolor."""
     from tkinter import ttk
@@ -343,6 +376,7 @@ def _check_gui(output_dir):
                     if scale == 1.0:
                         _main_screenshot(app, output_dir/f'gui-{locale}.png')
                     _check_wiggle_cancel(app, root)
+                    _check_inactive_cycles(app, root)
                     def apply(options):
                         app.wiggle_options = options
                         app._save_paths()
@@ -379,22 +413,19 @@ def _check_gui(output_dir):
                             _check_children(dialog)
                             if scale == 1.0:
                                 _screenshot(dialog, output_dir/f'wiggle-{choice}-{locale}.png')
-                        dialog.format_menu.set('GIF')
-                        dialog._format_changed('GIF')
+                        _choose_wiggle(dialog.format_menu, 'GIF')
                         assert dialog.size_menu.get() == '800'
                         assert dialog.size_menu.cget('values') == ['512', '640', '800', '1024']
                         for value in dialog.size_menu.cget('values'):
-                            dialog.size_menu.set(value)
+                            _choose_wiggle(dialog.size_menu, value)
                             dialog._capture()
                             assert dialog.options.gif_long_side == int(value)
                             for dimensions in ((3840, 2160), (2160, 3840)):
                                 assert max(dialog.options.output_size(*dimensions)) == int(value)
-                        dialog.size_menu.set('512')
-                        dialog.format_menu.set('MP4')
-                        dialog._format_changed('MP4')
+                        _choose_wiggle(dialog.size_menu, '512')
+                        _choose_wiggle(dialog.format_menu, 'MP4')
                         assert dialog.size_menu.get() == '720'
-                        dialog.format_menu.set('GIF')
-                        dialog._format_changed('GIF')
+                        _choose_wiggle(dialog.format_menu, 'GIF')
                         assert dialog.size_menu.get() == '512'
                         _settle(app)
                         _check_children(dialog)

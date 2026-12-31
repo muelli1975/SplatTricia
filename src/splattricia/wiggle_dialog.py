@@ -97,6 +97,8 @@ class WiggleDialog(ctk.CTkToplevel):
 
     def _format_changed(self, choice):
         self._capture()
+        if choice != self.formats["mp4"] and self.error.cget("text") == self.tr("wiggle.invalid_cycles"):
+            self.error.configure(text="")
         self.options = replace(self.options, format=next(key for key, text in self.formats.items() if text == choice))
         self._refresh()
 
@@ -123,8 +125,11 @@ class WiggleDialog(ctk.CTkToplevel):
             if cycles < 1:
                 raise ValueError
         except ValueError:
-            self.error.configure(text=self.tr("wiggle.invalid_cycles"))
-            return
+            if self.options.format == "mp4":
+                self.error.configure(text=self.tr("wiggle.invalid_cycles"))
+                return
+            # An unfinished MP4 field is disabled for all other formats.
+            cycles = self.options.video_cycles
         try:
             self._capture()
             draft = replace(self.options, cycle_seconds=float(self.duration.get().strip().replace(",", ".")),
