@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -47,13 +48,22 @@ def check_locales() -> None:
         fail("Sprachdateien haben unterschiedliche Schluessel.")
 
 
-def check_version() -> None:
-    init_text = (SRC / "splattricia" / "__init__.py").read_text(encoding="utf-8")
-    if '__version__ = "1.2"' not in init_text:
-        fail("Version in __init__.py ist nicht 1.2.")
+def program_version():
+    path = SRC / "splattricia" / "__init__.py"
+    values = [ast.literal_eval(node.value) for node in ast.parse(path.read_text(encoding="utf-8")).body
+              if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "__version__"
+                                                      for t in node.targets)]
+    if len(values) != 1 or not isinstance(values[0], str) or not re.fullmatch(r"[0-9]+(?:[.][0-9]+){1,2}", values[0]):
+        fail("Eindeutige Programmversion fehlt.")
+    return values[0]
+
+
+def check_version():
+    version = program_version()
     for rel in ["README_DE.txt", "README_EN.txt", "BUILD.md", "docs/build-checklist.md"]:
-        if "1.2" not in (ROOT / rel).read_text(encoding="utf-8"):
-            fail(f"Versionsangabe 1.2 fehlt in {rel}.")
+        heading = (ROOT / rel).read_text(encoding="utf-8-sig").splitlines()[0]
+        if not re.search(r"SplatTricia " + re.escape(version) + r"(?:\s|$)", heading):
+            fail(f"Versionsangabe {version} fehlt in der Überschrift von {rel}.")
 
 
 def check_metadata_no_console() -> None:
@@ -67,7 +77,8 @@ def check_metadata_no_console() -> None:
 def check_release_naming() -> None:
     text = (ROOT / "build_portable.bat").read_text(encoding="utf-8")
     required = [
-        'set "VERSION=1.2"',
+        'verify_release.py --print-version',
+        'if not defined VERSION exit /b 1',
         'set "ZIP_PATH=%CD%\\dist\\%APP_NAME%_%VERSION%.zip"',
     ]
     for marker in required:
@@ -118,7 +129,11 @@ def check_dist(dist: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dist", type=Path)
+    parser.add_argument("--print-version", action="store_true")
     args = parser.parse_args()
+    if args.print_version:
+        print(program_version())
+        return 0
 
     check_python_syntax()
     check_gui_entrypoint()

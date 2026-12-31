@@ -211,6 +211,42 @@ def run(output_dir: Path) -> int:
         return 1
 
 
+def _check_action(button, edge, fill, ink):
+    canvas = button._canvas
+    frame, = canvas.find_withtag('standard04')
+    assert canvas.itemcget(frame, 'outline').lower() == edge
+    assert canvas.itemcget('inner_parts', 'fill').lower() == fill
+    assert button._text_label.cget('fg').lower() == ink
+    assert button.bindtags().count('Standard04Keys') == 1
+
+
+def _check_wiggle_cancel(app, root):
+    original = app.wiggle_options
+    persisted = (root/'settings.json').read_bytes()
+    app.wiggle_button.invoke()
+    _settle(app)
+    dialog = app.grab_current()
+    def enter(field, value):
+        field.delete(0, 'end')
+        field.insert(0, value)
+    for count, duration, warning in [('0', '2', 'invalid_cycles'), ('1.5', '2', 'invalid_cycles'),
+                                     ('1', '0', 'invalid_duration'), ('1', 'nan', 'invalid_duration'),
+                                     ('1', '31', 'invalid_duration')]:
+        enter(dialog.cycles, count)
+        enter(dialog.duration, duration)
+        dialog.apply_button.invoke()
+        app.update()
+        assert dialog.winfo_exists() and dialog.error.cget('text') == app.tr('wiggle.'+warning)
+        assert app.wiggle_options == original
+    enter(dialog.duration, '1,5')
+    dialog.duration.focus_force()
+    app.update()
+    dialog.duration.event_generate('<Escape>')
+    _settle(app)
+    assert not dialog.winfo_exists() and app.grab_current() is None
+    assert app.wiggle_options == original and (root/'settings.json').read_bytes() == persisted
+
+
 def _check_gui(output_dir):
     from .gui import SplatTriciaApp
     from .wiggle_dialog import WiggleDialog
@@ -234,6 +270,16 @@ def _check_gui(output_dir):
                     assert app.wiggle_button.cget('state') == 'disabled'
                     _check_children(app)
                     initial_geometry = _layout_geometry(app)
+                    app.focus_force()
+                    app.start_button._canvas.event_generate('<Leave>')
+                    app.update()
+                    _check_action(app.start_button, '#9c7c38', '#181818', '#c6a95e')
+                    app.start_button._canvas.event_generate('<Enter>')
+                    app.update()
+                    _check_action(app.start_button, '#c6a95e', '#c6a95e', '#111111')
+                    app.start_button._canvas.event_generate('<Leave>')
+                    app.update()
+                    _assert_layout_unchanged(app, initial_geometry)
                     app.save_cross.set(True)
                     app.gray_anaglyph.set(True)
                     app._save_paths()
@@ -248,6 +294,7 @@ def _check_gui(output_dir):
                     _assert_layout_unchanged(app,initial_geometry)
                     if scale == 1.0:
                         _main_screenshot(app, output_dir/f'gui-{locale}.png')
+                    _check_wiggle_cancel(app, root)
                     def apply(options):
                         app.wiggle_options = options
                         app._save_paths()
@@ -278,6 +325,8 @@ def _check_gui(output_dir):
                         dialog.size_menu.set('720')
                         if scale == 1.0:
                             _screenshot(dialog, output_dir/f'wiggle-{locale}.png')
+                        dialog.duration.delete(0, 'end')
+                        dialog.duration.insert(0, '1,2')
                         dialog.fps_menu.set('60')
                         for choice in ('AVIF',):
                             dialog.format_menu.set(choice)
@@ -303,7 +352,7 @@ def _check_gui(output_dir):
                     _settle(app)
                     saved = WiggleOptions.from_settings(load_settings(root/'settings.json')['wiggle'])
                     assert saved.format == 'gif' and saved.gif_fps == 25 and saved.video_fps == 60
-                    assert saved.video_cycles == 1
+                    assert saved.video_cycles == 1 and saved.cycle_seconds == 1.2
                     assert saved.video_height == 720
                     assert saved.avif_height == 2160
                     assert saved.avif_fps == 60
@@ -313,10 +362,21 @@ def _check_gui(output_dir):
                     (root/'models/sharp_2572gikvuh.pt').write_bytes(b'GUI test placeholder')
                     (root/'input.png').write_bytes(b'GUI test placeholder')
                     app.input_file.set(str(root/'input.png'))
-                    app._processing_worker = lambda *args: None
+                    assert app.use_ply_cache.get()
+                    app.use_ply_cache_check.toggle()
+                    assert not app.use_ply_cache.get()
+                    requests = []
+                    app._processing_worker = lambda *args: requests.append(args)
                     before_start = _layout_geometry(app)
                     app.start_button.invoke()
                     assert app.is_running
+                    app.worker_thread.join(timeout=2)
+                    assert len(requests) == 1 and requests[0][-1] is True
+                    assert app.use_ply_cache_check.cget('state') == 'disabled'
+                    _check_action(app.start_button, '#333333', '#181818', '#727272')
+                    assert not app.cancel_event.is_set()
+                    app.cancel_button.invoke()
+                    assert app.cancel_event.is_set() and app.cancel_button.cget('state') == 'disabled'
                     _assert_layout_unchanged(app,before_start)
                     app.status_text.set('Processing / ' + 'long_filename_' * 30 + '.jpg')
                     _assert_layout_unchanged(app,before_start)
@@ -328,6 +388,8 @@ def _check_gui(output_dir):
                     app._set_processing_controls(False)
                     _assert_layout_unchanged(app,before_start)
                     assert app.wiggle_button.cget('state') == 'normal'
+                    app.use_ply_cache_check.toggle()
+                    assert app.use_ply_cache.get()
                     # Existing slider values and mutual locks retain their defaults.
                     assert app.deviation.get() == 20 and app.window_position.get() == 100
                     assert app.window_backshift_slider.cget('state') == 'normal'
@@ -348,6 +410,22 @@ def _run_checks(output_dir):
     layouts = _check_gui(output_dir)
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
+        from .cache import build_cache_identity, cache_paths, write_cache_record, is_valid_cache
+        src = work/'source.png'
+        Image.new('RGB',(16,12),'#987654').save(src)
+        checkpoint = {'name':'test','size':128}
+        identity = build_cache_identity(src, checkpoint, 1080, 35.)
+        ply, record = cache_paths(work, 'image', identity)
+        assert not is_valid_cache(ply,record,identity)
+        ply.write_bytes(b'ply\nformat ascii 1.0\nelement vertex 0\nend_header\n')
+        write_cache_record(record,ply,src,identity)
+        assert is_valid_cache(ply,record,identity)
+        for params in [(checkpoint,2160,35.),(checkpoint,1080,50.),({'name':'other'},1080,35.)]:
+            assert not is_valid_cache(ply,record,build_cache_identity(src,*params))
+        Image.new('RGB',(16,12),'#56789a').save(src)
+        assert not is_valid_cache(ply,record,build_cache_identity(src,checkpoint,1080,35.))
+        ply.write_bytes(b'')
+        assert not is_valid_cache(ply,record,identity)
         def view(weight):
             rgb = np.zeros((47,64,3),dtype=np.uint8)
             rgb[...,1] = np.arange(64,dtype=np.uint8)*4

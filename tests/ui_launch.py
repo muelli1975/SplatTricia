@@ -103,32 +103,35 @@ def observe(dpi,iteration):
         except subprocess.TimeoutExpired:proc.kill();proc.wait()
         result['exit']=proc.returncode
         result['saved']=settings.exists()
-records=[]
-try:
-    for dpi in [96,120,144]:
-        scale(dpi)
-        settings.unlink(missing_ok=True)
-        for iteration in (0,1):
-            try:r=observe(dpi,iteration)
-            except Exception:r=dict(target=dpi,iteration=iteration,failure=traceback.format_exc())
-            r['sequence']=len(records)+1
-            r['build']=build
-            records.append(r)
-            print('OBSERVED',r,flush=True)
-            (out/'normal.json').write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding='utf-8')
-finally:scale(96)
-from ui_results import validate
-try:
-    validate(records, APP, sha, launch=True)
-    for row in records:
-        check_speed(row,reference)
-        if not row['loading'] or any(not x['responded'] or x['delay']>.35 for x in row['loading']):
-            raise ValueError('Unresponsive during backend initialization')
-    if build and checked(archive,APP,VERSION,digest(exe))!=build:
-        raise ValueError('Build changed during measurement')
-except (Exception,SystemExit):
+
+
+if __name__ == '__main__':
+    records=[]
+    try:
+        for dpi in [120,144,96]:
+            scale(dpi)
+            settings.unlink(missing_ok=True)
+            for iteration in (0,1):
+                try:r=observe(dpi,iteration)
+                except Exception:r=dict(target=dpi,iteration=iteration,failure=traceback.format_exc())
+                r['sequence']=len(records)+1
+                r['build']=build
+                records.append(r)
+                print('OBSERVED',r,flush=True)
+                (out/'normal.json').write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding='utf-8')
+    finally:scale(96)
+    from ui_results import validate
+    try:
+        validate(records, APP, sha, launch=True)
+        for row in records:
+            check_speed(row,reference)
+            if not row['loading'] or any(not x['responded'] or x['delay']>.35 for x in row['loading']):
+                raise ValueError('Unresponsive during backend initialization')
+        if build and checked(archive,APP,VERSION,digest(exe))!=build:
+            raise ValueError('Build changed during measurement')
+    except (Exception,SystemExit):
+        if build:
+            report(out,build,reference,'failed')
+        raise
     if build:
-        report(out,build,reference,'failed')
-    raise
-if build:
-    report(out,build,reference,'passed')
+        report(out,build,reference,'passed')

@@ -26,8 +26,30 @@ elif app=='SplatTricia':
     sys.path.insert(0,'scripts')
     import assemble_preview as r
     r.BASE_PACKAGES={name:digest.removeprefix('sha256:') for name,digest in plan['assets'].items() if name.endswith('.zip')}
-    r.assemble(Path('base'),Path('portable'),stable=True)
-    file=Path('portable/SplatTricia/INSTALLATION.txt')
-    file.write_text('SplatTricia 1.2 · Windows-Testversion / Windows test build\n\nDieses Testpaket komplett entpacken und SplatTricia.exe starten.\nExtract this complete test archive and run SplatTricia.exe.\n',encoding='utf-8')
+    import shutil, zipfile
+    sys.path.insert(0,str(Path.cwd()))
+    from verify_release import program_version
+    version = program_version()
+    runtime = plan['tag'].removeprefix('v')
+    assert os.environ['GITHUB_REF_NAME'] == 'development/'+version
+    package = r.assemble(Path('base'),Path('portable'),stable=False,
+                         application_version=version, runtime_version=runtime)
+    base = Path('reference')
+    base.mkdir()
+    original = base/'SplatTricia.exe'
+    shutil.copyfile(package/'SplatTricia.exe',original)
+    locales = base/'reference-locales'
+    locales.mkdir()
+    for name in r.BASE_PACKAGES:
+        with zipfile.ZipFile(Path('base')/name) as z:
+            for entry in z.namelist():
+                if entry.replace(chr(92),'/').startswith('SplatTricia/_internal/splattricia/locales/') and entry.endswith('.json'):
+                    (locales/Path(entry).name).write_bytes(z.read(entry))
+    assert {p.name for p in locales.glob('*.json')} >= {'de.json','en.json'}
+    meta = dict(version=runtime,exe=r.digest(original),assets=r.BASE_PACKAGES)
+    (base/'reference.json').write_text(json.dumps(meta))
+    print('RUNTIME',json.dumps(meta))
+    assert ('SplatTricia '+version) in (package/'INSTALLATION.txt').read_text(encoding='utf-8')
+
 else:
     raise ValueError(app)

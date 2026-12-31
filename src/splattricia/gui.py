@@ -32,16 +32,13 @@ from .theme import (
     BG_MAIN, BG_SOFT, PANEL, BORDER,
     TEXT, TEXT_MUTED, TEXT_DISABLED,
     GOLD, GOLD_LIGHT,
-    INPUT_BG, BUTTON_BG, BUTTON_HOVER,
+    INPUT_BG,
     SLIDER_TRACK, SLIDER_PROGRESS, SLIDER_BUTTON, SLIDER_BUTTON_HOVER,
-    SLIDER_DISABLED_PROGRESS, SLIDER_DISABLED_BUTTON, CHECKBOX_DISABLED,
+    SLIDER_DISABLED_PROGRESS, SLIDER_DISABLED_BUTTON,
     PROGRESS_TRACK,
-    START_BG, START_HOVER_BG, START_TEXT, START_HOVER_TEXT,
-    START_BORDER, START_HOVER_BORDER,
-    START_DISABLED_BG, START_DISABLED_TEXT, START_DISABLED_BORDER,
     LANGUAGE_BG, LANGUAGE_BUTTON_BG, LANGUAGE_HOVER,
     LANGUAGE_DROPDOWN_BG, LANGUAGE_DROPDOWN_HOVER,
-    DANGER, DANGER_HOVER, FONT_FAMILY, RADIUS_CONTROL, RADIUS_PANEL, BORDER_WIDTH,
+    FONT_FAMILY, RADIUS_CONTROL, RADIUS_PANEL, BORDER_WIDTH,
 )
 
 APP_NAME = "SplatTricia"
@@ -166,28 +163,11 @@ class SplatTriciaApp(ctk.CTk):
         def walk(widget):
             try:
                 name = widget.__class__.__name__
-                if name == "CTkButton":
-                    # Keep the declared button size when Tk redraws its label
-                    # on hover, click or enabled/disabled transitions.
+                if isinstance(widget, ui_widgets.CTkButton):
+                    # Only geometry is local. The adapter handles each role.
                     widget.grid_propagate(False)
-                    widget.configure(
-                        fg_color=BUTTON_BG,
-                        hover_color=BUTTON_HOVER,
-                        text_color=TEXT,
-                        text_color_disabled=TEXT_DISABLED,
-                        border_width=BORDER_WIDTH,
-                        border_color=BORDER,
-                        corner_radius=RADIUS_CONTROL,
-                    )
-                elif name == "CTkCheckBox":
-                    widget.configure(
-                        fg_color=GOLD,
-                        hover_color=GOLD_LIGHT,
-                        border_color=BORDER,
-                        text_color=TEXT,
-                        text_color_disabled=TEXT_DISABLED,
-                        corner_radius=4,
-                    )
+                elif isinstance(widget, ui_widgets.CTkCheckBox):
+                    widget.configure(text_color=TEXT, text_color_disabled=TEXT_DISABLED)
                 elif name == "CTkSlider":
                     widget.configure(
                         fg_color=SLIDER_TRACK,
@@ -218,32 +198,6 @@ class SplatTriciaApp(ctk.CTk):
         if len(self.error_log_lines) > warning_count_before:
             self._write_error_log()
 
-        # Eindeutige Aktionshierarchie nach dem allgemeinen Styling.
-        self.start_button.configure(
-            fg_color=START_BG,
-            hover_color=START_HOVER_BG,
-            text_color=START_TEXT,
-            text_color_disabled=TEXT_DISABLED,
-            border_width=BORDER_WIDTH,
-            border_color=START_BORDER,
-        )
-        self.start_button.bind("<Enter>", self._on_start_button_enter, add="+")
-        self.start_button.bind("<Leave>", self._on_start_button_leave, add="+")
-        self.cancel_button.configure(
-            fg_color=BUTTON_BG,
-            hover_color=BUTTON_HOVER,
-            text_color=TEXT,
-            border_width=BORDER_WIDTH,
-            border_color=BORDER,
-        )
-        self.clear_temp_button.configure(
-            fg_color=BUTTON_BG,
-            hover_color=DANGER_HOVER,
-            text_color=TEXT,
-            border_width=BORDER_WIDTH,
-            border_color=DANGER,
-        )
-
     def _set_slider_enabled(self, slider, enabled: bool) -> None:
         slider.configure(
             state="normal" if enabled else "disabled",
@@ -256,19 +210,7 @@ class SplatTriciaApp(ctk.CTk):
         )
 
     def _set_checkbox_enabled(self, checkbox, enabled: bool) -> None:
-        checkbox.configure(
-            state="normal" if enabled else "disabled",
-            fg_color=GOLD if enabled else CHECKBOX_DISABLED,
-            hover_color=GOLD_LIGHT if enabled else CHECKBOX_DISABLED,
-        )
-
-    def _set_start_button_disabled(self) -> None:
-        self.start_button.configure(
-            fg_color=START_DISABLED_BG,
-            hover_color=START_DISABLED_BG,
-            text_color=START_DISABLED_TEXT,
-            border_color=START_DISABLED_BORDER,
-        )
+        checkbox.configure(state="normal" if enabled else "disabled")
 
     def _set_processing_controls(self, running: bool) -> None:
         state = "disabled" if running else "normal"
@@ -305,11 +247,9 @@ class SplatTriciaApp(ctk.CTk):
 
         if running:
             self.start_button.configure(state="disabled")
-            self._set_start_button_disabled()
             self.cancel_button.configure(state="normal")
         else:
             self.start_button.configure(state="normal")
-            self._set_start_button_normal()
             self.cancel_button.configure(state="disabled")
 
         self._update_output_state()
@@ -647,32 +587,6 @@ class SplatTriciaApp(ctk.CTk):
             command=self.cancel_processing, state="disabled",
         )
         self.cancel_button.grid(row=0, column=1)
-
-    def _set_start_button_normal(self) -> None:
-        self.start_button.configure(
-            fg_color=START_BG,
-            hover_color=START_HOVER_BG,
-            text_color=START_TEXT,
-            border_color=START_BORDER,
-        )
-
-    def _set_start_button_hover(self) -> None:
-        self.start_button.configure(
-            fg_color=START_HOVER_BG,
-            hover_color=START_HOVER_BG,
-            text_color=START_HOVER_TEXT,
-            border_color=START_HOVER_BORDER,
-        )
-
-    def _on_start_button_enter(self, _event=None) -> None:
-        if self.start_button.cget("state") != "disabled":
-            self.after_idle(self._set_start_button_hover)
-
-    def _on_start_button_leave(self, _event=None) -> None:
-        if self.start_button.cget("state") == "disabled":
-            self.after_idle(self._set_start_button_disabled)
-        else:
-            self.after_idle(self._set_start_button_normal)
 
     def _on_language_changed(self, choice: str) -> None:
         if self.is_running:

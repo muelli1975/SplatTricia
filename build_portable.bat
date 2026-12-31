@@ -3,16 +3,18 @@ setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 
 set "APP_NAME=SplatTricia"
-set "VERSION=1.2"
 set "PYTHON=%CD%\venv\Scripts\python.exe"
 set "PYINSTALLER=%CD%\venv\Scripts\pyinstaller.exe"
 set "DIST_DIR=%CD%\dist\%APP_NAME%"
-set "ZIP_PATH=%CD%\dist\%APP_NAME%_%VERSION%.zip"
 
 if not exist "%PYTHON%" (
     echo FEHLER: venv\Scripts\python.exe fehlt.
     exit /b 1
 )
+set "VERSION="
+for /f "delims=" %%V in ('venv\Scripts\python.exe verify_release.py --print-version') do set "VERSION=%%V"
+if not defined VERSION exit /b 1
+set "ZIP_PATH=%CD%\dist\%APP_NAME%_%VERSION%.zip"
 if not exist "%PYINSTALLER%" (
     echo FEHLER: PyInstaller fehlt im venv.
     exit /b 1
