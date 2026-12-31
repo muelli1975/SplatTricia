@@ -1,4 +1,4 @@
-name: SplatTricia · Observe normal Windows launch
+name: Historical 52300717357 · SplatTricia · Observe normal Windows launch
 'on':
   push:
     branches:
@@ -8,12 +8,14 @@ permissions:
   actions: read
 jobs:
   windows-test:
-    if: contains(github.event.head_commit.message, '[ui04-launch]')
+    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[ui04-launch]')
     runs-on: windows-2022
     timeout-minutes: 65
     env:
       OPENBLAS_NUM_THREADS: '1'
       PYTHONUTF8: '1'
+      REVIEW_ARCHIVE_SHA: 6d3d790503408443b2af3b76255e1ab12044fd7b3b16df9dc1451d14bce59617
+      REVIEW_SOURCE: eb9a0d62746a15b3b9798240e5bd9cbba25d5214
       REVIEW_SHA: 40a2be20d8df2a88e97d1e73a66a8fd19c03071d072b3413c611880fbf1b8982
     steps:
     - uses: actions/checkout@v4
@@ -30,12 +32,20 @@ jobs:
         github-token: ${{ github.token }}
         run-id: 52300717357
         path: ui-package
+    - name: Verify the original archive before extraction
+      shell: pwsh
+      run: |
+        $zip = @(Get-ChildItem ui-package -File -Filter '*.zip')
+        if ($zip.Count -ne 1 -or $zip[0].Name -cne 'SplatTricia_1.2_Test_Windows_x64.zip') { throw 'Unexpected historical package' }
+        $sha = (Get-FileHash -LiteralPath $zip[0].FullName -Algorithm SHA256).Hash
+        if ($sha -ne $env:REVIEW_ARCHIVE_SHA) { throw 'Historical ZIP mismatch' }
+        "Historical replay only · run 52300717357 · source $env:REVIEW_SOURCE · ZIP $sha · expected EXE $env:REVIEW_SHA" >> $env:GITHUB_STEP_SUMMARY
     - run: python -m pip install Pillow
     - run: python tests/ui_launch.py SplatTricia 1.2
     - uses: actions/upload-artifact@v4
       if: always()
       with:
-        name: SplatTricia-1.2-Windows-Normal
+        name: Historical-52300717357-SplatTricia-1.2-Windows-Normal
         path: ui-results/
         retention-days: 14
         if-no-files-found: error
