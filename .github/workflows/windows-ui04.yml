@@ -17,7 +17,7 @@ jobs:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       with:
         repository: muelli1975/StereoFine
-        ref: 3d85b6b0e548550be05a3ea6ebec909c4a9ecf63
+        ref: 06828857c17714c7a55fdcb8224e8c9f3934c45f
         path: checks
         persist-credentials: false
         sparse-checkout-cone-mode: false
