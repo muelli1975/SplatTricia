@@ -46,6 +46,28 @@ def inside(bounds, work):
     return work[0] <= x < right <= work[2] and work[1] <= y < bottom <= work[3]
 
 
+def check_menu_targets(row):
+    """Match recorded clicks to every fully visible field from the same probe."""
+    left, top, width, height = row['client']
+    x0, y0, w0, h0 = row['probe']['root']
+    require(min(width, height, w0, h0) > 0, 'invalid client or probe dimensions')
+    sx, sy = width / w0, height / h0
+    client = left, top, left + width, top + height
+    expected = {}
+    for index, field in enumerate(row['probe']['fields']):
+        x, y, w, h = field[-1]
+        x = left + round(sx * (x - x0))
+        y = top + round(sy * (y - y0))
+        bounds = x, y, x + round(sx * w), y + round(sy * h)
+        if inside(bounds, client) and inside(bounds, row['work']):
+            expected[index] = field[2], bounds
+    require(expected and len(expected) == row['expected_menus'], 'wrong visible menu count')
+    for index, text, bounds in row['menus']:
+        require(type(index) is int and expected.pop(index, None) == (text, tuple(bounds)),
+                f'wrong or duplicate menu target: {index}')
+    require(not expected, f'missing menu clicks: {sorted(expected)}')
+
+
 def check_actions(app, row):
     lang = row['lang']
     index = ('de', 'en').index(lang)
@@ -55,14 +77,17 @@ def check_actions(app, row):
     width, height = bounds[2]-bounds[0], bounds[3]-bounds[1]
     require(changed and inside(changed, (0,0,width,height)), 'missing hover response')
     require(remaining is None, 'hover did not clear inside control')
-    require(row['nav'][0] == [True]*4 and row['nav'][1], 'no visible keyboard navigation')
+    keys, change = row['nav']
+    require(len(keys) == 4 and all(key is True for key in keys) and change
+            and inside(change, row['work']), 'no visible keyboard navigation')
     require(row['frame'] == row['restored'], 'window did not restore its bounds')
-    require(row['menus'] and len(row['menus']) == row['expected_menus'], 'missing menu action')
-    require(len({m[0] for m in row['menus']}) == len(row['menus']), 'duplicate menu action')
+    check_menu_targets(row)
     if app in HELP:
-        require(row['help'][0] == HELP[app][index], 'wrong F1 language or title')
+        title, bounds, _ = row['help']
+        require(title == HELP[app][index] and inside(bounds, row['work']), 'wrong F1 title or bounds')
         require(row['help_return'] is True and row['help_focus'] is True, 'lost F1 focus')
     expected = required_dialogs(app,lang)
+    require(set(row['dialog_checks']) == set(expected), 'unexpected or missing dialog measurements')
     for label, title, bounds, closed in row['dialogs']:
         caption = expected.pop(label, None)
         require(caption is not None, f'unexpected or duplicate dialog: {label}')

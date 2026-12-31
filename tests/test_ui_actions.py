@@ -11,9 +11,14 @@ def fixture(app,lang):
     i=('de','en').index(lang)
     r=dict(lang=lang,frame=[0,0,800,600],restored=[0,0,800,600],work=[0,0,1024,760],
            hover=[HOVER[app][i],[8,8,90,35],[0,0,82,27],None],hit=True,
-           nav=[[True]*4,[1,1,6,6]],dialogs=[],dialog_checks={},menus=[[0]],expected_menus=1)
+           nav=[[True]*4,[1,1,6,6]],dialogs=[],dialog_checks={},client=[10,20,780,560],
+           probe=dict(root=[15,25,780,560], fields=[
+               ['.a','Menu','Alpha',5,100,[25,45,100,30]],
+               ['.b','Menu','Beta',5,100,[25,85,100,30]],
+               ['.c','Menu','Hidden',5,100,[25,580,100,30]]]),
+           menus=[[0,'Alpha',[20,40,120,70]], [1,'Beta',[20,80,120,110]]],expected_menus=2)
     if app in HELP:
-        r.update(help=[HELP[app][i]],help_focus=True,help_return=True)
+        r.update(help=[HELP[app][i],[20,30,640,480],96],help_focus=True,help_return=True)
     for label,title in required_dialogs(app,lang).items():
         r['dialogs'].append([label,title,[12,12,660,420],True])
         r['dialog_checks'][label]=dict(opens=1,focus=True,seconds=.21)
@@ -77,6 +82,26 @@ class RequiredActions(unittest.TestCase):
                 state["opens"]=None
             with self.assertRaises(ValueError):
                 check_actions(app,row)
+
+    def test_click_evidence_must_match_the_probe(self):
+        app = "Freeda"
+        row = fixture(app, "de")
+        check_actions(app, row)
+        first, second = row['menus']
+        for bad in (dict(menus=[first], expected_menus=1),
+                    dict(menus=[first, first]), dict(menus=[first, [2, *second[1:]]]),
+                    dict(menus=[first, [1, 'Alpha', second[2]]]),
+                    dict(menus=[first, [1, 'Beta', first[2]]]),
+                    dict(help=[row['help'][0], [-4, 0, 40, 50], 96]),
+                    dict(dialog_checks={'unused': {}}),
+                    dict(nav=[[True] * 4, [1, 1, 1, 1]])):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                check_actions(app, dict(row, **bad))
+        # A clipped field is not clickable. Recompute target pixels at 150 percent.
+        row['work'] = row['frame'] = row['restored'] = [0, 0, 1400, 1000]
+        row['client'] = [10, 20, 1170, 840]
+        row['menus'] = [[0, 'Alpha', (25, 50, 175, 95)], [1, 'Beta', (25, 110, 175, 155)]]
+        check_actions(app, row)
 
     def test_catalog(self):
         self.assertEqual(len(HOVER),11)
