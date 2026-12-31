@@ -9,6 +9,16 @@ ADAPTER = ROOT / "src/splattricia"
 
 
 class StandardTests(unittest.TestCase):
+    @staticmethod
+    def close_ctk(root):
+        # Each test owns a separate Tcl interpreter. Timers survive destruction
+        # of the widgets that registered their Python callback commands.
+        try:
+            for timer in root.tk.splitlist(root.tk.call("after", "info")):
+                root.tk.call("after", "cancel", timer)
+        finally:
+            root.destroy()
+
 
     def test_output_dialog_reopens_on_an_available_monitor(self):
         import sys
@@ -49,7 +59,7 @@ class StandardTests(unittest.TestCase):
             root = ctk.CTk()
         except self.tk.TclError as exc:
             self.skipTest(str(exc))
-        self.addCleanup(root.destroy)
+        self.addCleanup(self.close_ctk, root)
         sys.path.insert(0, str(ADAPTER.parent))
         try:
             mod = import_module(ADAPTER.name + ".photo_dialog")
@@ -431,7 +441,7 @@ class StandardTests(unittest.TestCase):
             root = ctk.CTk()
         except self.tk.TclError as exc:
             self.skipTest(str(exc))
-        self.addCleanup(root.destroy)
+        self.addCleanup(self.close_ctk, root)
         gui._bind_entry_focus(root)
         canvas = self.tk.Canvas(root, height=100, width=300, highlightthickness=0)
         canvas.pack()
@@ -469,7 +479,7 @@ class StandardTests(unittest.TestCase):
             root = ctk.CTk()
         except self.tk.TclError as exc:
             self.skipTest(str(exc))
-        self.addCleanup(root.destroy)
+        self.addCleanup(self.close_ctk, root)
         self.ui.install(root)
         errors = []
         root.report_callback_exception = lambda *args: errors.append(args)
