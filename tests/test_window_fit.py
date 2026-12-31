@@ -120,3 +120,26 @@ class ScaleFitTest(unittest.TestCase):
         window._fit_pending = False
         capture(SimpleNamespace(widget=object()))
         user.GetWindowRect.assert_called_once()
+
+    def test_temporary_scale_changes_do_not_move_a_hidden_window(self):
+        from unittest.mock import Mock, patch
+        from splattricia.window_fit import schedule_fit
+
+        w = Mock()
+        w._get_window_scaling.return_value = 1.5
+        w.state.return_value = 'iconic'
+        schedule_fit(w, 1.5, (780, 600))
+        self.assertTrue(w._fit_pending)
+        w.after_idle.call_args.args[0]()
+        self.assertFalse(w._fit_pending)
+        w.minsize.assert_not_called()
+
+        with patch('splattricia.window_fit.fit_after_scale') as apply:
+            schedule_fit(w, 1.25, (780, 600))
+            first = w.after_idle.call_args.args[0]
+            schedule_fit(w, 1.5, (780, 600))
+            first()
+            apply.assert_not_called()
+            w.after_idle.call_args.args[0]()
+            apply.assert_called_once_with(w, 1.5, (780, 600))
+            self.assertFalse(w._fit_pending)
