@@ -21,6 +21,34 @@ def _ui04_probe(root):
         return int(root.tk.call('font','measure',f,str(t)))
     def label_width(w):
         return w.winfo_width()-2*int(w.cget('padx') or 0)
+    # Re-read physical positions after keyboard navigation or scrolling.
+    # Never invoke a control or evaluate commands from the observer.
+    request = Path('ui-position.request')
+    response = Path('ui-position.json')
+    mapped = []
+    def on_map(event):
+        if isinstance(event.widget, tk.Toplevel):
+            mapped.append(str(event.widget))
+    def positions():
+        if request.is_file():
+            marker = request.read_text(encoding='ascii')
+            request.unlink()
+            visible = {}
+            for widget in walk(root):
+                if not (isinstance(widget,ttk.Button) or hasattr(widget,'role')):
+                    continue
+                x,y,w,h = rect(widget)
+                target = root.winfo_containing(x+w//2,y+h//2)
+                hit = target is widget or str(target).startswith(str(widget)+'.')
+                visible[str(widget)] = [rect(widget),hit]
+            current = dict(marker=marker,buttons=visible,mapped=mapped)
+            temp = response.with_suffix('.tmp')
+            temp.write_text(json.dumps(current),encoding='utf-8')
+            temp.replace(response)
+        root.after(60,positions)
+    root.bind_all('<Map>',on_map,add='+')
+    data['live_positions']=True
+    root.after(60,positions)
     def audit():
         old=data['frames'][0]['items']
         now=data['frames'][-1]['items']

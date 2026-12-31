@@ -1,0 +1,62 @@
+"""Ensure missing actions fail even when the remaining observations look good."""
+import unittest
+from copy import deepcopy
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from ui_actions import HELP, HOVER, check_actions, required_dialogs
+
+
+def fixture(app,lang):
+    i=('de','en').index(lang)
+    r=dict(lang=lang,frame=[0,0,800,600],restored=[0,0,800,600],work=[0,0,1024,760],
+           hover=[HOVER[app][i],[8,8,90,35],[0,0,82,27],None],hit=True,
+           nav=[[True]*4,[1,1,6,6]],dialogs=[],dialog_checks={},menus=[[0]],expected_menus=1)
+    if app in HELP:
+        r.update(help=[HELP[app][i]],help_focus=True,help_return=True)
+    for label,title in required_dialogs(app,lang).items():
+        r['dialogs'].append([label,title,[12,12,660,420],True])
+        r['dialog_checks'][label]=dict(opens=1,focus=True,seconds=.21)
+    return r
+
+
+class RequiredActions(unittest.TestCase):
+    def test_hover_and_navigation_failures(self):
+        for app in HOVER:
+            for lang in ('de','en'):
+                r=fixture(app,lang)
+                check_actions(app,r)
+                for bad in (dict(hit=False),dict(menus=[]),dict(nav=[[True]*4,None]),
+                            dict(hover=[r['hover'][0],[-10,0,4,30],[0,0,1,1],None]),
+                            dict(hover=r['hover'][:2]+[None,None]),
+                            dict(hover=r['hover'][:3]+[[0,0,1,1]])):
+                    with self.subTest(app=app,lang=lang,case=bad), self.assertRaises(ValueError):
+                        check_actions(app,{**r,**bad})
+                if app in HELP:
+                    with self.assertRaises(ValueError):
+                        check_actions(app,dict(r,help_focus=False))
+
+    def test_missing_and_invalid_dialogs(self):
+        for app in ('Scalerina','Dreamhild','RestoRenate','TransCora'):
+            for lang in ('de','en'):
+                row=fixture(app,lang)
+                for i,dialog in enumerate(row['dialogs']):
+                    for case in ('missing','language','duplicate','position','focus','opens','seconds'):
+                        r=deepcopy(row)
+                        if case=='missing': r['dialogs'].pop(i)
+                        elif case=='language': r['dialogs'][i][1]='?'
+                        elif case=='duplicate': r['dialogs'].append(dialog)
+                        elif case=='position': r['dialogs'][i][2][0]=-1
+                        else: r['dialog_checks'][dialog[0]][case]={'focus':False,'opens':2,'seconds':3}[case]
+                        with self.subTest(app=app,lang=lang,dialog=i,case=case), self.assertRaises(ValueError):
+                            check_actions(app,r)
+
+    def test_catalog(self):
+        self.assertEqual(len(HOVER),11)
+        self.assertIn('Queue …',required_dialogs('Dreamhild','en'))
+        self.assertIn('Warteschlange …',required_dialogs('Dreamhild','de'))
+        self.assertIn('Download models …',required_dialogs('Scalerina','en'))
+
+
+if __name__=='__main__':
+    unittest.main()

@@ -45,7 +45,6 @@ def windows(pid):
     u.EnumWindows(visit,0)
     return found
 def press(hwnd,key):
-    u.SetForegroundWindow(hwnd)
     time.sleep(.15)
     if u.GetForegroundWindow()!=hwnd:return False
     u.keybd_event(key,0,0,0)
@@ -65,6 +64,8 @@ def run(dpi,lang):
     (folder/'settings.json').write_text(json.dumps({'language':lang,'schema_version':2}),encoding='utf-8')
     path=exe.parent/'ui04.json'
     path.unlink(missing_ok=True)
+    for stale in ('ui-position.request','ui-position.json'):
+        (exe.parent/stale).unlink(missing_ok=True)
     result=dict(target=dpi,lang=lang,desktop=info(),exe_sha256=sha)
     proc=subprocess.Popen([str(exe)],cwd=exe.parent,env=dict(os.environ,UI04_TEST_EXE='1'))
     try:
@@ -104,7 +105,7 @@ def run(dpi,lang):
                 dh,caption,box=dialogs[0]
                 result['help']=[caption,box,u.GetDpiForWindow(dh)]
                 capture(name+'-help',box)
-                press(dh,27)
+                if not press(dh,27):raise AssertionError('help did not have focus')
                 time.sleep(.4)
                 result['escape']=not u.IsWindowVisible(dh)
             if os.getenv('REVIEW_SHA') or os.getenv('UI05_REVIEW'):
@@ -117,6 +118,8 @@ def run(dpi,lang):
         for h,_,_ in windows(proc.pid):u.PostMessageW(h,16,0,0)
         try:proc.wait(3)
         except subprocess.TimeoutExpired:proc.kill();proc.wait()
+        result['exit']=proc.returncode
+        if proc.returncode!=0:result['failure']=f'Process did not close normally: {proc.returncode}'
 if __name__=='__main__':
     rows=[]
     try:

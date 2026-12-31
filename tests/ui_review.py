@@ -53,7 +53,46 @@ def check(h,result,windows,proc,out,name,press,app):
         time.sleep(.05)
         u.keybd_event(27,0,2,0)
         time.sleep(.2)
-    u.SetForegroundWindow(h)
+    from ui_actions import HOVER, required_dialogs
+    from ui_ready import sample
+    import json
+    from pathlib import Path
+    live = p.get('live_positions') is True
+    if not live and not os.getenv('REVIEW_SHA'):
+        raise AssertionError('missing current position probe')
+    def positions():
+        if not live:
+            return dict(buttons={i[0]:[i[2],True] for i in p['buttons']},mapped=[])
+        root=Path(proc.args[0]).parent
+        marker=str(time.monotonic_ns())
+        token=root/'ui-position.request'
+        reply=root/'ui-position.json'
+        reply.unlink(missing_ok=True)
+        temp=token.with_suffix('.tmp')
+        temp.write_text(marker,encoding='ascii')
+        temp.replace(token)
+        until=time.monotonic()+3
+        while time.monotonic()<until:
+            if reply.is_file():
+                current=json.loads(reply.read_text(encoding='utf-8'))
+                if current['marker']==marker:
+                    return current
+            time.sleep(.025)
+        raise TimeoutError('no live control positions')
+    def focus(hwnd):
+        status=sample(hwnd,time.monotonic())
+        return all(status[k] for k in ('foreground','focus','enabled','responded','active'))
+    def visible_buttons():
+        current=positions()['buttons']
+        return [(path,label,current[path][0],disabled) for path,label,_,disabled in p['buttons']
+                if path in current and not disabled and current[path][1] and seen(current[path][0])]
+    def single_dialog():
+        views=[w for w in windows(proc.pid) if w[0]!=h and w[1]]
+        if len(views)>1:
+            raise AssertionError(f'multiple dialogs: {views}')
+        return views[0] if views and u.GetForegroundWindow()==views[0][0] else None
+    if not focus(h):
+        raise AssertionError('main window inactive before navigation')
     u.SetCursorPos(2,2)
     keys=[]
     for j in range(3):
@@ -64,16 +103,34 @@ def check(h,result,windows,proc,out,name,press,app):
     finally:u.keybd_event(16,0,2,0)
     b=snap('back')
     result['nav']=[keys,ImageChops.difference(a,b).getbbox()]
-    buttons=[i for i in p['buttons'] if not i[3] and seen(i[2])]
-    result['outside']=[i[1] for i in p['buttons'] if not seen(i[2])]
-    if buttons:
-        btn=next((i for i in buttons if i[1]=='Start'),buttons[0])
-        base=snap(None)
-        move(btn[2])
-        hot=snap('hot')
+    lang=result['lang']
+    target=HOVER[app][('de','en').index(lang)]
+    buttons=visible_buttons()
+    if app in ('StereoFine','AnaChroma','Freeda'):
+        # The focused entry may have scrolled the first button out of view.
+        first=next(i for i in p['buttons'] if i[1]==target)
+        move(first[2])
+        u.mouse_event(0x800,0,0,120*48,0)
+        time.sleep(.45)
         u.SetCursorPos(2,2)
-        cold=snap(None)
-        result['hover']=[btn[1],rect(btn[2]),ImageChops.difference(base,hot).getbbox(),ImageChops.difference(cold,base).getbbox()]
+        time.sleep(.3)
+        buttons=visible_buttons()
+    result['outside']=[i[1] for i in p['buttons'] if not seen(i[2])]
+    btn=next((i for i in buttons if i[1]==target),None)
+    if not btn:
+        raise AssertionError(f'no visible target for {target}')
+    region=rect(btn[2])
+    base=snap('base')
+    move(btn[2])
+    hot=snap('hot')
+    location=positions()['buttons'].get(btn[0])
+    result['hit']=bool(location and location[1] and rect(location[0])==region)
+    u.SetCursorPos(2,2)
+    cold=snap('cold')
+    def delta(img):
+        return ImageChops.difference(img.crop(region),base.crop(region)).getbbox()
+    result['hover']=[btn[1],region,delta(hot),delta(cold)]
+    result['desktop_changes']=[ImageChops.difference(base,frame).getbbox() for frame in (hot,cold)]
     for path, label, coords, disabled in buttons:
         if label not in ("F1 · Bedienhilfe", "F1 · Controls"):
             continue
@@ -86,12 +143,15 @@ def check(h,result,windows,proc,out,name,press,app):
             if dlgs:
                 dh,caption,_=dlgs[0]
                 result["help_click"]=[caption,box(dh)]
-                press(dh,27)
+                if not focus(dh):raise AssertionError("help not active")
+                esc()
                 time.sleep(.35)
+                result["help_focus"]=focus(h)
                 result["help_return"] = not u.IsWindowVisible(dh) and u.GetForegroundWindow()==h
         u.SetCursorPos(2,2)
         break
     fields=[(n,i) for n,i in enumerate(p['fields']) if seen(i[-1])]
+    result['expected_menus']=len(fields)
     result['menus']=[]
     for n,i in fields:
         if not click(i[-1],True):break
@@ -100,20 +160,41 @@ def check(h,result,windows,proc,out,name,press,app):
         esc()
         if not u.IsWindowVisible(h):return
     result['dialogs']=[]
-    for i in buttons:
-        label=i[1].lower().strip()
-        if not any(s in label for s in ('prompt-assist','modelle vorab','pre-download','preload model','warteschlange','queue …','tonoptionen','audio options','diagnose','diagnostics')):continue
-        if not click(i[2]):continue
-        time.sleep(.75)
-        dlgs=[j for j in windows(proc.pid) if j[0]!=h and j[1]]
-        if dlgs:
-            dh,caption,_=max(dlgs,key=lambda j:(j[2][2]-j[2][0])*(j[2][3]-j[2][1]))
-            bounds=box(dh)
-            snap('dlg'+str(len(result['dialogs'])))
-            press(dh,27)
-            time.sleep(.45)
-            result['dialogs'].append([i[1],caption,bounds,not u.IsWindowVisible(dh)])
-            if u.IsWindowVisible(dh):break
+    result['dialog_checks']={}
+    for label in required_dialogs(app,lang):
+        buttons=visible_buttons()
+        matches=[i for i in buttons if i[1]==label]
+        if len(matches)!=1:
+            raise AssertionError(f'expected one visible {label}, got {len(matches)}')
+        control=matches[0]
+        before=positions()['mapped']
+        if not focus(h):
+            raise AssertionError(f'focus missing before {label}')
+        move(control[2])
+        started=time.monotonic()
+        u.mouse_event(2,0,0,0,0)
+        time.sleep(.07)
+        u.mouse_event(4,0,0,0,0)
+        while not (dlg:=single_dialog()):
+            if time.monotonic()-started>2:
+                raise TimeoutError(f'no dialog after first click: {label}')
+            time.sleep(.02)
+        elapsed=time.monotonic()-started
+        dh,caption,_=dlg
+        time.sleep(.45)
+        bounds=box(dh)
+        snap('dlg'+str(len(result['dialogs'])))
+        if not single_dialog() or not focus(dh):
+            raise AssertionError(f'dialog lost focus: {caption}')
+        esc()
+        time.sleep(.35)
+        after=positions()['mapped']
+        count=len(set(after[len(before):])) if live else 1
+        closed=not u.IsWindowVisible(dh)
+        result['dialogs'].append([label,caption,bounds,closed])
+        result['dialog_checks'][label]=dict(opens=count,focus=focus(h),seconds=round(elapsed,3))
+        if not closed or single_dialog():
+            raise AssertionError(f'dialog still visible: {caption}')
     if u.GetForegroundWindow()==h and app in ('Freeda','AnaChroma','StereoFine') and fields:
         x,y,_,_=rect(fields[-1][1][-1])
         u.SetCursorPos(x+12,y+5)

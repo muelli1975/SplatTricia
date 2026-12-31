@@ -1,5 +1,8 @@
 """Evaluate recorded Windows measurements without importing the GUI or Win32."""
-HELP_APPS = {'AnaChroma', 'DiaDoris', 'Dreamhild', 'Freeda', 'RestoRenate', 'StereoFine'}
+try:
+    from .ui_actions import HELP as HELP_APPS, check_actions
+except ImportError:
+    from ui_actions import HELP as HELP_APPS, check_actions
 
 
 def _inside(rect, work):
@@ -24,7 +27,8 @@ def _launch(row, has_help):
                  'F1 dialog out of bounds, still visible or focus not returned')
 
 
-def _interactive(row, has_help, review):
+def _interactive(row, app, review):
+    has_help = app in HELP_APPS
     probe = row['probe']
     _require(not probe.get('error'), f"probe error: {probe.get('error')}")
     _require(probe['complete'] is True, 'incomplete probe')
@@ -40,10 +44,7 @@ def _interactive(row, has_help, review):
         _require(row.get('help_return') is True, 'help did not return focus')
     if not review:
         return
-    _require(row['nav'][0] == [True] * 4, 'keyboard navigation interrupted')
-    _require(row['restored'] == row['frame'], 'window did not restore its bounds')
-    for label, _, bounds, closed in row['dialogs']:
-        _require(closed is True and _inside(bounds, row['work']), f'dialog failed: {label}')
+    check_actions(app,row)
     if has_help:
         expected = 'F1 · Bedienhilfe' if row['lang'] == 'de' else 'F1 · Controls'
         label, (x, y, right, bottom) = row['help_button']
@@ -77,7 +78,7 @@ def validate(rows, app, sha, *, launch=False, review=False):
             if launch:
                 _launch(row, app in HELP_APPS)
             else:
-                _interactive(row, app in HELP_APPS, review)
+                _interactive(row, app, review)
         except KeyError as exc:
             errors.append(f'{case}: missing {exc}')
         except (TypeError, IndexError, ValueError) as exc:
