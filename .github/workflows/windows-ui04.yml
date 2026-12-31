@@ -6,6 +6,56 @@ name: SplatTricia 1.2 · Windows UI 0.5 test only
 permissions:
   contents: read
 jobs:
+  package-inventory:
+    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[inventory-test]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+        path: checks
+        repository: muelli1975/StereoFine
+        ref: 8b1fac1595ad251b73db374cc2c3ad3895f0abde
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /tests/package_manifest.py
+          /tests/test_package_manifest.py
+          /tests/package_sources.py
+    - run: python3 checks/tests/test_package_manifest.py -v
+    - name: Identify both packages and download without starting the programs
+      id: files
+      env:
+        GH_TOKEN: ${{ github.token }}
+        NOTE: ${{ github.event.head_commit.message }}
+        PREDECESSOR: '{"version":"1.1","commit":"9482963230946a43d3b81b5c498d5db59e5f3795","files":[["SplatTricia_1.1.zip","1ae4ed781399b9727b56d620b04cc50564e7f25aef2d893eb10df0d6b1963137"],["SplatTricia_1.1_Runtime_1.zip","f683d9fd1a6d08339004073e84d19e09cd90c9ee97d2c71162b4cf29df30cc35"],["SplatTricia_1.1_Runtime_2.zip","7cfa03d01433706345b95d9c04b819ea29381c2a0123a0b61f0b005cbfacb9be"]]}'
+      run: python3 checks/tests/package_sources.py
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ steps.files.outputs.previous }}
+        path: old-code
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: '**/*.py'
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ steps.files.outputs.candidate }}
+        path: new-code
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: '**/*.py'
+    - run: python3 checks/tests/package_manifest.py inventory-spec.json
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ${{ github.event.repository.name }}-Windows-inventory
+        path: inventory.json.gz
+        retention-days: 7
+        if-no-files-found: error
+        compression-level: 0
+
   offline-checks:
     if: github.event.repository.private == false && contains(github.event.head_commit.message, '[contract-test]')
     runs-on: ubuntu-24.04
