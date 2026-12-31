@@ -10,6 +10,8 @@ import sys
 from ui_evidence import checked, digest
 from ui_windows import APP, VERSION, archive, exe, out, scale, windows, u
 from ui_launch import first_tab, sample
+from compare_avif import compare
+from native_timeline import profile
 
 current = checked(archive,APP,VERSION,digest(exe))
 assert current['mode'] == 'regular'
@@ -88,7 +90,9 @@ assert a['animated_images'] == b['animated_images'], (a,b)
 assert b['cross_view'] and not b['cuda_inference_tested']
 for fps in (30,60):
     name = f'animation-{fps}.avif'
-    expected = digest(target/name)
-    assert digest(out/'self-test'/name) == expected
-    print('MATCH',name,expected)
+    compare(target/name, out/'self-test'/name, fps)
+    print('MATCH_PAYLOAD_AND_PIXELS', name, digest(target/name), digest(out/'self-test'/name))
 assert digest(prior)==spec['exe'] and checked(archive,APP,VERSION,digest(exe))==current
+
+for binary in (prior,exe):
+    profile(binary,windows,u)
