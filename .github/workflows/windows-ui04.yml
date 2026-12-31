@@ -17,7 +17,7 @@ jobs:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       with:
         persist-credentials: false
-    - uses: muelli1975/StereoFine/.github/actions/early-start@76d649821f679333ab958d8bd84d07c04613d5db
+    - uses: muelli1975/StereoFine/.github/actions/early-start@86a4f3b7e1c8ebbc53d8da39dd2cb75f61fd4984
       with:
         token: ${{ github.token }}
   response:
