@@ -20,6 +20,20 @@ jobs:
     - uses: muelli1975/StereoFine/.github/actions/early-start@1b011cd00d07870a108c780fc41fcddfd20b70ca
       with:
         token: ${{ github.token }}
+  navigation:
+    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[navigation-test]')
+    runs-on: windows-2022
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+    - uses: muelli1975/StereoFine/.github/actions/package-navigation@544e24c0368554facfe48c384c29ac06cd4f74db
+      with:
+        token: ${{ github.token }}
   response:
     if: github.event.repository.private == false && contains(github.event.head_commit.message, '[response-test]')
     runs-on: windows-2022
