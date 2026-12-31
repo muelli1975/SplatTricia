@@ -156,15 +156,47 @@ def check(h,result,windows,proc,out,name,press,app):
                 result["help_return"] = not u.IsWindowVisible(dh) and u.GetForegroundWindow()==h
         u.SetCursorPos(2,2)
         break
-    fields=[(n,i) for n,i in enumerate(p['fields']) if seen(i[-1])]
+    def popup():
+        hwnd = 0
+        while True:
+            hwnd = u.FindWindowExW(None, hwnd, '#32768', None)
+            if not hwnd:
+                return None
+            pid = W.DWORD()
+            u.GetWindowThreadProcessId(hwnd,c.byref(pid))
+            if pid.value == proc.pid and u.IsWindowVisible(hwnd):
+                return box(hwnd)
+
+    fields=p['fields']
+    if not live or {f[0] for f in fields}!=set(positions()['selectors']):
+        raise AssertionError('selector inventory changed')
     result['expected_menus']=len(fields)
     result['menus']=[]
-    for n,i in fields:
-        if not click(i[-1],True):break
-        cap=snap('field'+str(n))
-        result['menus'].append([n,i[2],rect(i[-1])])
-        esc()
-        if not u.IsWindowVisible(h):return
+    for n,(path,*_) in enumerate(fields):
+        item=positions()['selectors'][path]
+        if not item['hit'] or not seen(item['rect']):
+            raise AssertionError(f'unsafe coordinates for {path}')
+        move(item['rect'],True)
+        fresh=positions()['selectors'][path]
+        if not (fresh['pointer'] and fresh['hit'] and item['rect']==fresh['rect']
+                and item['enabled']==fresh['enabled'] and focus(h) and not popup()):
+            raise AssertionError(f'unsafe target before click: {path}')
+        u.mouse_event(2,0,0,0,0)
+        time.sleep(.07)
+        u.mouse_event(4,0,0,0,0)
+        try:
+            snap('field'+str(n))
+            bounds=popup()
+        finally:
+            if popup():
+                esc()
+        after=positions()['selectors'][path]
+        result['menus'].append(dict(index=n,path=path,hit=fresh['hit'],pointer=fresh['pointer'],
+            bounds=rect(fresh['rect']),options=fresh['options'],shown=after['labels'],
+            popup=bounds,enabled=fresh['enabled'],focus=focus(h),closed=not popup(),
+            unchanged=fresh['value']==after['value']))
+        if popup() or not focus(h) or bool(bounds)!=fresh['enabled']:
+            raise AssertionError(f'unexpected menu state: {result["menus"][-1]}')
     result['dialogs']=[]
     result['dialog_checks']={}
     for label in required_dialogs(app,lang):
@@ -203,7 +235,7 @@ def check(h,result,windows,proc,out,name,press,app):
         if not closed or single_dialog():
             raise AssertionError(f'dialog still visible: {caption}')
     if u.GetForegroundWindow()==h and app in ('Freeda','AnaChroma','StereoFine') and fields:
-        x,y,_,_=rect(fields[-1][1][-1])
+        x,y,_,_=result['menus'][-1]['bounds']
         u.SetCursorPos(x+12,y+5)
         for j,d in enumerate([-3,-40,48]):
             u.mouse_event(0x800,0,0,d*120,0)

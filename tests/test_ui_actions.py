@@ -4,7 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from ui_actions import HELP, HOVER, check_actions, required_dialogs
+from ui_actions import CHOICES, HELP, HOVER, check_actions, required_dialogs
 
 
 def fixture(app,lang):
@@ -17,6 +17,16 @@ def fixture(app,lang):
                ['.b','Menu','Beta',5,100,[25,85,100,30]],
                ['.c','Menu','Hidden',5,100,[25,580,100,30]]]),
            menus=[[0,'Alpha',[20,40,120,70]], [1,'Beta',[20,80,120,110]]],expected_menus=2)
+    if app in CHOICES:
+        r['expected_menus']=CHOICES[app]
+        r['menus']=[]
+        r['probe']['fields']=[]
+        for n in range(CHOICES[app]):
+            path=f'.menu{n}'
+            r['probe']['fields'].append([path,'CTkOptionMenu','Alpha',5,100,[25,45,100,30]])
+            r['menus'].append(dict(index=n,path=path,hit=True,pointer=True,focus=True,closed=True,
+                                   enabled=True,unchanged=True,bounds=[20,40,120,70],
+                                   popup=[20,70,150,100],options=['Alpha'],shown=['Alpha']))
     if app in HELP:
         r.update(help=[HELP[app][i],[20,30,640,480],96],help_focus=True,help_return=True)
     for label,title in required_dialogs(app,lang).items():
@@ -107,6 +117,18 @@ class RequiredActions(unittest.TestCase):
         row['client'] = [10, 20, 1170, 840]
         row['menus'] = [[0, 'Alpha', (25, 50, 175, 95)], [1, 'Beta', (25, 110, 175, 155)]]
         check_actions(app, row)
+
+    def test_menu_requires_hit_popup_contents_and_return(self):
+        for app in CHOICES:
+            row = fixture(app,'en')
+            check_actions(app,row)
+            for key,value in (('pointer',False),('hit',False),('path','.wrong'),('index',-1),
+                              ('popup',None),('popup',[5,710,200,772]),('shown',['wrong']),
+                              ('enabled',False),('focus',False),('closed',False),('unchanged',False)):
+                bad=deepcopy(row)
+                bad['menus'][-1][key]=value
+                with self.subTest(app=app,key=key),self.assertRaises(ValueError):
+                    check_actions(app,bad)
 
     def test_catalog(self):
         self.assertEqual(len(HOVER),11)

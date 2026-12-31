@@ -68,6 +68,31 @@ def check_menu_targets(row):
     require(not expected, f'missing menu clicks: {sorted(expected)}')
 
 
+CHOICES = {'Wigglinde': 6, 'DepthTricia': 2, 'SplatTricia': 1}
+
+
+def check_choices(app,row):
+    """Check fields at their live pointer targets."""
+    fields=row['probe']['fields']
+    require(len(fields)==len(row['menus'])==row['expected_menus']==CHOICES[app],
+            'missing selectors')
+    require(len({field[0] for field in fields})==len(fields),'duplicate field')
+    x,y,w,h=row['client']
+    for index,(field,record) in enumerate(zip(fields,row['menus'])):
+        require(isinstance(record,dict) and record.get('path')==field[0]
+                and record.get('index')==index, f'wrong target {index}')
+        require(all(record.get(k) is True for k in ('hit','pointer','focus','closed','unchanged')),
+                f'missed or changed menu {index}')
+        bounds=record['bounds']
+        require(inside(bounds,(x,y,x+w,y+h)) and inside(bounds,row['work']), 'off-screen target')
+        popup=record['popup']
+        require(record.get('enabled') is True and popup and inside(popup,row['work'])
+                and popup[0]<bounds[2] and bounds[0]<popup[2], f'wrong popup {index}')
+        labels=record['options']
+        require(labels and record.get('shown')==labels and field[2].strip() in labels,
+                f'wrong contents {index}')
+
+
 def check_actions(app, row):
     lang = row['lang']
     index = ('de', 'en').index(lang)
@@ -83,7 +108,10 @@ def check_actions(app, row):
             and inside(change, row['work']) and inside(change, (x, y, x + w, y + h)),
             'no visible keyboard navigation inside the application')
     require(row['frame'] == row['restored'], 'window did not restore its bounds')
-    check_menu_targets(row)
+    if app in CHOICES:
+        check_choices(app,row)
+    else:
+        check_menu_targets(row)
     if app in HELP:
         title, bounds, _ = row['help']
         require(title == HELP[app][index] and inside(bounds, row['work']), 'wrong F1 title or bounds')

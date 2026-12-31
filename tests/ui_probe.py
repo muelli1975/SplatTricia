@@ -29,6 +29,23 @@ def _ui04_probe(root):
     def on_map(event):
         if isinstance(event.widget, tk.Toplevel):
             mapped.append(str(event.widget))
+    def selectors():
+        items = {}
+        for w in walk(root):
+            if not (hasattr(w,'_values') and getattr(w,'_text_label',None)):
+                continue
+            x,y,width,height = rect(w)
+            def owns(px,py):
+                target = root.winfo_containing(px,py)
+                return target is w or str(target).startswith(str(w)+'.')
+            menu = w._dropdown_menu
+            end = menu.index('end')
+            labels = [str(menu.entrycget(i,'label')).strip() for i in range(end+1)] if end is not None else []
+            items[str(w)] = dict(rect=rect(w), value=w.get(),
+                                 enabled=w.cget('state') != 'disabled',
+                                 options=[str(v).strip() for v in w.cget('values')], labels=labels,
+                                 hit=owns(x+width-10,y+height//2), pointer=owns(*root.winfo_pointerxy()))
+        return items
     def positions():
         if request.is_file():
             marker = request.read_text(encoding='ascii')
@@ -41,7 +58,7 @@ def _ui04_probe(root):
                 target = root.winfo_containing(x+w//2,y+h//2)
                 hit = target is widget or str(target).startswith(str(widget)+'.')
                 visible[str(widget)] = [rect(widget),hit]
-            current = dict(marker=marker,buttons=visible,mapped=mapped)
+            current = dict(marker=marker,buttons=visible,mapped=mapped,selectors=selectors())
             temp = response.with_suffix('.tmp')
             temp.write_text(json.dumps(current),encoding='utf-8')
             temp.replace(response)
