@@ -6,11 +6,25 @@ import customtkinter as ctk
 from . import ui_standard as ui
 
 
+def reveal(widget):
+    """Expose the current keyboard target in a scrollable frame."""
+    parent = widget.master
+    while parent is not None:
+        if isinstance(parent, tk.Canvas) and parent.bbox("all"):
+            top = widget.winfo_rooty() - parent.winfo_rooty()
+            bottom = top + widget.winfo_height() - parent.winfo_height()
+            extent = parent.bbox("all")[3] - parent.bbox("all")[1]
+            if extent and (top < 0 or bottom > 0):
+                parent.yview_moveto(parent.yview()[0] + (top if top < 0 else bottom) / extent)
+            break
+        parent = parent.master
+
+
 class _Control:
     _over = _focused = False
 
     def _navigation(self):
-        take = self.register(lambda path: int(self._state != "disabled"))
+        take = self.register(lambda path: int(self.winfo_viewable() and self._state != "disabled"))
         self.tk.call(self._w, "configure", "-takefocus", take)
         tk.Misc.bind(self, "<FocusIn>", self._focus, add="+")
         tk.Misc.bind(self, "<FocusOut>", self._focus, add="+")
@@ -21,16 +35,7 @@ class _Control:
         self._focused = event.type == tk.EventType.FocusIn
         self._paint()
         if self._focused:
-            parent = self.master
-            while parent is not None:
-                if isinstance(parent, tk.Canvas) and parent.bbox("all"):
-                    top = self.winfo_rooty() - parent.winfo_rooty()
-                    bottom = top + self.winfo_height() - parent.winfo_height()
-                    extent = parent.bbox("all")[3] - parent.bbox("all")[1]
-                    if extent and (top < 0 or bottom > 0):
-                        parent.yview_moveto(parent.yview()[0] + (top if top < 0 else bottom) / extent)
-                    break
-                parent = parent.master
+            reveal(self)
 
     def _outline(self, line, width=1, dash=False):
         canvas = self._canvas
@@ -121,7 +126,7 @@ class CTkOptionMenu(_Control, ctk.CTkOptionMenu):
 
     def _wrap(self, event):
         limit = max(1, event.width - 6)
-        if int(self._text_label.cget("wraplength")) != limit:
+        if self._text_label.winfo_pixels(self._text_label.cget("wraplength")) != limit:
             self._text_label.configure(wraplength=limit)
 
     def _paint(self):
