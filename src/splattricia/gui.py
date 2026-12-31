@@ -573,7 +573,7 @@ class SplatTriciaApp(ctk.CTk):
             title=self.tr("dialog.choose_image"),
             initialdir=str(self._input_dialog_directory()),
             filetypes=[
-                (self.tr("dialog.image_files"), "*.jpg *.jpeg *.png *.tif *.tiff *.bmp *.webp *.heic *.heif"),
+                (self.tr("dialog.image_files"), "*.jpg *.jpeg *.png *.tif *.tiff *.bmp *.webp *.avif *.heic *.heif"),
                 (self.tr("dialog.all_files"), "*.*"),
             ],
         )

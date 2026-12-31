@@ -331,7 +331,7 @@ def _check_dialog_edges(dialog, buttons):
 def _check_gui(output_dir):
     from .gui import SplatTriciaApp
     from .wiggle_dialog import WiggleDialog
-    from .theme import BG_MAIN, TEXT_DISABLED
+    from .theme import BG_MAIN
     layouts = []
     for locale in ('de', 'en'):
         for scale in (1.0, 1.25, 1.5):
