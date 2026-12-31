@@ -73,7 +73,13 @@ def _bind_entry_focus(root):
             return
         ui_widgets.reveal(field)
         field._focus_edge = (field.cget('border_color'), field.cget('border_width'))
+        # CTkEntry recalculates the native text area's vertical padding
+        # from the border width. Only the painted focus edge should change.
+        entry = event.widget
+        padding = entry.grid_info()['pady'] if isinstance(field, ctk.CTkEntry) else None
         field.configure(border_color='#c6a95e', border_width=1)
+        if padding is not None:
+            entry.grid_configure(pady=padding)
 
     def leave(event):
         field = event.widget.master
