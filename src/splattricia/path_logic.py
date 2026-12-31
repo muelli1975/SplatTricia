@@ -49,3 +49,21 @@ def preferred_dialog_directory(
 
     fallback = fallback or Path.home()
     return fallback if fallback.is_dir() else Path.cwd()
+
+
+def expire_logs(folder):
+    """Remove only this application's stale diagnostics, never follow links."""
+    import time
+    try:
+        if folder.is_symlink() or getattr(folder, "is_junction", lambda: False)():
+            return
+        cutoff = time.time() - 86400
+        for path in (folder / name for name in ('splattricia_error.log', 'splattricia_startup_error.log')):
+            try:
+                if path.is_file() and not path.is_symlink() and path.stat().st_mtime < cutoff:
+                    path.unlink()
+            except OSError:
+                continue
+    except OSError:
+        # Cleanup must not prevent startup on read-only or disconnected storage.
+        return

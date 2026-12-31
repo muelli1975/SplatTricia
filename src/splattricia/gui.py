@@ -27,7 +27,7 @@ from .wiggle_dialog import WiggleDialog
 from .i18n import Translator
 from .models import ProgressEvent
 from .settings import load_settings, save_settings
-from .path_logic import preferred_dialog_directory, resolve_output_dir
+from .path_logic import expire_logs, preferred_dialog_directory, resolve_output_dir
 from .theme import (
     BG_MAIN, BG_SOFT, PANEL, BORDER,
     TEXT, TEXT_MUTED, TEXT_DISABLED,
@@ -95,6 +95,7 @@ class SplatTriciaApp(ctk.CTk):
             self.withdraw()
             self.attributes("-alpha", 0.0)
         self.app_dir = app_dir
+        expire_logs(self.app_dir)
         self.settings_path = app_dir / "settings.json"
         self.settings = load_settings(self.settings_path)
         self.translator = Translator(str(self.settings.get("language", "de")))
