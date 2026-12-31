@@ -456,15 +456,14 @@ class ControlHint:
     def __init__(self, widget, text, enabled=lambda: True):
         self.control, self.text, self.enabled = widget, text, enabled
         self.window = self.timer = self.bridge = None
-        for seq in ("<Enter>", "<FocusIn>"):
-            widget.bind(seq, self.schedule, add="+")
-        for seq in ("<ButtonPress>", "<FocusOut>", "<Unmap>", "<Destroy>", "<Escape>"):
-            widget.bind(seq, self.hide, add="+")
+        # CTk delegates pointer bindings to canvas and label. Key or focus
+        # bindings there would make both decorations separate Tab targets.
+        widget.bind("<Enter>", self.schedule, add="+")
+        widget.bind("<ButtonPress>", self.hide, add="+")
         widget.bind("<Leave>", self.leave, add="+")
-        # CustomTkinter delegates its public bind method to canvas and label.
-        if hasattr(widget, "_canvas"):
-            for seq in ("<FocusIn>", "<FocusOut>", "<Destroy>", "<Unmap>"):
-                tk.Misc.bind(widget, seq, self.schedule if seq == "<FocusIn>" else self.hide, add="+")
+        tk.Misc.bind(widget, "<FocusIn>", self.schedule, add="+")
+        for seq in ("<FocusOut>", "<Escape>", "<Unmap>", "<Destroy>"):
+            tk.Misc.bind(widget, seq, self.hide, add="+")
 
     def stay(self, event=None):
         if self.bridge is not None:
