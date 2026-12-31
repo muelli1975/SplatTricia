@@ -65,3 +65,9 @@ class ScaleFitTest(unittest.TestCase):
         self.assertEqual(small, (-1360, 1, 1252, 1019))
         restored = scaled(1, (-1920, 0, 0, 1040), (16, 39), (-1360, 1, 836, 682))
         self.assertEqual(restored, (-1360, 170, 836, 689))
+
+        # A subsequent user move must replace the old anchor.
+        moved = scaled(1.5, (-1920, 0, 0, 1020), (22, 55), (-1450, 140, 1252, 1030))
+        self.assertEqual(moved, (-1450, 1, 1252, 1019))
+        restored = scaled(1, (-1920, 0, 0, 1040), (16, 39), (-1450, 1, 836, 682))
+        self.assertEqual(restored, (-1450, 140, 836, 689))
