@@ -127,6 +127,17 @@ def check(h,result,windows,proc,out,name,press,app):
         raise AssertionError(f'no visible target for {target}')
     region=rect(btn[2])
     base=snap('base')
+    if live:
+        actions = ('Start', 'Abbrechen' if lang == 'de' else 'Cancel')
+        current = positions()['buttons']
+        bounds = []
+        for label in actions:
+            key, = [path for path, text, *_ in p['buttons'] if text == label]
+            coords, hit = current[key]
+            if not hit or not seen(coords):
+                raise AssertionError(f'Action outside visible area: {label}')
+            bounds.append(rect(coords))
+        result['action_gap'] = _action_gap(base, *bounds, result['target'])
     move(btn[2])
     hot=snap('hot')
     location=positions()['buttons'].get(btn[0])
@@ -247,3 +258,22 @@ def check(h,result,windows,proc,out,name,press,app):
         u.ShowWindow(h,9)
         time.sleep(.45)
         result['restored']=box(h)
+
+
+def _action_gap(image, left, right, dpi):
+    """Measure the space between Start and Cancel in the packaged window."""
+    _, y, end, bottom = left
+    start, top, _, base_y = right
+    if y != top or bottom != base_y or start - end != round(8 * dpi / 96):
+        raise AssertionError(f'Invalid action geometry: {left}, {right}')
+    pixels = image.load()
+    lines = 0
+    for row in range(top + 2, bottom - 2):
+        fill = pixels[end, row]
+        if pixels[end - 1, row] == fill or pixels[start, row] == fill:
+            continue
+        if all(pixels[x, row] == fill for x in range(end + 1, start)):
+            lines += 1
+    if lines < 2:
+        raise AssertionError('No visible gap between Start and Cancel')
+    return dict(left=left, right=right, pixels=start - end, lines=lines)
