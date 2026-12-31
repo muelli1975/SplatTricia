@@ -6,6 +6,17 @@ name: SplatTricia 1.2 · Windows UI 0.5 test only
 permissions:
   contents: read
 jobs:
+  offline-checks:
+    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[contract-test]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - run: python3 tests/test_ui_actions.py -v
+    - run: python3 -m py_compile tests/ui_review.py tests/ui_probe.py
+
   windows-test:
     if: github.event.repository.private == false && (contains(github.event.head_commit.message, '[ui05-test]') || contains(github.event.head_commit.message, '[startup-test]'))
     runs-on: windows-2022

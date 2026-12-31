@@ -96,7 +96,7 @@ def _ui04_probe(root):
                     f=lab.cget('font')
                     vals=list(w.cget('values') or [w.get()])
                     space=label_width(lab)
-                    if int(lab.cget('wraplength') or 0)>0:
+                    if lab.winfo_pixels(lab.cget('wraplength') or 0)>0:
                         sample=tk.Label(root,font=f,wraplength=lab.cget('wraplength'),padx=0,pady=0,borderwidth=0)
                         for val in vals:
                             sample.configure(text=val)

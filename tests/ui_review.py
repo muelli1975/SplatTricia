@@ -189,7 +189,8 @@ def check(h,result,windows,proc,out,name,press,app):
         esc()
         time.sleep(.35)
         after=positions()['mapped']
-        count=len(set(after[len(before):])) if live else 1
+        # A frame from an older replay cannot prove a single map event.
+        count=len(set(after[len(before):])) if live else None
         closed=not u.IsWindowVisible(dh)
         result['dialogs'].append([label,caption,bounds,closed])
         result['dialog_checks'][label]=dict(opens=count,focus=focus(h),seconds=round(elapsed,3))

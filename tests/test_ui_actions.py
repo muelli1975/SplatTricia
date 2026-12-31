@@ -20,6 +20,24 @@ def fixture(app,lang):
     return r
 
 
+class OfflineReference(unittest.TestCase):
+    def test_pinned_standard_and_module(self):
+        from hashlib import sha1, sha256
+        root = Path(__file__).resolve().parents[1]
+        note = (root / "GUI_STANDARD.md").read_text(encoding="utf-8")
+        name = "docs/Gestaltungs-und-Bedienstandard_0.9.md"
+        source = "https://github.com/muelli1975/StereoFine/blob/d49262489005ed775356e7cefd5d60aee067b251/" + name
+        blob = "dcebba52ba37e079dd5642c858c59d3829cac1ce"
+        for token in ("(" + name + ")", source, blob):
+            self.assertIn(token, note)
+        data = (root / name).read_bytes().replace(b"\r\n", b"\n")
+        header = b"blob %d\0" % len(data)
+        self.assertEqual(sha1(header + data).hexdigest(), blob)
+        module = (root / "src/splattricia/ui_standard.py").read_bytes().replace(b"\r\n", b"\n")
+        self.assertEqual(sha256(module).hexdigest(),
+                         "5aeaf97b04792eaa8c488896a72ed0bf83e30b5fb949f42875e19babbf65548b")
+
+
 class RequiredActions(unittest.TestCase):
     def test_hover_and_navigation_failures(self):
         for app in HOVER:
@@ -50,6 +68,15 @@ class RequiredActions(unittest.TestCase):
                         else: r['dialog_checks'][dialog[0]][case]={'focus':False,'opens':2,'seconds':3}[case]
                         with self.subTest(app=app,lang=lang,dialog=i,case=case), self.assertRaises(ValueError):
                             check_actions(app,r)
+
+    def test_require_observed_map(self):
+        for app in ("Dreamhild","TransCora","Scalerina","RestoRenate"):
+            row=fixture(app,"en")
+            self.assertTrue(row["dialog_checks"])
+            for state in row["dialog_checks"].values():
+                state["opens"]=None
+            with self.assertRaises(ValueError):
+                check_actions(app,row)
 
     def test_catalog(self):
         self.assertEqual(len(HOVER),11)
