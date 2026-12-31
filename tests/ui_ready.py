@@ -12,7 +12,7 @@ class ThreadInfo(c.Structure):
     ] + [('bounds', W.RECT)]
 
 
-def sample(hwnd, start):
+def _focus_snapshot(hwnd):
     state = ThreadInfo()
     state.size = c.sizeof(state)
     thread = user.GetWindowThreadProcessId(hwnd, None)
@@ -20,10 +20,21 @@ def sample(hwnd, start):
         raise c.WinError()
     fg = user.GetForegroundWindow()
     focused = state.focus == hwnd or bool(state.focus and user.IsChild(hwnd, state.focus))
+    return fg == hwnd, state.active == hwnd, focused
+
+
+def sample(hwnd, start):
+    foreground, active, focused = _focus_snapshot(hwnd)
     t = monotonic()
     reply = c.c_size_t()
     ok = user.SendMessageTimeoutW(hwnd, 0, 0, 0, 0x0002, 500, c.byref(reply))
     end = monotonic()
-    return dict(at=round(t-start, 3), foreground=fg == hwnd, active=state.active == hwnd,
-                focus=focused, enabled=bool(user.IsWindowEnabled(hwnd)) and not user.IsIconic(hwnd),
+    # A slow reply can span an activation change. Do not count an
+    # initially focused window that has dropped behind another by then.
+    front_now, active_now, focused_now = _focus_snapshot(hwnd)
+    return dict(at=round(t-start, 3), foreground=foreground and front_now,
+                active=active and active_now, focus=focused and focused_now,
+                before_reply=[foreground, active, focused],
+                after_reply=[front_now, active_now, focused_now],
+                enabled=bool(user.IsWindowEnabled(hwnd)) and not user.IsIconic(hwnd),
                 responded=bool(ok), delay=round(end-t, 3), ready=round(end-start, 3))
