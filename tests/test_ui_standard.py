@@ -10,6 +10,32 @@ ADAPTER = ROOT / "src/splattricia"
 
 class StandardTests(unittest.TestCase):
 
+    def test_output_dialog_reopens_on_an_available_monitor(self):
+        import sys
+        from importlib import import_module
+        try:
+            import customtkinter as ctk
+        except ImportError as exc:
+            self.skipTest(str(exc))
+        if not hasattr(ctk, "set_appearance_mode"):
+            self.skipTest("Logic-only test double")
+        sys.path.insert(0, str(ADAPTER.parent))
+        try:
+            origin = import_module(ADAPTER.name + ".photo_dialog")._dialog_origin
+        finally:
+            sys.path.pop(0)
+        main = (0, 0, 1920, 1040)
+        left = (-1600, -180, 0, 800)
+        def both(x, y):
+            return left if x < 0 else main
+        owner = (880, 480)
+        saved = (-860, -120)
+        self.assertEqual(origin(both, owner, (500, 400), None), (630, 280))
+        self.assertEqual(origin(both, owner, (500, 400), saved), saved)
+        self.assertEqual(origin(lambda x, y: main, owner, (500, 400), saved), (630, 280))
+        self.assertEqual(origin(both, owner, (900, 600), saved), (430, 180))
+        self.assertEqual(origin(both, (-80, 740), (500, 400), None), (-512, 360))
+
     def test_output_format_draft_and_layout(self):
         import sys
         from importlib import import_module
@@ -53,6 +79,11 @@ class StandardTests(unittest.TestCase):
                     self.assertLessEqual(x + w.winfo_width(), dlg.winfo_width())
                     self.assertLessEqual(y + w.winfo_height(), dlg.winfo_height())
                 self.assertLess(dlg.mode.winfo_rootx() + dlg.mode.winfo_width(), dlg.ana.winfo_rootx())
+                for control in dlg.winfo_children():
+                    if isinstance(control, ctk.CTkCheckBox):
+                        self.assertEqual(control.cget('corner_radius'), 2)
+                    elif isinstance(control, (ctk.CTkEntry, ctk.CTkComboBox, ctk.CTkOptionMenu)):
+                        self.assertEqual(control.cget('corner_radius'), 0)
                 self.assertEqual(dlg.ana.cget('state'), 'disabled')
                 dlg.reset_button.invoke()
                 dlg.cancel_button.invoke()
