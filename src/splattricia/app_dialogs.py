@@ -37,12 +37,27 @@ class ActionDialog(simpledialog.Dialog):
         self.has_entry = entry
         self.symbol = symbol
         self.entry = None
+        origin = parent.focus_get() if parent is not None else None
         previous = parent.grab_current() if parent is not None else None
         try:
             super().__init__(parent, title)
         finally:
             if previous is not None and previous.winfo_exists() and not previous.grab_current():
                 previous.grab_set()
+        # simpledialog returns focus to the owner. Restore a live keyboard
+        # target only if the dialog did not transfer focus somewhere else.
+        if (origin is not None and origin is not parent and origin.winfo_exists()
+                and origin.winfo_viewable() and origin.winfo_toplevel() is parent
+                and parent.focus_lastfor() is parent):
+            if isinstance(origin, ttk.Widget):
+                disabled = origin.instate(['disabled'])
+            elif hasattr(origin, '_state'):
+                disabled = origin._state == 'disabled'
+            else:
+                disabled = 'state' in origin.keys() and str(origin.cget('state')) == 'disabled'
+            if not disabled:
+                # CTkButton.focus_set delegates to a label without the key bindings.
+                tk.Misc.focus_set(origin)
 
     def body(self, master):
         self.configure(background=PANEL)

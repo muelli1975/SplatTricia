@@ -44,6 +44,36 @@ class DialogTest(unittest.TestCase):
                     self.assertEqual(dialogs.askyesno('Test', 'Example', parent=self.window,
                                      language=language, action=('Löschen','Delete')), confirm)
 
+    def test_return_focus_only_to_an_available_owner_control(self):
+        for change in ('keep', 'disable', 'destroy', 'redirect'):
+            with self.subTest(change=change):
+                button = tk.Button(self.window, text='Start')
+                other = tk.Entry(self.window)
+                button.pack()
+                other.pack()
+                self.window.update()
+                button.focus_force()
+                self.window.update()
+                self.assertIs(self.window.focus_get(), button)
+
+                def dismiss(dialog):
+                    if change == 'disable':
+                        button.configure(state='disabled')
+                    elif change == 'destroy':
+                        button.destroy()
+                    dialog.cancel()
+                    if change == 'redirect':
+                        other.focus_set()
+
+                with self.drive(dismiss):
+                    dialogs.showerror('Test', 'Error', parent=self.window)
+                self.window.update()
+                expected = {'keep': button, 'redirect': other}.get(change, self.window)
+                self.assertIs(self.window.focus_get(), expected)
+                if button.winfo_exists():
+                    button.destroy()
+                other.destroy()
+
     def test_name_and_escape(self):
         for save in (True, False):
             def action(dialog):
