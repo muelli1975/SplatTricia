@@ -368,6 +368,11 @@ def _check_gui(output_dir):
                     assert saved_outputs['save_cross'] and saved_outputs['gray_anaglyph']
                     for enabled in (True, False, True):
                         draft = app._open_photos()
+                        _settle(app)
+                        assert app.focus_get() is draft.sbs, (locale, scale, app.focus_get())
+                        assert draft.sbs._focused and draft.sbs._canvas.find_withtag("standard04")
+                        assert "Standard04Keys" in draft.sbs.bindtags()
+                        print("OUTPUT FOCUS", locale, scale, "SBS", flush=True)
                         draft.wiggle_box.invoke()
                         assert draft.wiggle_button.cget('state') == ('normal' if enabled else 'disabled')
                         draft.apply_button.invoke()
