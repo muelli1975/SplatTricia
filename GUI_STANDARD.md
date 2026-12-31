@@ -30,6 +30,8 @@ Für Aktionsbuttons Leertaste, Eingabe und Eingabe am Nummernblock prüfen. Eine
 
 Die reguläre Windows-Prüfung mit `[startup-test]` testet außerdem den Abbruch beim Laden, das Öffnen und Schließen des Wiggle-Dialogs und den AVIF-Export. Die Prüfung der Modellberechnung auf einer CUDA-Grafikkarte bleibt separat.
 
+Für den Paketvergleich `[inventory-test]` mit der Laufnummer und dem SHA-256-Wert der regulären Windows-ZIP verwenden. Referenz ist das in der Prüfdatei festgelegte Archiv der 1.1. Die Laufzeitbasis hat eine eigene Version. Bei abgelaufenem Testarchiv ist ein neuer Lauf mit neuer Kennung nötig.
+
 ## Wartung
 
 Die lokalen Module [ui_standard.py](src/splattricia/ui_standard.py), [ui_ctk.py](src/splattricia/ui_ctk.py) ermöglichen den Offline-Betrieb. [Die gemeinsamen Tests](tests/test_ui_standard.py) prüfen den festgelegten Quellstand und die Interaktion mit Tk. Für die grafischen Tests wird eine aktive Anzeige benötigt.
