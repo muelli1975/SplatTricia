@@ -43,14 +43,13 @@ def fit_after_scale(window, scale, minimum):
     work = (info.work.left, info.work.top, info.work.right, info.work.bottom)
     size = (round(client.right / scale), round(client.bottom / scale))
     origin = outer.left, outer.top
-    # Preserve the last user size and position through a temporary reduction.
-    # Discard them after a manual change or a move to another monitor.
+    # The OS may have resized the native window before CTk ran its callback.
+    # Prefer the last normal geometry observed at the preceding stable DPI.
     previous = getattr(window, "_fit_before_scale", None)
-    # CTk truncates both directions at fractional scales. A one-pixel
-    # round trip (650 -> 812 -> 649) is not a new size request.
-    if (previous and previous[0] == monitor.value
-            and all(abs(a - b) <= 1 for a, b in zip(previous[1] + previous[2], origin + size))):
-        origin, size = previous[3:]
+    if previous:
+        if previous[0] == monitor.value:
+            origin = previous[3]
+        size = previous[4]
     rect, fitted = fit_rect(work, frame, origin, size, scale)
     _, available = fit_rect(work, frame, origin, minimum, scale)
     window.minsize(*available)
@@ -62,3 +61,53 @@ def fit_after_scale(window, scale, minimum):
         if not user.SetWindowPos(hwnd, None, *rect, 0x0004 | 0x0010):
             return
     window._fit_before_scale = (monitor.value, rect[:2], fitted, origin, size)
+
+
+def remember_geometry(window, monitor, origin, size):
+    # A fractional DPI round trip can cost a pixel. Keep the requested
+    # geometry if this event is just the result of our own fitting.
+    last = getattr(window, "_fit_before_scale", None)
+    if (last and last[0] == monitor
+            and all(abs(a - b) <= 1 for a, b in zip(last[1] + last[2], origin + size))):
+        return
+    window._fit_before_scale = (monitor, origin, size, origin, size)
+
+
+def track_normal_window(window):
+    """Observe only real changes to the main window, without a polling timer."""
+    import ctypes as ct
+    from ctypes import wintypes as wt
+
+    user = ct.WinDLL("user32")
+    user.GetAncestor.restype = wt.HWND
+    user.MonitorFromWindow.restype = wt.HANDLE
+
+    def capture(event):
+        if event.widget is not window or getattr(window, "_fit_pending", False):
+            return
+        hwnd = wt.HWND(user.GetAncestor(wt.HWND(window.winfo_id()), 2))
+        if not hwnd.value or window.state() != "normal":
+            return
+        scale = window._get_window_scaling()
+        if user.GetDpiForWindow(hwnd) != round(scale * 96):
+            return
+        outer, client = wt.RECT(), wt.RECT()
+        if user.GetWindowRect(hwnd, ct.byref(outer)) and user.GetClientRect(hwnd, ct.byref(client)):
+            remember_geometry(window, user.MonitorFromWindow(hwnd, 2), (outer.left, outer.top),
+                              (round(client.right / scale), round(client.bottom / scale)))
+
+    window.bind("<Configure>", capture, add="+")
+
+
+def schedule_fit(window, scale, minimum):
+    window._fit_pending = True
+
+    def apply():
+        if scale != window._get_window_scaling():
+            return
+        try:
+            fit_after_scale(window, scale, minimum)
+        finally:
+            window._fit_pending = False
+
+    window.after_idle(apply)

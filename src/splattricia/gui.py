@@ -91,8 +91,8 @@ class SplatTriciaApp(ctk.CTk):
         previous = self._get_window_scaling()
         super()._set_scaling(new_widget_scaling, new_window_scaling)
         if sys.platform == 'win32' and previous != new_window_scaling:
-            from .window_fit import fit_after_scale
-            self.after_idle(fit_after_scale, self, new_window_scaling, (1200, 700))
+            from .window_fit import schedule_fit
+            schedule_fit(self, new_window_scaling, (1200, 700))
 
     def __init__(self, app_dir: Path) -> None:
         super().__init__()
@@ -167,6 +167,8 @@ class SplatTriciaApp(ctk.CTk):
 
         if sys.platform == "win32":
             # Realize the client area and lay out its children before the first visible frame.
+            from .window_fit import track_normal_window
+            track_normal_window(self)
             self.deiconify()
             self.update()
             if self.tk.call("info", "commands", str(self)):

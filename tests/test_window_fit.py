@@ -1,6 +1,6 @@
 import unittest
 
-from splattricia.window_fit import fit_after_scale, fit_rect
+from splattricia.window_fit import fit_after_scale, fit_rect, remember_geometry
 
 
 class ScaleFitTest(unittest.TestCase):
@@ -67,7 +67,56 @@ class ScaleFitTest(unittest.TestCase):
         self.assertEqual(restored, (-1360, 170, 836, 689))
 
         # A subsequent user move must replace the old anchor.
+        remember_geometry(window, 2, (-1450, 140), (820, 650))
         moved = scaled(1.5, (-1920, 0, 0, 1020), (22, 55), (-1450, 140, 1252, 1030))
         self.assertEqual(moved, (-1450, 1, 1252, 1019))
         restored = scaled(1, (-1920, 0, 0, 1040), (16, 39), (-1450, 1, 836, 682))
         self.assertEqual(restored, (-1450, 140, 836, 689))
+
+        # Windows may have already enlarged the client before CTk rescales it.
+        doubled = scaled(1.25, (-1920, 0, 0, 1030), (18, 45), (-1450, 140, 1299, 1057))
+        self.assertEqual(doubled, (-1450, 140, 1043, 857))
+        # On another monitor use the new origin but keep the logical size.
+        user.MonitorFromWindow.return_value = 5
+        other = scaled(1, (0, 0, 1920, 1040), (16, 39), (72, 50, 1180, 922))
+        self.assertEqual(other, (72, 50, 836, 689))
+
+    def test_ignore_geometry_while_windows_and_toolkit_dpi_disagree(self):
+        import ctypes
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        from splattricia.window_fit import track_normal_window
+
+        user = Mock()
+        user.GetAncestor.return_value = 1
+        user.MonitorFromWindow.return_value = 2
+        window = Mock(_fit_before_scale=None, _fit_pending=False)
+        window.winfo_id.return_value = 3
+        window._get_window_scaling.return_value = 1.0
+        window.state.return_value = "normal"
+
+        def read_outer(_, ptr):
+            ptr._obj.left, ptr._obj.top = 550, 171
+            return True
+
+        def read_client(_, ptr):
+            ptr._obj.right, ptr._obj.bottom = 820, 650
+            return True
+
+        user.GetWindowRect.side_effect = read_outer
+        user.GetClientRect.side_effect = read_client
+        with patch.object(ctypes, "WinDLL", return_value=user, create=True):
+            track_normal_window(window)
+        capture = window.bind.call_args.args[1]
+        event = SimpleNamespace(widget=window)
+        user.GetDpiForWindow.return_value = 96
+        capture(event)
+        self.assertEqual(window._fit_before_scale[3:], ((550, 171), (820, 650)))
+        user.GetDpiForWindow.return_value = 120
+        capture(event)
+        window._get_window_scaling.return_value = 1.25
+        window._fit_pending = True
+        capture(event)
+        window._fit_pending = False
+        capture(SimpleNamespace(widget=object()))
+        user.GetWindowRect.assert_called_once()
