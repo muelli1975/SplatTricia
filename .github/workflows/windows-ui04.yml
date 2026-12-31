@@ -31,7 +31,7 @@ jobs:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       with:
         repository: muelli1975/StereoFine
-        ref: 06828857c17714c7a55fdcb8224e8c9f3934c45f
+        ref: f7abdb87eec78bd7f8712b247bca855a0f790de3
         path: checks
         persist-credentials: false
         sparse-checkout-cone-mode: false
@@ -73,7 +73,7 @@ jobs:
         persist-credentials: false
         path: checks
         repository: muelli1975/StereoFine
-        ref: 904681470d8841a0b576007131139d88632d6fcf
+        ref: f7abdb87eec78bd7f8712b247bca855a0f790de3
         sparse-checkout-cone-mode: false
         sparse-checkout: |
           /tests/package_manifest.py
