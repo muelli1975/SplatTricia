@@ -280,6 +280,44 @@ class StandardTests(unittest.TestCase):
             root.tk.call("ttk::combobox::Unpost", box)
         self.assertFalse(self.errors, self.errors)
 
+    def test_focused_path_returns_to_visible_canvas(self):
+        import sys
+        from importlib import import_module
+        try:
+            import customtkinter as ctk
+        except ImportError as exc:
+            self.skipTest(str(exc))
+        if not hasattr(ctk, "set_appearance_mode"):
+            self.skipTest("Logic-only test double")
+        sys.path.insert(0, str(ADAPTER.parent))
+        try:
+            gui = import_module(ADAPTER.name + ".gui")
+        finally:
+            sys.path.pop(0)
+        try:
+            root = ctk.CTk()
+        except self.tk.TclError as exc:
+            self.skipTest(str(exc))
+        self.addCleanup(root.destroy)
+        gui._bind_entry_focus(root)
+        canvas = self.tk.Canvas(root, height=100, width=300, highlightthickness=0)
+        canvas.pack()
+        panel = self.tk.Frame(canvas, width=300, height=450)
+        canvas.create_window(0, 0, window=panel, anchor="nw")
+        field = ctk.CTkEntry(panel)
+        field.place(x=12, y=12)
+        root.update()
+        canvas.configure(scrollregion=canvas.bbox("all"))
+        canvas.yview_moveto(1)
+        root.update()
+        self.assertLess(field.winfo_rooty()+field.winfo_height(), canvas.winfo_rooty())
+        field._entry.focus_force()
+        root.update()
+        self.assertIs(root.focus_get(), field._entry)
+        top = field.winfo_rooty()-canvas.winfo_rooty()
+        self.assertGreaterEqual(top, 0)
+        self.assertLessEqual(top+field.winfo_height(), canvas.winfo_height())
+
     def test_widget_focus_hover_and_checkbox(self):
         try:
             import customtkinter as ctk

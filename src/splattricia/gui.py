@@ -71,6 +71,7 @@ def _bind_entry_focus(root):
             return
         if field.cget('state') == 'disabled' or hasattr(field, '_focus_edge'):
             return
+        ui_widgets.reveal(field)
         field._focus_edge = (field.cget('border_color'), field.cget('border_width'))
         field.configure(border_color='#c6a95e', border_width=1)
 
