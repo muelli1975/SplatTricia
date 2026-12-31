@@ -123,6 +123,7 @@ class RequiredActions(unittest.TestCase):
             row = fixture(app,'en')
             check_actions(app,row)
             for key,value in (('pointer',False),('hit',False),('path','.wrong'),('index',-1),
+                              ('popup',[20,300,150,330]),('popup',[20,2,150,23]),
                               ('popup',None),('popup',[5,710,200,772]),('shown',['wrong']),
                               ('enabled',False),('focus',False),('closed',False),('unchanged',False)):
                 bad=deepcopy(row)

@@ -87,7 +87,8 @@ def check_choices(app,row):
         require(inside(bounds,(x,y,x+w,y+h)) and inside(bounds,row['work']), 'off-screen target')
         popup=record['popup']
         require(record.get('enabled') is True and popup and inside(popup,row['work'])
-                and popup[0]<bounds[2] and bounds[0]<popup[2], f'wrong popup {index}')
+                and popup[0]<bounds[2] and bounds[0]<popup[2]
+                and popup[1] <= bounds[3] + 12 and bounds[1] <= popup[3] + 12, f'wrong popup {index}')
         labels=record['options']
         require(labels and record.get('shown')==labels and field[2].strip() in labels,
                 f'wrong contents {index}')
