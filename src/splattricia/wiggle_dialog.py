@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from . import ui_standard as ui
 from . import ui_ctk as ui_widgets
 from dataclasses import replace
 from pathlib import Path
@@ -43,7 +44,7 @@ class WiggleDialog(ctk.CTkToplevel):
         for row, key in enumerate(("wiggle.format", "wiggle.size_height", "wiggle.fps", "wiggle.duration", "wiggle.cycles")):
             label = ctk.CTkLabel(self, text=self.tr(key), text_color=TEXT,
                                  font=ctk.CTkFont(family=FONT_FAMILY, size=13))
-            label.grid(row=row, column=0, sticky="w", padx=(20, 14), pady=(20 if row == 0 else 8, 0))
+            label.grid(row=row, column=0, sticky="w", padx=(ui.INSET, ui.INSET), pady=(ui.INSET if row == 0 else ui.GAP_CONTROL, 0))
             self.labels.append(label)
         style = dict(fg_color=PANEL, button_color=PANEL_HOVER, button_hover_color=BORDER,
                      dropdown_fg_color=INPUT_BG, dropdown_hover_color=PANEL_HOVER,
@@ -58,19 +59,19 @@ class WiggleDialog(ctk.CTkToplevel):
         self.cycles = ctk.CTkEntry(self, fg_color=INPUT_BG, border_color=BORDER, text_color=TEXT)
         self.cycles.insert(0, str(options.video_cycles))
         for row, widget in enumerate((self.format_menu, self.size_menu, self.fps_menu, self.duration, self.cycles)):
-            widget.grid(row=row, column=1, sticky="ew", padx=(0, 20), pady=(20 if row == 0 else 8, 0))
+            widget.grid(row=row, column=1, sticky="ew", padx=(0, ui.INSET), pady=(ui.INSET if row == 0 else ui.GAP_CONTROL, 0))
         self.hint = ctk.CTkLabel(self, text="", text_color=TEXT_MUTED, wraplength=440, justify="left", anchor="w")
-        self.hint.grid(row=5, column=0, columnspan=2, sticky="ew", padx=20, pady=(14, 0))
+        self.hint.grid(row=5, column=0, columnspan=2, sticky="ew", padx=ui.INSET, pady=(ui.INSET, 0))
         self.error = ctk.CTkLabel(self, text="", text_color=TEXT, wraplength=440, justify="left")
-        self.error.grid(row=6, column=0, columnspan=2, sticky="ew", padx=20, pady=(4, 0))
+        self.error.grid(row=6, column=0, columnspan=2, sticky="ew", padx=ui.INSET, pady=(ui.GAP_LABEL, 0))
         buttons = ctk.CTkFrame(self, fg_color="transparent")
-        buttons.grid(row=7, column=0, columnspan=2, sticky="e", padx=20, pady=16)
+        buttons.grid(row=7, column=0, columnspan=2, sticky="e", padx=ui.INSET, pady=ui.INSET)
         self.cancel_button = DialogButton(buttons, text=self.tr("wiggle.cancel"),
                                         command=self.destroy)
         self.apply_button = DialogButton(buttons, text=self.tr("wiggle.apply"),
                                        command=self._save)
         for column, button in enumerate((self.cancel_button, self.apply_button)):
-            button.grid(row=0, column=column, padx=(8, 0), sticky="ew")
+            button.grid(row=0, column=column, padx=(ui.GAP_CONTROL, 0), sticky="ew")
         self.bind("<Escape>", lambda event: self.destroy())
         self.format_menu.set(self.formats[options.format])
         self._refresh()

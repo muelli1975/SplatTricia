@@ -6,6 +6,15 @@ STANDARD = "0.10"
 BASE, EDGE, TEXT, MUTED = "#181818", "#333333", "#f2f2f2", "#727272"
 GOLD, LIGHT, RED = "#9c7c38", "#c6a95e", "#7f3939"
 
+# Verbindliche Layoutabstände in logischen Pixeln. Bei geteilten Rändern
+# zählen beide Seiten zusammen. CTk bzw. der jeweilige DPI-Helfer skaliert.
+GAP_LABEL = 4     # Beschriftung über dem Feld, eng verbundene Elemente
+GAP_CONTROL = 8   # Nachbaraktionen und Zeilen derselben Gruppe
+INSET = 12        # Bereichsrand, Titel neben Beschreibung
+GAP_SECTION = 16  # getrennte Funktionsgruppen
+HALF_CONTROL = GAP_CONTROL // 2
+HALF_SECTION = GAP_SECTION // 2
+
 
 def colors(role, disabled=False, hover=False, focus=False):
     """Fill, stroke, foreground, width and dash. Geometry is state independent."""

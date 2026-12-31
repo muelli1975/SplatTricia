@@ -249,12 +249,12 @@ class SplatTriciaApp(ctk.CTk):
             header, text=APP_NAME, font=ctk.CTkFont(family=FONT_FAMILY, size=26, weight="bold"),
             text_color=GOLD_LIGHT,
         )
-        title.grid(row=0, column=0, sticky="w", padx=(24, 12), pady=16)
+        title.grid(row=0, column=0, sticky="w", padx=(ui.INSET, ui.INSET), pady=ui.INSET)
         subtitle = ctk.CTkLabel(
             header, text=self.tr("app.subtitle"), font=ctk.CTkFont(family=FONT_FAMILY, size=14),
             text_color=TEXT_MUTED,
         )
-        subtitle.grid(row=0, column=1, sticky="w", pady=(8, 0))
+        subtitle.grid(row=0, column=1, sticky="w", pady=(ui.GAP_CONTROL, 0))
         language_values = ["Deutsch", "English"]
         current = "English" if self.translator.locale == "en" else "Deutsch"
         self.language_menu = ui_widgets.CTkOptionMenu(
@@ -272,11 +272,11 @@ class SplatTriciaApp(ctk.CTk):
             corner_radius=RADIUS_CONTROL,
         )
         self.language_menu.set(current)
-        self.language_menu.grid(row=0, column=2, padx=24, pady=16)
+        self.language_menu.grid(row=0, column=2, padx=ui.INSET, pady=ui.INSET)
 
     def _build_main_area(self) -> None:
         viewport = ctk.CTkFrame(self, fg_color="transparent")
-        viewport.grid(row=1, column=0, sticky="nsew", padx=18, pady=18)
+        viewport.grid(row=1, column=0, sticky="nsew", padx=ui.INSET, pady=ui.INSET)
         viewport.grid_columnconfigure(0, weight=1)
         viewport.grid_rowconfigure(0, weight=1)
         self.main_canvas = Canvas(viewport, background=BG_MAIN, highlightthickness=0)
@@ -296,9 +296,9 @@ class SplatTriciaApp(ctk.CTk):
         left = ctk.CTkFrame(main, fg_color=PANEL, border_width=BORDER_WIDTH, border_color=BORDER, corner_radius=RADIUS_PANEL)
         center = ctk.CTkFrame(main, fg_color=PANEL, border_width=BORDER_WIDTH, border_color=BORDER, corner_radius=RADIUS_PANEL)
         right = ctk.CTkFrame(main, fg_color=PANEL, border_width=BORDER_WIDTH, border_color=BORDER, corner_radius=RADIUS_PANEL)
-        left.grid(row=0, column=0, sticky="nsew", padx=(0, 9))
-        center.grid(row=0, column=1, sticky="nsew", padx=9)
-        right.grid(row=0, column=2, sticky="nsew", padx=(9, 0))
+        left.grid(row=0, column=0, sticky="nsew", padx=(0, ui.HALF_SECTION))
+        center.grid(row=0, column=1, sticky="nsew", padx=ui.HALF_SECTION)
+        right.grid(row=0, column=2, sticky="nsew", padx=(ui.HALF_SECTION, 0))
         for frame in (left, center, right):
             frame.grid_columnconfigure(0, weight=1)
         self._build_input_output_card(left)
@@ -320,7 +320,7 @@ class SplatTriciaApp(ctk.CTk):
         self.main_canvas.itemconfigure(self.main_window, width=self.main_canvas.winfo_width(), height=height)
         self.main_canvas.configure(scrollregion=(0, 0, self.main_canvas.winfo_width(), height))
         if height > self.main_canvas.winfo_height():
-            self.main_scrollbar.grid(row=0, column=1, sticky="ns", padx=(8, 0))
+            self.main_scrollbar.grid(row=0, column=1, sticky="ns", padx=(ui.GAP_CONTROL, 0))
         else:
             self.main_scrollbar.grid_remove()
             self.main_canvas.yview_moveto(0)
@@ -330,30 +330,30 @@ class SplatTriciaApp(ctk.CTk):
             parent, text=self.tr(key), font=ctk.CTkFont(family=FONT_FAMILY, size=16, weight="bold"),
             text_color=TEXT,
         )
-        label.grid(row=row, column=0, sticky="w", padx=20, pady=(20, 10))
+        label.grid(row=row, column=0, sticky="w", padx=ui.INSET, pady=(ui.INSET, ui.GAP_CONTROL))
         return label
 
-    def _hint(self, parent, key: str, row: int, pady=(0, 14)):
+    def _hint(self, parent, key: str, row: int, pady=(0, ui.GAP_SECTION)):
         label = ctk.CTkLabel(
             parent, text=self.tr(key), text_color=TEXT_MUTED,
             wraplength=340, justify="left", anchor="w",
         )
-        label.grid(row=row, column=0, sticky="ew", padx=20, pady=pady)
+        label.grid(row=row, column=0, sticky="ew", padx=ui.INSET, pady=pady)
         return label
 
-    def _separator(self, parent, row: int, pady=(8, 4)):
+    def _separator(self, parent, row: int, pady=(ui.GAP_CONTROL, ui.GAP_LABEL)):
         separator = ctk.CTkFrame(parent, height=2, fg_color=BORDER, corner_radius=0)
-        separator.grid(row=row, column=0, sticky="ew", padx=20, pady=pady)
+        separator.grid(row=row, column=0, sticky="ew", padx=ui.INSET, pady=pady)
         return separator
 
     def _path_row(self, parent, row: int, label_key: str, variable, command):
         label = ctk.CTkLabel(parent, text=self.tr(label_key), anchor="w")
-        label.grid(row=row, column=0, sticky="ew", padx=20, pady=(0, 6))
+        label.grid(row=row, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_LABEL))
         frame = ctk.CTkFrame(parent, fg_color="transparent")
-        frame.grid(row=row + 1, column=0, sticky="ew", padx=20, pady=(0, 14))
+        frame.grid(row=row + 1, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.INSET))
         frame.grid_columnconfigure(0, weight=1)
         entry = _path_entry(frame, textvariable=variable)
-        entry.grid(row=0, column=0, sticky="ew", padx=(0, 8))
+        entry.grid(row=0, column=0, sticky="ew", padx=(0, ui.GAP_CONTROL))
         button = _button(
             frame, text=self.tr("button.choose"), width=110, command=command
         )
@@ -376,24 +376,24 @@ class SplatTriciaApp(ctk.CTk):
         ) = self._path_row(
             parent, 3, "label.image_folder", self.input_folder, self.choose_input_folder
         )
-        self._separator(parent, 5, pady=(8, 4))
+        self._separator(parent, 5, pady=(ui.GAP_CONTROL, ui.GAP_LABEL))
         self._section_title(parent, "section.output", 6)
         self.input_subfolder_check = _checkbox(
             parent, text=self.tr("option.input_subfolder"),
             variable=self.use_input_subfolder, command=self._on_output_mode_changed,
         )
         self.input_subfolder_check.grid(
-            row=7, column=0, sticky="w", padx=20, pady=(0, 8)
+            row=7, column=0, sticky="w", padx=ui.INSET, pady=(0, ui.GAP_CONTROL)
         )
         self.output_path_label = ctk.CTkLabel(
             parent, text=self.tr("label.output_folder"), anchor="w"
         )
-        self.output_path_label.grid(row=8, column=0, sticky="ew", padx=20, pady=(0, 6))
+        self.output_path_label.grid(row=8, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_LABEL))
         output_row = ctk.CTkFrame(parent, fg_color="transparent")
-        output_row.grid(row=9, column=0, sticky="ew", padx=20, pady=(0, 8))
+        output_row.grid(row=9, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
         output_row.grid_columnconfigure(0, weight=1)
         self.output_entry = _path_entry(output_row, textvariable=self.output_folder)
-        self.output_entry.grid(row=0, column=0, sticky="ew", padx=(0, 8))
+        self.output_entry.grid(row=0, column=0, sticky="ew", padx=(0, ui.GAP_CONTROL))
         self.output_button = _button(
             output_row, text=self.tr("button.choose"), width=110,
             command=self.choose_output_folder,
@@ -402,39 +402,39 @@ class SplatTriciaApp(ctk.CTk):
         self.gray_anaglyph_check = _checkbox(
             parent, text=self.tr("option.gray_anaglyph"), variable=self.gray_anaglyph, command=self._save_paths
         )
-        self.gray_anaglyph_check.grid(row=10, column=0, sticky="w", padx=20, pady=(0, 8))
+        self.gray_anaglyph_check.grid(row=10, column=0, sticky="w", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
         self.save_cross_check = _checkbox(
             parent, text=self.tr("option.save_cross"), variable=self.save_cross,
             command=self._save_paths,
         )
-        self.save_cross_check.grid(row=11, column=0, sticky="w", padx=20, pady=(0, 8))
+        self.save_cross_check.grid(row=11, column=0, sticky="w", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
         self.save_depth_check = _checkbox(parent, text=self.tr("option.save_depth_map"),
                                                variable=self.save_depth_map, command=self._save_paths)
-        self.save_depth_check.grid(row=12, column=0, sticky="w", padx=20, pady=(0, 8))
+        self.save_depth_check.grid(row=12, column=0, sticky="w", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
         wiggle_row = ctk.CTkFrame(parent, fg_color="transparent")
-        wiggle_row.grid(row=13, column=0, sticky="ew", padx=20, pady=(0, 12))
+        wiggle_row.grid(row=13, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.INSET))
         wiggle_row.grid_columnconfigure(0, weight=1)
         self.save_wiggle_check = _checkbox(wiggle_row, text=self.tr("option.save_wiggle"),
                                                 variable=self.save_wiggle, command=self._on_wiggle_changed,
                                                 width=190)
-        self.save_wiggle_check.grid(row=0, column=0, sticky="w", padx=(0, 8))
+        self.save_wiggle_check.grid(row=0, column=0, sticky="w", padx=(0, ui.GAP_CONTROL))
         self.wiggle_button = _button(wiggle_row, text=self.tr("wiggle.settings"), width=110,
                                            command=self._open_wiggle_dialog)
         self.wiggle_button.grid(row=0, column=1, sticky="e")
-        self._separator(parent, 14, pady=(8, 4))
+        self._separator(parent, 14, pady=(ui.GAP_CONTROL, ui.GAP_LABEL))
         self._section_title(parent, "section.options", 15)
         self.use_ply_cache_check = _checkbox(
             parent, text=self.tr("option.reuse_ply"), variable=self.use_ply_cache
         )
         self.use_ply_cache_check.grid(
-            row=16, column=0, sticky="w", padx=20, pady=(0, 8)
+            row=16, column=0, sticky="w", padx=ui.INSET, pady=(0, ui.GAP_CONTROL)
         )
         self.append_settings_check = _checkbox(
             parent, text=self.tr("option.append_settings"),
             variable=self.append_settings_to_filename,
         )
         self.append_settings_check.grid(
-            row=17, column=0, sticky="w", padx=20, pady=(0, 8)
+            row=17, column=0, sticky="w", padx=ui.INSET, pady=(0, ui.GAP_CONTROL)
         )
 
     def _update_wiggle_state(self) -> None:
@@ -455,89 +455,89 @@ class SplatTriciaApp(ctk.CTk):
     def _build_stereo_card(self, parent) -> None:
         self._section_title(parent, "section.stereo", 0)
         self.deviation_label = ctk.CTkLabel(parent, text="", width=340, anchor="w")
-        self.deviation_label.grid(row=1, column=0, sticky="ew", padx=20, pady=(0, 6))
+        self.deviation_label.grid(row=1, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_LABEL))
         self.deviation_slider = ctk.CTkSlider(
             parent, from_=5, to=30, variable=self.deviation,
             number_of_steps=5, command=self._on_deviation_changed,
         )
         self.deviation_slider.grid(
-            row=2, column=0, sticky="ew", padx=20, pady=(0, 8)
+            row=2, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_CONTROL)
         )
-        self._hint(parent, "hint.deviation", 3, pady=(0, 18))
-        self._separator(parent, 4, pady=(6, 4))
+        self._hint(parent, "hint.deviation", 3, pady=(0, ui.GAP_CONTROL))
+        self._separator(parent, 4, pady=(ui.GAP_CONTROL, ui.GAP_LABEL))
         self._section_title(parent, "section.window", 5)
         self.window_position_label = ctk.CTkLabel(parent, text="", width=340, anchor="w")
-        self.window_position_label.grid(row=6, column=0, sticky="ew", padx=20, pady=(0, 2))
+        self.window_position_label.grid(row=6, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_LABEL))
         self.window_position_info_label = ctk.CTkLabel(
             parent, text="", width=340, anchor="w", text_color=TEXT_MUTED
         )
-        self.window_position_info_label.grid(row=7, column=0, sticky="ew", padx=20, pady=(0, 6))
+        self.window_position_info_label.grid(row=7, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_LABEL))
         self.window_position_slider = ctk.CTkSlider(
             parent, from_=0, to=100, variable=self.window_position,
             number_of_steps=20, command=self._on_window_position_changed,
         )
         self.window_position_slider.grid(
-            row=8, column=0, sticky="ew", padx=20, pady=(0, 8)
+            row=8, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_CONTROL)
         )
-        self._hint(parent, "hint.window_position", 9, pady=(0, 18))
+        self._hint(parent, "hint.window_position", 9, pady=(0, ui.GAP_SECTION))
         self.window_backshift_label = ctk.CTkLabel(parent, text="", width=340, anchor="w")
-        self.window_backshift_label.grid(row=10, column=0, sticky="ew", padx=20, pady=(0, 6))
+        self.window_backshift_label.grid(row=10, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_LABEL))
         self.window_backshift_slider = ctk.CTkSlider(
             parent, from_=0, to=10, variable=self.window_backshift,
             number_of_steps=10, command=self._on_window_backshift_changed,
         )
-        self.window_backshift_slider.grid(row=11, column=0, sticky="ew", padx=20, pady=(0, 10))
-        self.backshift_hint = self._hint(parent, "hint.window_back", 12, pady=(0, 18))
+        self.window_backshift_slider.grid(row=11, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
+        self.backshift_hint = self._hint(parent, "hint.window_back", 12, pady=(0, ui.GAP_CONTROL))
         self.defaults_button = _button(
             parent, text=self.tr("button.defaults"), command=self.reset_defaults
         )
         self.defaults_button.grid(
-            row=13, column=0, sticky="ew", padx=20, pady=(6, 20)
+            row=13, column=0, sticky="ew", padx=ui.INSET, pady=(ui.GAP_CONTROL, ui.INSET)
         )
 
     def _build_options_card(self, parent) -> None:
         self._section_title(parent, "section.floating_window", 0)
-        self._hint(parent, "hint.floating_window", 1, pady=(0, 12))
+        self._hint(parent, "hint.floating_window", 1, pady=(0, ui.INSET))
         self.float_symmetry_check = _checkbox(
             parent, text=self.tr("option.symmetric"),
             variable=self.float_lr_symmetric, command=self._on_float_symmetry_changed,
         )
-        self.float_symmetry_check.grid(row=2, column=0, sticky="w", padx=20, pady=(0, 10))
+        self.float_symmetry_check.grid(row=2, column=0, sticky="w", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
         self.float_left_label = ctk.CTkLabel(parent, text="", width=340, anchor="w")
-        self.float_left_label.grid(row=3, column=0, sticky="ew", padx=20, pady=(0, 4))
+        self.float_left_label.grid(row=3, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_LABEL))
         self.float_left_slider = ctk.CTkSlider(
             parent, from_=0, to=30, variable=self.float_left,
             number_of_steps=30, command=self._on_float_left_changed,
         )
-        self.float_left_slider.grid(row=4, column=0, sticky="ew", padx=20, pady=(0, 8))
+        self.float_left_slider.grid(row=4, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
         self.float_right_label = ctk.CTkLabel(parent, text="", width=340, anchor="w")
-        self.float_right_label.grid(row=5, column=0, sticky="ew", padx=20, pady=(0, 4))
+        self.float_right_label.grid(row=5, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_LABEL))
         self.float_right_slider = ctk.CTkSlider(
             parent, from_=0, to=30, variable=self.float_right,
             number_of_steps=30, command=self._on_float_right_changed,
         )
-        self.float_right_slider.grid(row=6, column=0, sticky="ew", padx=20, pady=(0, 12))
+        self.float_right_slider.grid(row=6, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.INSET))
         self.float_top_label = ctk.CTkLabel(parent, text="", width=340, anchor="w")
-        self.float_top_label.grid(row=7, column=0, sticky="ew", padx=20, pady=(0, 4))
+        self.float_top_label.grid(row=7, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_LABEL))
         self.float_top_slider = ctk.CTkSlider(
             parent, from_=0, to=30, variable=self.float_top,
             number_of_steps=30, command=self._on_float_top_changed,
         )
-        self.float_top_slider.grid(row=8, column=0, sticky="ew", padx=20, pady=(0, 8))
+        self.float_top_slider.grid(row=8, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
         self.float_bottom_label = ctk.CTkLabel(parent, text="", width=340, anchor="w")
-        self.float_bottom_label.grid(row=9, column=0, sticky="ew", padx=20, pady=(0, 4))
+        self.float_bottom_label.grid(row=9, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_LABEL))
         self.float_bottom_slider = ctk.CTkSlider(
             parent, from_=0, to=30, variable=self.float_bottom,
             number_of_steps=30, command=self._on_float_bottom_changed,
         )
-        self.float_bottom_slider.grid(row=10, column=0, sticky="ew", padx=20, pady=(0, 12))
-        self._separator(parent, 11, pady=(10, 4))
+        self.float_bottom_slider.grid(row=10, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
+        self._separator(parent, 11, pady=(ui.GAP_CONTROL, ui.GAP_LABEL))
         self._section_title(parent, "section.maintenance", 12)
         self.clear_temp_button = _button(
             role="danger", master=parent, text=self.tr("button.clear_temp"), command=self.clear_temp_files
         )
-        self.clear_temp_button.grid(row=13, column=0, sticky="ew", padx=20, pady=(0, 8))
-        self._hint(parent, "hint.clear_temp", 14, pady=(0, 20))
+        self.clear_temp_button.grid(row=13, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
+        self._hint(parent, "hint.clear_temp", 14, pady=(0, ui.INSET))
         self._refresh_dynamic_labels()
 
     def _build_footer(self) -> None:
@@ -552,20 +552,20 @@ class SplatTriciaApp(ctk.CTk):
         # Status/filenames may be arbitrarily long; they use the available
         # footer space instead of changing the width of the window's columns.
         self.status_label.grid_propagate(False)
-        self.status_label.grid(row=0, column=0, sticky="ew", padx=24, pady=(14, 4))
+        self.status_label.grid(row=0, column=0, sticky="ew", padx=ui.INSET, pady=(ui.INSET, ui.GAP_LABEL))
         self.progress = ctk.CTkProgressBar(
             footer, variable=self.progress_value,
             fg_color=PROGRESS_TRACK, progress_color=GOLD,
         )
-        self.progress.grid(row=1, column=0, sticky="ew", padx=24, pady=(0, 14))
+        self.progress.grid(row=1, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.INSET))
         self.progress.set(0)
         buttons = ctk.CTkFrame(footer, fg_color="transparent")
-        buttons.grid(row=0, column=1, rowspan=2, sticky="e", padx=24, pady=14)
+        buttons.grid(row=0, column=1, rowspan=2, sticky="e", padx=ui.INSET, pady=ui.INSET)
         self.start_button = _button(
             role="start", master=buttons, text=self.tr("button.start"), width=136, height=42,
             font=ctk.CTkFont(family=FONT_FAMILY, size=15, weight="bold"), command=self.start_processing,
         )
-        self.start_button.grid(row=0, column=0, padx=(0, 10))
+        self.start_button.grid(row=0, column=0, padx=(0, ui.GAP_CONTROL))
         self.cancel_button = _button(
             role="danger", master=buttons, text=self.tr("button.cancel"), width=136, height=42,
             command=self.cancel_processing, state="disabled",

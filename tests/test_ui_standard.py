@@ -9,6 +9,12 @@ ADAPTER = ROOT / "src/splattricia"
 
 
 class StandardTests(unittest.TestCase):
+    def test_spacing_roles(self):
+        ui = self.ui
+        self.assertEqual((ui.GAP_LABEL, ui.GAP_CONTROL, ui.INSET, ui.GAP_SECTION), (4, 8, 12, 16))
+        self.assertEqual(2 * ui.HALF_CONTROL, ui.GAP_CONTROL)
+        self.assertEqual(2 * ui.HALF_SECTION, ui.GAP_SECTION)
+
     def test_control_hints_and_escape(self):
         root = self.window()
         field = self.ttk.Entry(root)
@@ -49,7 +55,7 @@ class StandardTests(unittest.TestCase):
                          (60, -799))
 
     def test_pinned_adapters(self):
-        for name, digest in {'ui_standard.py': 'f8fd3f5bf7aa8645f77926b7efec5e078bb89621267cd02da2ea3486e9ff1165', 'ui_ctk.py': '81c5dc88df15fcbf0d4e4efc328b59784265655fa85306595bb7cb9c56af9179'}.items():
+        for name, digest in {'ui_standard.py': 'bb4206577b9dfdb51746892e449d3accc825879df90efc7a868d663168173bc3', 'ui_ctk.py': '81c5dc88df15fcbf0d4e4efc328b59784265655fa85306595bb7cb9c56af9179'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 

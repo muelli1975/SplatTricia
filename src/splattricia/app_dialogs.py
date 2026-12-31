@@ -1,4 +1,5 @@
 """Small application dialogs with explicit actions and native modal keyboard handling."""
+from . import ui_standard as ui
 from .dialog_buttons import DialogButton
 import sys
 import tkinter as tk
@@ -67,14 +68,14 @@ class ActionDialog(simpledialog.Dialog):
         width = min(self.winfo_pixels('300p'), self.winfo_screenwidth() - 70)
         configure_dialog_styles(self)
         if self.symbol:
-            tk.Label(master, text=self.symbol, background=PANEL, foreground=GOLD).pack(anchor='w', padx=12, pady=(8, 0))
+            tk.Label(master, text=self.symbol, background=PANEL, foreground=GOLD).pack(anchor='w', padx=ui.INSET, pady=(ui.GAP_CONTROL, 0))
         label = tk.Label(master, text=self.message, justify='left', anchor='w', wraplength=width,
                          background=PANEL, foreground=TEXT)
-        label.pack(fill='x', padx=12, pady=(12, 4))
+        label.pack(fill='x', padx=ui.INSET, pady=(ui.INSET, ui.GAP_LABEL))
         if label.winfo_reqheight() > self.winfo_screenheight() // 2:
             label.destroy()
             area = tk.Frame(master, background=PANEL)
-            area.pack(fill='both', padx=12, pady=(12, 4))
+            area.pack(fill='both', padx=ui.INSET, pady=(ui.INSET, ui.GAP_LABEL))
             line = font.nametofont('TkDefaultFont', root=self).metrics('linespace')
             view = tk.Text(area, wrap='word', width=max(25, width // font.nametofont('TkDefaultFont', root=self).measure('0')),
                            height=max(4, self.winfo_screenheight() // (2 * line)), font='TkDefaultFont',
@@ -89,15 +90,15 @@ class ActionDialog(simpledialog.Dialog):
             self.entry = tk.Entry(master, background=SURFACE, foreground=TEXT, insertbackground=TEXT,
                                   highlightbackground='#333333', highlightcolor=GOLD, highlightthickness=1,
                                   relief='flat', font='TkDefaultFont')
-            self.entry.pack(fill='x', padx=12, pady=(6, 4), ipady=3)
+            self.entry.pack(fill='x', padx=ui.INSET, pady=(0, ui.HALF_CONTROL), ipady=3)
             return self.entry
 
     def buttonbox(self):
         actions = tk.Frame(self, background=PANEL)
-        actions.pack(anchor='e', padx=17, pady=(4, 14))
+        actions.pack(anchor='e', padx=ui.INSET, pady=(ui.HALF_CONTROL, ui.INSET))
         if self.cancel_text:
             cancel = self.action_button(actions, name='cancel', text=self.cancel_text, command=self.cancel)
-            cancel.pack(side='left', padx=(0, 8))
+            cancel.pack(side='left', padx=(0, ui.GAP_CONTROL))
         accept = self.action_button(actions, name='accept', text=self.action_text, command=self.ok)
         accept.pack(side='left')
         if not self.has_entry:
