@@ -148,6 +148,7 @@ jobs:
         persist-credentials: false
     - run: python3 tests/test_ui_actions.py -v
     - run: python3 tests/test_log_retention.py -v
+    - run: python3 tests/test_cache_metadata.py -v
     - uses: actions/setup-python@v5
       with:
         python-version: 3.12.10

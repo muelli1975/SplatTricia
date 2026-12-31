@@ -138,6 +138,8 @@ def is_valid_cache(
     try:
         with metadata_path.open("r", encoding="utf-8") as handle:
             payload = json.load(handle)
+        if not isinstance(payload, dict):
+            return False
         return (
             payload.get("cache_version") == CACHE_VERSION
             and payload.get("source_fingerprint") == identity.source_fingerprint
@@ -150,7 +152,7 @@ def is_valid_cache(
             and int(payload.get("ply_size", -1)) == ply_path.stat().st_size
             and ply_path.stat().st_size > 0
         )
-    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+    except (OSError, ValueError, TypeError, OverflowError):
         return False
 
 
