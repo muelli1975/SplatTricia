@@ -28,6 +28,8 @@ Die Maße sind logische Pixel vor der Skalierung. Die Anwendung steuert den Auft
 
 Für Aktionsbuttons Leertaste, Eingabe und Eingabe am Nummernblock prüfen. Eine gesperrte Schaltfläche darf weder auf Klick noch auf Tastendruck reagieren. Bei kleiner Höhe muss die Tastaturnavigation das gewählte Feld in den sichtbaren Bereich der jeweiligen Spalte holen. Die Aktionszeile bleibt stehen.
 
+Die Nachprüfung mit `[existing-zip] [startup-test] LAUFNUMMER SHA256` verwendet ausschließlich das angegebene Archiv für die beiden Skalierungsreihenfolgen. Der Zusatz `[existing-zip]` verhindert einen parallelen Neubau.
+
 Die reguläre Windows-Prüfung mit `[startup-test]` testet außerdem den Abbruch beim Laden, das Öffnen und Schließen des Wiggle-Dialogs und den AVIF-Export. Die Prüfung der Modellberechnung auf einer CUDA-Grafikkarte bleibt separat.
 
 Für den Paketvergleich `[inventory-test]` mit der Laufnummer und dem SHA-256-Wert der regulären Windows-ZIP verwenden. Referenz ist das in der Prüfdatei festgelegte Archiv der 1.1. Die Laufzeitbasis hat eine eigene Version. Bei abgelaufenem Testarchiv ist ein neuer Lauf mit neuer Kennung nötig.
