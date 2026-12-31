@@ -14,6 +14,22 @@ Maßgeblich ist der [gemeinsame Gestaltungs- und Bedienstandard 0.9](docs/Gestal
 
 Bei geringer Höhe scrollen nur die drei Spalten. Status und Aktionen bleiben am unteren Fensterrand erreichbar. Im Wiggle-Dialog bleibt Abbrechen neutral.
 
+## Zuständigkeiten bei der Bedienung
+
+Die Maße sind logische Pixel vor der Skalierung. Die Anwendung steuert den Auftrag und sperrt die jeweils unzulässige Aktion. Der Adapter in `ui_ctk.py` zeichnet die Zustände anhand von `ui_standard.colors`. Die Tastaturbindung `Standard04Keys` liegt vor den Klassenbindungen. Beim Halten einer Taste darf keine zweite Aktion entstehen.
+
+| Steuerelement in `gui.py` | Aktion und Maße | Sperre und Ausnahme |
+| --- | --- | --- |
+| `start_button` | `start_processing` mit Rolle `start`, 130 × 42 | Während der Verarbeitung gesperrt |
+| `cancel_button` | `cancel_processing` mit Rolle `danger`, 130 × 42 | Nur bei laufendem Auftrag aktiv. Nach dem Abbruchsignal gesperrt |
+| Temporäre Dateien löschen | `clear_temp_files` mit Rolle `danger` | Eigene Bestätigung. Schließen des Dialogs erhält die Dateien |
+| Mehrfachauswahl | 24 × 24 für das Kästchen, Beschriftung ebenfalls anklickbar | Leertaste schaltet den Wert. Tab und Umschalt+Tab überspringen unsichtbare und gesperrte Steuerelemente |
+| Dialogschaltflächen | Der Dialog bestimmt Text, Breite und den eigenen Rückgabewert | Ein lokaler Abbruch beendet nur den Dialog |
+
+Für Aktionsbuttons Leertaste, Eingabe und Eingabe am Nummernblock prüfen. Eine gesperrte Schaltfläche darf weder auf Klick noch auf Tastendruck reagieren. Bei kleiner Höhe muss die Tastaturnavigation das gewählte Feld in den sichtbaren Bereich der jeweiligen Spalte holen. Die Aktionszeile bleibt stehen.
+
+Die reguläre Windows-Prüfung mit `[startup-test]` testet außerdem den Abbruch beim Laden, das Öffnen und Schließen des Wiggle-Dialogs und den AVIF-Export. Die Prüfung der Modellberechnung auf einer CUDA-Grafikkarte bleibt separat.
+
 ## Wartung
 
 Die lokalen Module [ui_standard.py](src/splattricia/ui_standard.py), [ui_ctk.py](src/splattricia/ui_ctk.py) ermöglichen den Offline-Betrieb. [Die gemeinsamen Tests](tests/test_ui_standard.py) prüfen den festgelegten Quellstand und die Interaktion mit Tk. Für die grafischen Tests wird eine aktive Anzeige benötigt.
