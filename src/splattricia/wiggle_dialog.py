@@ -5,6 +5,7 @@ from . import ui_ctk as ui_widgets
 from dataclasses import replace
 from pathlib import Path
 import customtkinter as ctk
+from .app_dialogs import cancel_dialog_timers
 
 from .dialog_buttons import DialogButton
 
@@ -17,6 +18,10 @@ from .theme import (BG_MAIN, INPUT_BG, PANEL, PANEL_HOVER, BORDER, TEXT,
 class WiggleDialog(ctk.CTkToplevel):
     """A modal, themed editor. Only Apply persists the complete draft."""
     _deactivate_windows_window_header_manipulation = True
+
+    def destroy(self):
+        cancel_dialog_timers(self)
+        super().destroy()
 
     def iconbitmap(self, bitmap=None, default=None):
         # CTk 5.2 queues its packaged icon even after a custom icon was set.

@@ -1,4 +1,5 @@
 {
+  "error.still_image": "Select a still image.",
   "app.subtitle": "3D point clouds to stereo 3D",
   "section.input": "Input",
   "section.output": "Output",

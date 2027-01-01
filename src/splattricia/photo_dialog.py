@@ -2,6 +2,7 @@
 from pathlib import Path
 import tkinter as tk
 import customtkinter as ctk
+from .app_dialogs import cancel_dialog_timers
 
 from . import ui_standard as ui, ui_ctk as widgets
 from .dialog_buttons import DialogButton
@@ -166,19 +167,7 @@ class PhotoDialog(ctk.CTkToplevel):
         self.cancel()
 
     def destroy(self):
-        # Tk removes the Python commands on destruction but leaves their Tcl timers
-        # queued. A newly opened dialog can reuse a command name before it fires.
-        stack = [self]
-        commands = set()
-        while stack:
-            widget = stack.pop()
-            commands.update(widget._tclCommands or ())
-            stack.extend(widget.children.values())
-        for timer in self.tk.splitlist(self.tk.call('after', 'info')):
-            script, _ = self.tk.call('after', 'info', timer)
-            if script in commands:
-                # Keep command deletion with the owning widget's destroy().
-                self.tk.call('after', 'cancel', timer)
+        cancel_dialog_timers(self)
         super().destroy()
 
     def cancel(self):

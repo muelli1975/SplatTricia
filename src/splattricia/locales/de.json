@@ -1,4 +1,5 @@
 {
+  "error.still_image": "Ein Einzelbild wählen.",
   "app.subtitle": "3D-Punktwolken zu Stereo-3D",
   "section.input": "Eingabe",
   "section.output": "Ausgabe",

@@ -30,6 +30,8 @@ class Translator:
         active = self._load(self.locale)
         fallback = self._load("de")
         template = active.get(key, fallback.get(key, key))
+        if str(values.get("error", "")) == fallback.get("error.still_image"):
+            values["error"] = active.get("error.still_image", fallback["error.still_image"])
         try:
             return template.format(**values)
         except (KeyError, ValueError):
