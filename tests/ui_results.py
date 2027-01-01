@@ -73,7 +73,17 @@ def validate(rows, app, sha, *, launch=False, review=False):
             _require(row['exe_sha256'] == sha, 'EXE hash mismatch')
             _require(row['monitor'] == row['window'] == row['target'], 'monitor/window DPI mismatch')
             _require(row['responsive'] is True, 'unresponsive window')
-            if launch or review:
+            if launch and not _inside(row['frame'], row['work']):
+                # The OS chooses the main window's start position. Keep the
+                # original bounds, reject an oversized or unreachable window.
+                x, y, right, bottom = row['frame']
+                l, t, r, b = row['work']
+                _require(0 < right - x <= r - l and 0 < bottom - y <= b - t,
+                         'window exceeds work area size')
+                _require(t <= y < b and min(right, r) - max(x, l) >= 64 and y + 24 <= b,
+                         'window title bar unreachable')
+                print(f"::warning::Windows placement {app} {case}: {row['frame']} outside {row['work']}")
+            elif review:
                 _require(_inside(row['frame'], row['work']), 'window outside work area')
             if launch:
                 _launch(row, app in HELP_APPS)
