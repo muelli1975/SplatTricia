@@ -34,6 +34,18 @@ jobs:
     - uses: muelli1975/StereoFine/.github/actions/early-start@1b011cd00d07870a108c780fc41fcddfd20b70ca
       with:
         token: ${{ github.token }}
+    - name: Switch languages and verify both restarts on the same Windows EXE
+      env:
+        UI05_REUSE: '1'
+        PYTHONUTF8: '1'
+      run: python tests/ui_language.py SplatTricia 1.2
+    - uses: actions/upload-artifact@v4
+      if: always() && hashFiles('ui-results/language*') != ''
+      with:
+        name: SplatTricia-Windows-language
+        path: ui-results/language*
+        retention-days: 7
+        if-no-files-found: error
   navigation:
     if: github.event.repository.private == false && contains(github.event.head_commit.message, '[navigation-test]')
     runs-on: windows-2022
