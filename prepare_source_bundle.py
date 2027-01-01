@@ -29,7 +29,7 @@ ROOT_FILES = [
     "verify_release.py",
     "GUI_STANDARD.md",
     "AGENTS.md",
-    "docs/standards/Gestaltungs-und-Bedienstandard_0.11.md",
+    "docs/standards/Gestaltungs-und-Bedienstandard_0.12.md",
 ]
 
 ASSET_FILES = [

@@ -40,9 +40,9 @@ class OfflineReference(unittest.TestCase):
         from hashlib import sha1, sha256
         root = Path(__file__).resolve().parents[1]
         note = (root / "GUI_STANDARD.md").read_text(encoding="utf-8")
-        name = "docs/standards/Gestaltungs-und-Bedienstandard_0.11.md"
-        source = "https://github.com/muelli1975/StereoFine/blob/1dd80c1ea803d69320e337cce42ff56b2e29b3fa/" + name
-        blob = "b1d10689bf2814acfeca8987bec90558e5b878d5"
+        name = "docs/standards/Gestaltungs-und-Bedienstandard_0.12.md"
+        source = "https://github.com/muelli1975/StereoFine/blob/9c33741f8662e0de542dcb2573b9bceb938d1f73/" + name
+        blob = "afa7a9822ceb3e759509aa6b404c9c032b6d197a"
         for token in ("(" + name + ")", source, blob):
             self.assertIn(token, note)
         self.assertEqual(list((root / "docs/standards").glob("Gestaltungs-und-Bedienstandard_*.md")),
@@ -56,7 +56,7 @@ class OfflineReference(unittest.TestCase):
         data = (root / name).read_bytes().replace(b"\r\n", b"\n")
         header = b"blob %d\0" % len(data)
         self.assertEqual(sha1(header + data).hexdigest(), blob)
-        for token in ("Fassung 0.11", "### Tooltips", "#858585", "2 px Eckenradius",
+        for token in ("Fassung 0.12", "### Startgeschwindigkeit und Bedienbarkeit", "### Tooltips", "#858585", "2 px Eckenradius",
                       "### Abbruch und Leerlauf", "96 × 28", "### Kästchen und verzweigte Listen"):
             self.assertIn(token, data.decode("utf-8"))
         module = (root / "src/splattricia/ui_standard.py").read_bytes().replace(b"\r\n", b"\n")

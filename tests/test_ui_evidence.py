@@ -14,24 +14,97 @@ spec.loader.exec_module(qa)
 
 
 class EvidenceTests(unittest.TestCase):
-    def test_bad_launches(self):
+    def setUp(self):
+        self.ref = dict(app='Test', seconds=[1.516]*6)
+        self.build = dict(app='Test', version='1.0', platform='Windows_x64',
+                          mode='regular', exe_sha256='example')
+        self.order = (144, 96, 120)
+        self.series = [[self.launch(name, d, i) for d in self.order for i in (0, 1)]
+                       for name in qa.ROUNDS]
+
+    def launch(self, name, dpi, iteration, t=1.5):
         state = dict(foreground=True, active=True, focus=True, enabled=True,
-                     responded=True, delay=.01, ready=1.01)
-        row = dict(first=state, settled=state, target=96, iteration=0,
-                   visible=[[1, 'Example', []]], tab_seconds=.09)
-        reference = dict(seconds=[1]*6)
-        qa.check_speed(row, reference)
-        for key in ('first','settled'):
-            for field in ('foreground','active','focus','enabled','responded','delay'):
-                bad = dict(state, **{field: .49 if field=='delay' else False})
-                with self.subTest(key=key, field=field), self.assertRaises(ValueError):
-                    qa.check_speed(dict(row, **{key: bad}), reference)
-        for change in (dict(visible=[[2.4]]), dict(tab_seconds=None), dict(tab_seconds=1.2),
-                       dict(first=dict(state,ready=1.8))):
-            with self.subTest(change=change), self.assertRaises(ValueError):
-                qa.check_speed(dict(row, **change), reference)
+                     responded=True, delay=.01, ready=t+.01)
+        return dict(round=name, target=dpi, iteration=iteration, exit=0,
+                    exe_sha256='example', first=state, settled=state.copy(),
+                    visible=[[t, 'Example', []]], tab_seconds=.09)
+
+    def evaluate(self, protocol='normal'):
+        return qa.evaluate_startup(self.series, self.ref, self.build, protocol, self.order)
+
+    def change_times(self, values):
+        for rows, value in zip(self.series, values, strict=True):
+            rows[0] = self.launch(rows[0]['round'], 144, 0, value)
+
+    def test_initial_and_slow_control_are_not_a_sustained_regression(self):
+        self.change_times([7, 2.141, 9, 1.688])
+        case = self.evaluate()[0]
+        self.assertEqual(case['warnings'], ['initial launch', 'slow control'])
+        self.assertEqual(case['median'], 2.141)
+        self.assertFalse(case['blocked'])
+        self.assertEqual(case['historical_hint'], 2.516)
+
+    def test_history_is_advisory_until_a_comparable_median_is_reviewed(self):
+        self.change_times([2.641, 2.641, 2.71, 2.141])
+        case = self.evaluate()[0]
+        self.assertIn('review historical trend', case['warnings'])
+        self.assertNotIn('initial launch', case['warnings'])
+        self.assertFalse(case['blocked'])
+        self.ref['medians'] = {case['case']: dict(seconds=1.516, evidence='verified run')}
+        self.assertTrue(self.evaluate()[0]['blocked'])
+        self.assertFalse(self.evaluate('immediate')[0]['blocked'])
+        self.build['mode'] = 'probe'
+        self.assertFalse(self.evaluate()[0]['blocked'])
+
+    def test_repeated_slow_passive_launch_and_bounded_exception(self):
+        self.change_times([2, 5, 5.2, 5.1])
+        for rows in self.series:
+            for row in rows:
+                del row['tab_seconds']
+        case = self.evaluate('passive')[0]
+        self.assertTrue(case['blocked'])
+        with tempfile.TemporaryDirectory() as folder:
+            with patch("builtins.print"), self.assertRaisesRegex(ValueError, 'Repeated slow'):
+                qa.assess_startup(Path(folder), self.series, self.ref, self.build,
+                                  'passive', self.order)
+            result = json.loads((Path(folder)/'startup-passive.json').read_text())
+            self.assertTrue(result['cases'][0]['blocked'])
+        rule = dict(seconds=5.1, reason='', evidence='test record')
+        self.ref['exceptions'] = {case['case']: rule}
         with self.assertRaises(ValueError):
-            qa.check_speed(dict(row,visible=[[7]]), dict(seconds=[7]*6))
+            self.evaluate('passive')
+        rule['reason'] = 'Required initialization'
+        self.assertFalse(self.evaluate('passive')[0]['blocked'])
+        self.build['version'] = '1.1'
+        self.assertTrue(self.evaluate('passive')[0]['blocked'])
+
+    def test_invalid_or_mixed_samples_cannot_pass(self):
+        for value in (0, -1, True, float('nan'), float('inf')):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.change_times([1, 1, value, 1])
+                self.evaluate()
+        self.change_times([1, 1, 1, 1])
+        for key, value in [('target', 96), ('iteration', 1), ('exit', 1),
+                           ('exe_sha256', 'other'), ('round', 'initial'), ('failure', 'hung')]:
+            with patch.dict(self.series[1][0], {key:value}), self.assertRaises(ValueError):
+                self.evaluate()
+        self.series.pop()
+        with self.assertRaises(ValueError):
+            self.evaluate()
+
+    def test_no_median_for_usability_failures(self):
+        for rows in self.series:
+            row = rows[-1]
+            for key in ('first','settled'):
+                for field in ('foreground','active','focus','enabled','responded','delay'):
+                    bad = .351 if field == 'delay' else False
+                    with patch.dict(row[key], {field:bad}), self.assertRaises(ValueError):
+                        self.evaluate()
+            with patch.dict(row['first'], ready=2.001), self.assertRaises(ValueError):
+                self.evaluate('passive')
+            for bad in (None, 0, .751, float('nan')):
+                with patch.dict(row, tab_seconds=bad), self.assertRaises(ValueError):
+                    self.evaluate('immediate')
 
     @patch.dict(os.environ, GITHUB_SHA='1'*40, GITHUB_RUN_ID='29', GITHUB_RUN_ATTEMPT='1',
                 GITHUB_REPOSITORY='example/Test')

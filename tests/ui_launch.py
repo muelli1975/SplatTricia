@@ -4,7 +4,7 @@ from ui_icons import check_icon
 from ui_review import box
 from PIL import ImageChops
 from ui_ready import sample
-from ui_evidence import checked, check_speed, report, digest
+from ui_evidence import checked, check_speed, report, digest, assess_startup, ROUNDS
 reference=json.loads(Path(__file__).with_name('ui_reference.json').read_text(encoding='utf-8'))
 if reference['app'] != APP:
     raise ValueError('Wrong application reference')
@@ -53,8 +53,8 @@ if APP=='DiaDoris':
     folder=Path(os.environ['LOCALAPPDATA'])/'StereoTools'/APP
     folder.mkdir(exist_ok=True,parents=True)
 settings=folder/'settings.json'
-def observe(dpi,iteration):
-    tag=str(dpi)+'-'+str(iteration)
+def observe(dpi,iteration,prefix=""):
+    tag=prefix+str(dpi)+'-'+str(iteration)
     work=W.RECT()
     assert u.SystemParametersInfoW(48,0,c.byref(work),0)
     result={'target':dpi,'iteration':iteration,'desktop':info(),'work':[work.left,work.top,work.right,work.bottom],'exe_sha256':sha}
@@ -120,33 +120,49 @@ def observe(dpi,iteration):
         result['saved']=settings.exists()
 
 
-if __name__ == '__main__':
-    records=[]
-    try:
-        for dpi in [120,144,96]:
-            scale(dpi)
-            settings.unlink(missing_ok=True)
-            for iteration in (0,1):
-                try:r=observe(dpi,iteration)
-                except Exception:r=dict(target=dpi,iteration=iteration,failure=traceback.format_exc())
-                r['sequence']=len(records)+1
-                r['build']=build
-                records.append(r)
-                print('OBSERVED',r,flush=True)
-                (out/'normal.json').write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding='utf-8')
-    finally:scale(96)
+def run_launch_checks():
     from ui_results import validate
+
+    order = [120,144,96]
+    series = []
+    identity = build or dict(app=APP, version=VERSION, platform='Windows_x64',
+                             mode='historical', exe_sha256=sha)
     try:
-        validate(records, APP, sha, launch=True)
-        for row in records:
-            check_speed(row,reference)
-            if not row['loading'] or any(not x['responded'] or x['delay']>.35 for x in row['loading']):
-                raise ValueError('Unresponsive during backend initialization')
-        if build and checked(archive,APP,VERSION,digest(exe))!=build:
+        for name in ROUNDS:
+            # Keep normal.json and its captures compatible with earlier reports.
+            records = []
+            series.append(records)
+            path = out / ('normal.json' if name == 'initial' else f'normal-{name}.json')
+            prefix = '' if name == 'initial' else name + '-'
+            for dpi in order:
+                scale(dpi)
+                settings.unlink(missing_ok=True)
+                for iteration in (0, 1):
+                    try:
+                        row = observe(dpi, iteration, prefix)
+                    except Exception:
+                        row = dict(target=dpi, iteration=iteration, failure=traceback.format_exc())
+                    row.update(sequence=len(records)+1, build=build, round=name)
+                    records.append(row)
+                    print('OBSERVED' if name == 'initial' else 'CONTROL', row, flush=True)
+                    path.write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding='utf-8')
+            validate(records, APP, sha, launch=True)
+            for row in records:
+                check_speed(row)
+                if not row['loading'] or any(not x['responded'] or x['delay']>.35 for x in row['loading']):
+                    raise ValueError('Unresponsive during backend initialization')
+        if digest(exe) != sha or (build and checked(archive, APP, VERSION, sha) != build):
             raise ValueError('Build changed during measurement')
-    except (Exception,SystemExit):
+        assess_startup(out, series, reference, identity, 'normal', order)
+    except (Exception, SystemExit):
         if build:
-            report(out,build,reference,'failed')
+            report(out, build, reference, 'failed')
         raise
+    finally:
+        scale(96)
     if build:
-        report(out,build,reference,'passed')
+        report(out, build, reference, 'passed')
+
+
+if __name__ == '__main__':
+    run_launch_checks()

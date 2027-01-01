@@ -1,10 +1,10 @@
 # Gemeinsamer Gestaltungs- und Bedienstandard
 
-**Fassung 0.11 · 1. Januar 2027**
+**Fassung 0.12 · 1. Januar 2027**
 
 Diese Fassung gilt für die elf GUI-Programme sowie für AnaglyphBatch 1.1. Für AnaglyphBatch gelten die Regeln zu Dateien, Sprache, Dokumentation, Verarbeitung, Ordnern, Paketbau und Prüfung. Alle Regeln zu grafischen Bedienelementen und Fenstern entfallen dort. Die Regeln beschreiben das Ziel. Als Nachweis gelten nur tatsächlich ausgeführte Prüfungen am jeweiligen Stand.
 
-[Feldhöhen und Breiten](#gemeinsame-maße-bei-100-) · [Kästchen und Listen](#kästchen-und-verzweigte-listen) · [Tooltips](#tooltips) · [Abbruch](#abbruch-und-leerlauf)
+[Startgeschwindigkeit](#startgeschwindigkeit-und-bedienbarkeit) · [Feldhöhen und Breiten](#gemeinsame-maße-bei-100-) · [Kästchen und Listen](#kästchen-und-verzweigte-listen) · [Tooltips](#tooltips) · [Abbruch](#abbruch-und-leerlauf)
 
 Die seit Fassung 0.9 geltende Kopfzeile nutzt die freie Breite im Fensterkopf für die Programmbeschreibung. Das schafft Platz für Vorschau und Bedienung. In schmalen Seitenleisten bleibt die zweite Zeile erhalten. Die Regeln für Farben und Mausrad aus Fassung 0.8 gelten weiter.
 
@@ -71,6 +71,26 @@ Die Ausgangsposition eines Hauptfensters bestimmt das Betriebssystem. Die Anwend
 
 > **Kriterium für die spätere Prüfung**
 > Vom ersten sichtbaren Bild bis nach dem Laden bleiben die Kanten von Fenster, Seitenleiste, Vorschau, Status und Aktionszeile stabil. Eine feste Wartezeit allein belegt das nicht. Die Plattformen dürfen den Aufbau technisch unterschiedlich lösen.
+
+### Startgeschwindigkeit und Bedienbarkeit
+
+**Ziel.** Der erste sichtbare Zustand muss stabil und bedienbar sein. Eine frühe leere Fensterhülle, gesperrte Eingaben oder später nachspringende Bedienelemente gelten als Fehler. Die Startzeit beschreibt den Weg vom Prozessaufruf bis zum ersten sichtbaren Hauptfenster. Sie erfasst weder eine Modellberechnung noch den vollständigen Bildaufbau. Diese Vorgänge getrennt beurteilen.
+
+**Vergleichbare Messungen.** Programm, Version, Testart, Plattform, Archiv, Prüfsummen, Reihenfolge, Skalierung und Zustand der Einstellungen festhalten. Nur dasselbe Paket im gleichen Testablauf vergleichen. Messfassungen und reguläre Pakete, verschiedene Plattformen, Start mit und ohne Profil sowie passive Beobachtung und sofortige Tastatureingabe getrennt halten. Frühere Einzelwerte bleiben als Orientierung erhalten. Neue Vergleichsreihen nach Prüfung festschreiben. Keine automatische Anhebung bei einem langsamen Lauf.
+
+**Windows-Paketprüfung der elf grafischen Programme.** Zuerst eine eigene vollständige Eingangsreihe einschließlich des allerersten Aufrufs protokollieren. Dieser Aufruf kann zusätzliche Systemarbeit verursachen. Ein leerer Systemcache ist damit nicht belegt. Danach drei weitere Reihen am selben Paket mit derselben Reihenfolge messen. Für jede Kombination aus 100, 125 oder 150 Prozent und Start ohne oder mit Einstellungen den mittleren der drei sortierten Werte (Median) ausweisen. Auch bei unauffälligen Zeiten alle Kontrollmessungen durchführen. Kein einzelnes Ergebnis streichen oder durch einen Neubau ersetzen. Bei wiederholt langsamen allerersten Aufrufen die separaten Eingangsreihen auf unabhängigen Testrechnern vergleichen.
+
+| Beobachtung | Auswertung |
+|---|---|
+| Einzelner langsamer Start | Warnung mit Messwert und Vergleichswert. Die drei Kontrollmessungen auswerten. Ein einzelner Zeitwert allein sperrt das Paket nicht. |
+| Historischer Richtwert | Frühere Startzeit zuzüglich des größeren Werts aus einer Sekunde und 65 Prozent. Bei abweichender Messmethode oder Startreihenfolge nur als Hinweis verwenden. Beim allerersten Aufruf ohne gleichartige Vergleichsreihe nur die allgemeine Zeitschwelle anwenden. |
+| Wiederholte Überschreitung | Liegt der Median über dem Richtwert, die Ursache untersuchen. Für gleichartig erhobene und festgeschriebene Vergleichsmediane gilt derselbe Zuschlag. Ein Überschreiten dieser Grenze oder der allgemeinen Schwelle von fünf Sekunden im Median hält die Prüfung bis zur Klärung an. |
+| Begründete Ausnahme | Nur für das betroffene Programm, die geprüfte Version, Testart, Skalierung und Profilvariante. Technische Ursache, Messnachweis und abweichenden Sekundenwert dokumentieren und bei Versionswechsel neu prüfen. Die Ausnahme gilt ausschließlich für die Startdauer. |
+| Fehler in einem einzelnen Versuch | Fehlende oder widersprüchliche Messungen, Hänger, Fokusverlust, falsche Geometrie, fehlende Eingabereaktion oder fehlerhaftes Beenden bleiben Fehler. Kein Median kann sie aufheben. |
+
+Die Windows-Prüfung lässt für die Antwort auf eine Fensternachricht höchstens 350 ms zu. Die erste erfolgreiche Rückmeldung muss innerhalb von 500 ms nach Sichtbarkeit vorliegen. Wo Tab geprüft wird, muss die sichtbare Reaktion innerhalb von 750 ms erfolgen. Die Zeitlimits für einen ausbleibenden Start und für blockierte Prozesse bleiben bestehen. Diese Werte betreffen den Testaufbau. Sie geben keine garantierte Startzeit auf jedem Rechner vor.
+
+Bei Linux und macOS die jeweiligen nativen Funktionsprüfungen und Zeitlimits zum Erkennen blockierter Abläufe beibehalten. Windows-Zeiten nicht auf andere Systeme übertragen. Für AnaglyphBatch gelten die Prüfungen der Kommandozeilenabläufe. Bei allen Programmen Qualität, Bedienbarkeit, Verarbeitung und Zuverlässigkeit vor einer bloßen Verkürzung der Messzeit schützen.
 
 ## 3. Fenstergrößen und Scrollbereiche
 
