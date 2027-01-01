@@ -139,6 +139,7 @@ class StandardTests(unittest.TestCase):
             mod = import_module(ADAPTER.name + ".photo_dialog")
         finally:
             sys.path.pop(0)
+        root.app_dir = ROOT
         mod.ui.install(root, ctk_theme=ctk.ThemeManager.theme)
         root.geometry("800x600")
         root.update()
@@ -154,6 +155,18 @@ class StandardTests(unittest.TestCase):
                     root.update()
                     return dialog
                 dlg = show()
+                if sys.platform == "win32":
+                    if __package__:
+                        from .ui_icons import check_icon
+                    else:
+                        from ui_icons import check_icon
+                    frame = int(str(dlg.tk.call('wm', 'frame', dlg)), 0)
+                    check_icon(frame, 'SplatTricia', round(96 * scale), 'photo-open-' + lang)
+                    # CTk queues its default icon approximately 200 ms after opening.
+                    done = self.tk.BooleanVar(master=root, value=False)
+                    root.after(350, done.set, True)
+                    root.wait_variable(done)
+                    check_icon(frame, 'SplatTricia', round(96 * scale), 'photo-settled-' + lang)
                 for w in (dlg.sbs, dlg.ana_box, dlg.mode, dlg.ana, dlg.cross, dlg.entries['cross_suffix'],
                           dlg.reset_button, dlg.cancel_button, dlg.apply_button):
                     x = w.winfo_rootx() - dlg.winfo_rootx()

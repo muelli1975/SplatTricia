@@ -95,6 +95,8 @@ def assemble(base: Path, output: Path, stable: bool = False, *, application_vers
     app = output/'SplatTricia'
     if (app/'models/sharp_2572gikvuh.pt').exists():
         raise RuntimeError('Checkpoint must not be distributed')
+    # Use the same icon for the application windows and the rebuilt EXE.
+    shutil.copy2(ROOT/'assets/splattricia.ico', app/'assets/splattricia.ico')
     locales = app/'_internal/splattricia/locales'
     locales.mkdir(parents=True,exist_ok=True)
     for path in (ROOT/'src/splattricia/locales').glob('*.json'):
@@ -132,6 +134,7 @@ def package(base: Path, app: Path, destination: Path, base_version="1.0"):
     runtime = set()
     application_resources = {f'SplatTricia/_internal/splattricia/locales/{path.name}'
                              for path in (ROOT/'src/splattricia/locales').glob('*.json')}
+    application_resources.add('SplatTricia/assets/splattricia.ico')
     for index in (1,2):
         old = base/f'SplatTricia_{base_version}_Runtime_{index}.zip'
         new = destination/f'SplatTricia_1.1_Runtime_{index}.zip'
@@ -140,15 +143,15 @@ def package(base: Path, app: Path, destination: Path, base_version="1.0"):
             outdated = [info.filename for info in archive.infolist()
                         if info.filename.replace('\\','/') in application_resources]
         if outdated:
-            # Move application translations out of the dependency ZIPs so the
-            # extraction order cannot restore old labels. 7-Zip copies all
+            # Move application resources out of the dependency ZIPs so the
+            # extraction order cannot restore old labels or icons. 7-Zip copies all
             # retained compressed entries without recompressing native files.
             seven_zip = shutil.which('7z') or str(Path(os.environ.get('ProgramFiles','C:/Program Files'))/'7-Zip/7z.exe')
             subprocess.run([seven_zip,'d','-y',str(new),*outdated],check=True)
         with zipfile.ZipFile(new) as archive:
             runtime.update(info.filename.replace('\\','/').rstrip('/') for info in archive.infolist())
     if runtime & application_resources:
-        raise RuntimeError('Old application translations remain in runtime ZIPs')
+        raise RuntimeError('Old application resources remain in runtime ZIPs')
     main = destination/'SplatTricia_1.1.zip'
     with zipfile.ZipFile(main,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
         for path in sorted(app.rglob('*')):
