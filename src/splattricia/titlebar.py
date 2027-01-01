@@ -9,6 +9,14 @@ CAPTION_RGB = (0x20, 0x20, 0x20)
 CAPTION_TEXT_RGB = (0xF2, 0xF2, 0xF2)
 
 
+def set_program_icon(window):
+    """Set both native caption sizes before displaying an owned window."""
+    if sys.platform == 'win32':
+        icon = getattr(window._root(), '_window_icon_path', None)
+        if icon:
+            window.iconbitmap(icon)
+
+
 @lru_cache(maxsize=1)
 def _windows_functions():
     from ctypes import wintypes

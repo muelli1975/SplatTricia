@@ -14,7 +14,7 @@ jobs:
       contents: read
       actions: read
     steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       with:
         persist-credentials: false
     - uses: muelli1975/StereoFine/.github/actions/package-layout@299518bd989b3429aad281dfbdba002b6444bef9
@@ -28,7 +28,7 @@ jobs:
       contents: read
       actions: read
     steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       with:
         persist-credentials: false
     - uses: muelli1975/StereoFine/.github/actions/early-start@1b011cd00d07870a108c780fc41fcddfd20b70ca
@@ -39,7 +39,7 @@ jobs:
         UI05_REUSE: '1'
         PYTHONUTF8: '1'
       run: python tests/ui_language.py SplatTricia 1.2
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v6
       if: (always() && hashFiles('ui-results/language*') != '') && contains(github.event.head_commit.message, '[structure-test]') == false
       with:
         name: SplatTricia-Windows-language
@@ -54,7 +54,7 @@ jobs:
       contents: read
       actions: read
     steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       with:
         persist-credentials: false
     - uses: muelli1975/StereoFine/.github/actions/package-navigation@5f45ca49244c060b8b289092317d15d916ff4e40
@@ -68,7 +68,7 @@ jobs:
       contents: read
       actions: read
     steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       with:
         repository: muelli1975/StereoFine
         ref: 3f1db1cd9635fadfcd0250ff951fcf9730019705
@@ -79,7 +79,7 @@ jobs:
           /tests/desktop_costs.py
           /tests/package_sources.py
           /tests/ui_ready.py
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v6
       with:
         python-version: 3.12.10
     - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
@@ -93,7 +93,7 @@ jobs:
       run: python checks/tests/package_sources.py
     - name: Check digests and measure both applications on the same desktop
       run: python checks/tests/desktop_costs.py
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v6
       if: (always() && hashFiles('desktop-costs.json') != '') && contains(github.event.head_commit.message, '[structure-test]') == false
       with:
         name: SplatTricia-Windows-response
@@ -108,7 +108,7 @@ jobs:
       contents: read
       actions: read
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
       with:
         persist-credentials: false
         path: checks
@@ -127,14 +127,14 @@ jobs:
         NOTE: ${{ github.event.head_commit.message }}
         PREDECESSOR: '{"version":"1.1","commit":"9482963230946a43d3b81b5c498d5db59e5f3795","files":[["SplatTricia_1.1.zip","1ae4ed781399b9727b56d620b04cc50564e7f25aef2d893eb10df0d6b1963137"],["SplatTricia_1.1_Runtime_1.zip","f683d9fd1a6d08339004073e84d19e09cd90c9ee97d2c71162b4cf29df30cc35"],["SplatTricia_1.1_Runtime_2.zip","7cfa03d01433706345b95d9c04b819ea29381c2a0123a0b61f0b005cbfacb9be"]]}'
       run: python3 checks/tests/package_sources.py
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
       with:
         ref: ${{ steps.files.outputs.previous }}
         path: old-code
         persist-credentials: false
         sparse-checkout-cone-mode: false
         sparse-checkout: '**/*.py'
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
       with:
         ref: ${{ steps.files.outputs.candidate }}
         path: new-code
@@ -142,7 +142,7 @@ jobs:
         sparse-checkout-cone-mode: false
         sparse-checkout: '**/*.py'
     - run: python3 checks/tests/package_manifest.py inventory-spec.json
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v6
       if: contains(github.event.head_commit.message, '[structure-test]') == false
       with:
         name: ${{ github.event.repository.name }}-Windows-inventory
@@ -156,14 +156,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
       with:
         persist-credentials: false
     - run: python3 tests/test_portable_layout.py -v
     - run: python3 tests/test_ui_actions.py -v
     - run: python3 tests/test_log_retention.py -v
     - run: python3 tests/test_cache_metadata.py -v
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v6
       with:
         python-version: 3.12.10
     - name: Check virtual display and Tk availability
@@ -190,10 +190,10 @@ jobs:
       PYTHONUTF8: '1'
       BUILD_MODE: ${{ (contains(github.event.head_commit.message, '[regular-test]') || contains(github.event.head_commit.message, '[startup-test]')) && 'regular' || 'probe' }}
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
       with:
         persist-credentials: false
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v6
       with:
         python-version: 3.12.10
     - name: Check rapid dialog close and reopen with pending callbacks
@@ -265,7 +265,7 @@ jobs:
       env:
         UI05_REUSE: '1'
         UI05_REVIEW: '1'
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v6
       with:
         name: SplatTricia-1.2-Windows-UI-Checks
         path: ui-results/
@@ -273,7 +273,7 @@ jobs:
         retention-days: 14
         compression-level: 0
       if: (always()) && contains(github.event.head_commit.message, '[structure-test]') == false
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v6
       if: contains(github.event.head_commit.message, '[structure-test]') == false
       with:
         name: SplatTricia-1.2-Windows-Test

@@ -77,6 +77,8 @@ class ActionDialog(ui.DialogPlacement, simpledialog.Dialog):
                 tk.Misc.focus_set(origin)
 
     def body(self, master):
+        from .titlebar import set_program_icon
+        set_program_icon(self)
         self.configure(background=PANEL)
         self.bind('<Map>', lambda event: restyle_tk_titlebar(self) if event.widget is self else None)
         master.configure(background=PANEL)
