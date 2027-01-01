@@ -76,7 +76,11 @@ Beim normalen Programmstart legt das Betriebssystem die Position des Hauptfenste
 
 ### Verbindliche Korrekturen zur Windows-Prüfung
 
-Bei 1920 × 1080 und 100, 125 sowie 150 % müssen Fenster einschließlich Titelleiste, Menü und Aktionsleiste in der Arbeitsfläche bleiben. Die Taskleiste darf keine Aktion verdecken. Windows-Koordinaten und GUI-Skalierung nur einmal umrechnen. Gültige gespeicherte Positionen beibehalten, andernfalls das Fenster passend positionieren.
+Bei 1920 × 1080 und 100, 125 sowie 150 % muss die Fenstergröße einschließlich Titelleiste, Menü und Aktionsleiste in die Arbeitsfläche passen. Windows-Koordinaten und GUI-Skalierung nur einmal umrechnen.
+
+**Offener Befund bei Hauptfenstern unter Windows.** Windows kann ein passendes Hauptfenster beim Start teilweise unter die Taskleiste oder über den Bildschirmrand setzen. Die Position bleibt vollständig Windows überlassen. Die Anwendung verschiebt das Fenster auch in diesem Fall nicht. Die Startprüfung erfasst die ursprünglichen Fenstergrenzen und die Arbeitsfläche und meldet den Überstand. Übergröße, unerreichbare Titelleisten und instabile Abmessungen bleiben Fehler. Nur im getrennten Bedienungstest darf das Testfenster für Mausklicks ohne Größenänderung in die Arbeitsfläche verschoben werden.
+
+**Interne Fenster und Dialoge.** Beim ersten Öffnen am zugehörigen Fenster zentrieren. Beim erneuten Öffnen innerhalb derselben Sitzung die letzte gültige Position beibehalten. In beiden Fällen sicherstellen, dass das gesamte Fenster in der nutzbaren Arbeitsfläche liegt. Die Taskleiste darf keine Aktion verdecken. Ein Überstand bleibt ein Prüffehler.
 
 Die Linien einer scrollbaren Seitenleiste stehen fest oberhalb und unterhalb des beweglichen Inhalts. Dazwischen muss mindestens eine vollständige Bedienzeile mit Platz für den Fokus bleiben. Ist die feste Fußleiste zu hoch, zuerst ihre Abstände anpassen oder nachrangige Einstellungen in den scrollbaren Mittelteil verlegen. Hauptaktionen und Hilfe bleiben erreichbar. Bei geteilten Ansichten zuerst Platz für die festen Bedienelemente reservieren.
 
