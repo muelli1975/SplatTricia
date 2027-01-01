@@ -10,11 +10,11 @@ Die seit Fassung 0.9 geltende Kopfzeile nutzt die freie Breite im Fensterkopf f�
 
 [Farben und Mausrad](#farben-und-mausrad) · [Programmtitel und Untertitel](#programmtitel-und-untertitel) · [Schriftgrößen und Ausnahmen](#schriftgrößen-und-ausnahmen) · [Statusbereich von StereoFine](#geschützter-statusbereich-von-stereofine) · [Vergleich der elf Programme](#auswirkungen-auf-die-elf-programme) · [Prüfung](#prüfung-vor-einer-schriftumstellung)
 
-Diese Markdown-Fassung ist die zentrale Referenz für die Programmreihe. Die bebilderte PDF der Fassung 0.4 gilt weiter für die dort gezeigten Buttonzustände. Die Nummer des Standards ist unabhängig von den Programmversionen.
+Diese Markdown-Fassung ist die zentrale Referenz für die Programmreihe. Ältere Abbildungen dokumentieren die damalige Gestaltung. Die verbindlichen Zustände stehen hier im Text. Die Nummer des Standards ist unabhängig von den Programmversionen.
 
 ## 1. Gestaltungs- und Bedienstandard
 
-Für alle elf grafischen Programme sind Hover und Tastaturfokus jetzt einheitlich festgelegt. Die Umsetzung erfolgt schrittweise in neuen Versionen. Die bisherige GUI bleibt bis zur gemeinsamen Bewertung erhalten.
+Für alle elf grafischen Programme sind Hover und Tastaturfokus jetzt einheitlich festgelegt. Bewertungsgrundlage ist der jeweilige Entwicklungsstand. Ausgelieferte Versionen behalten ihre bisherige Gestaltung.
 
 > **Leitlinie**
 > Gleiche Bedienelemente reagieren in allen Programmen gleich. Die Aufgabe entscheidet über die Fensteraufteilung, den Platz für die Vorschau und die Funktion der Tastenkürzel. Für jede Abweichung benennen wir die konkrete Funktion, die sie schützt, und den Prüffall, an dem sich der Vorteil zeigt.
@@ -33,7 +33,7 @@ Für alle elf grafischen Programme sind Hover und Tastaturfokus jetzt einheitlic
 
 **Regeln** benennen das gewünschte Ergebnis. **Richtwerte** dienen dem Vergleich und sind erst nach einer Prüfung am fertigen Programm belastbar. **Ausnahmen** gelten nur für die genannte Funktion. Alle anderen Regeln bleiben anwendbar.
 
-Diese Fassung ergänzt den Stereo-Standard 1.6. Die Muster sind schematisch. Der Versionsplan steht in Abschnitt 12.
+Diese Fassung ersetzt die früheren gemeinsamen Stereo-Gestaltungsregeln. Die Muster sind schematisch. Der Versionsplan steht in Abschnitt 12.
 
 ### Wegweiser
 
@@ -548,7 +548,7 @@ Je Programm festhalten, welche Regeln sich mit Tk, ttk und CustomTkinter zuverl�
 
 ## Programmordner und Projektstruktur
 
-Diese Festlegungen gelten für alle elf Programme und ihre unterstützten Betriebssysteme. Bei einer Änderung bleibt der Ausgangsstand als Git-Revision nachvollziehbar. Ältere Standardfassungen stehen in der Versionsgeschichte. Die verbindliche Fassung enthält auch die Prüfregeln und die F1-Ergänzung.
+Für die elf Desktopprogramme und AnaglyphBatch gelten die Regeln im eingangs festgelegten Umfang. Bei einer Änderung bleibt der Ausgangsstand als Git-Revision nachvollziehbar. Ältere Standardfassungen stehen in der Versionsgeschichte. Die verbindliche Fassung enthält auch die Prüfregeln und die F1-Ergänzung.
 
 ### Sieben Schritte pro Programm
 
@@ -606,9 +606,9 @@ Alle Programme mit Fotoeingabe müssen JPEG 90 und 95 mit 4:4:4, PNG und TIFF mi
 
 ## P1 · F1-Hilfe, Schrift und Scrollleisten
 
-Die Mindesthöhe eines Eintrags beträgt 30 logische Pixel. Bei 125 und 150 Prozent sind das rund 38 und 45 Pixel. Bei Bedarf wächst nur der betreffende Eintrag. Es gelten 4 Pixel unter der Abschnittsüberschrift, 8 Pixel zwischen benachbarten Bereichen, 12 Pixel seitlicher Innenrand und 16 Pixel zwischen Kürzel und Erklärung sowie beim Gruppenwechsel einschließlich Trennlinie. Die reguläre Schrift entspricht 13 Pixeln oder einer vergleichbaren Systemschrift.
+Die Mindesthöhe eines Eintrags beträgt 30 logische Pixel mit 28 Pixeln regulärer Höhe und je einem Pixel Reserve oben und unten. Bei 125 und 150 Prozent sind das rund 38 und 45 Pixel. Bei Bedarf wächst nur der betreffende Eintrag. Es gelten 4 Pixel unter der Abschnittsüberschrift, 8 Pixel zwischen benachbarten Bereichen, 12 Pixel seitlicher Innenrand und 16 Pixel zwischen Kürzel und Erklärung sowie beim Gruppenwechsel einschließlich Trennlinie. Die reguläre Schrift entspricht 13 Pixeln oder einer vergleichbaren Systemschrift.
 
-Kürzel sind fett, hellgolden und rechtsbündig. Erklärungen beginnen linksbündig auf derselben ersten Grundlinie. Schriftaufstieg und Zeilenhöhe messen. Keine pauschale Korrektur um einen Bildpunkt. Bei voneinander unabhängigen Abschnitten bemisst sich die Kürzelspalte je Abschnitt. Kurze Hilfen benötigen beim normalen Öffnen weder Umbruch noch Scrollleiste. Zusammengehörige Tastennamen zusammenhalten.
+Kürzel sind fett, hellgolden und rechtsbündig. Erklärungen beginnen linksbündig auf derselben ersten Grundlinie. Schriftaufstieg und Zeilenhöhe messen. Keine pauschale Korrektur um einen Bildpunkt. Bei voneinander unabhängigen Abschnitten bemisst sich die Kürzelspalte je Abschnitt. Kurze Hilfen benötigen beim normalen Öffnen weder Umbruch noch Scrollleiste. Zusammengehörige Tastennamen zusammenhalten. Erst zwischen Alternativen umbrechen. Bei Platzmangel Gruppen untereinander anordnen. In beiden Sprachen Tastaturbedienung und letzte Zeile bei 100, 125 und 150 Prozent prüfen.
 
 Die Scrollleiste erst bei realem Überlauf einblenden. Bei wieder ausreichender Fläche die volle Breite freigeben. Dunkle Spur #181818, Griff #555555, bei Hover #737373, beim Ziehen #808080, gesperrt #282828. Vorhandene Pfeile sind hellgolden, gesperrt grau. Bei erzwungenem Überlauf auch die tatsächlich gezeichnete Spur, Pfeile, Mausrad, Ziehen und letzte Zeile prüfen. Bei 100, 125 und 150 Prozent auf Deutsch und Englisch öffnen, verkleinern, vergrößern und erneut öffnen.
 
@@ -624,7 +624,7 @@ Vor einer Entfernung auch dynamische Namen, Importe, Paketlisten, Tests, Vorlage
 
 ### Verbindliche Reihenfolge der Ausgabeoptionen
 
-Für alle elf Programme gilt die folgende Reihenfolge innerhalb der jeweiligen Auswahl. Funktionen ohne Unterstützung im aktuellen Programm oder Modus entfallen. Die Reihenfolge gilt auch für Zusammenfassungen, Dateinamenzusätze und die Tastaturnavigation. Eine Änderung der Listenposition darf weder Voreinstellungen noch gespeicherte Werte oder die Zuordnung zum Encoder ändern.
+Für alle Programme gilt die folgende Reihenfolge innerhalb der jeweiligen Auswahl. Funktionen ohne Unterstützung im aktuellen Programm oder Modus entfallen. Die Reihenfolge gilt auch für Zusammenfassungen, Dateinamenzusätze und die Tastaturnavigation. Eine Änderung der Listenposition darf weder Voreinstellungen noch gespeicherte Werte oder die Zuordnung zum Encoder ändern.
 
 1. SBS, Anaglyph, Kreuzblick, Tiefenkarte, Wiggle, anschließend Dateinamen. In der Tricia-Reihe bietet ausschließlich SplatTricia Wiggle an. Bei Anaglyph stehen Farbe und Graustufen vor der Formatwahl. SBS beginnt mit JPEG 95, Anaglyph ist in Farbe mit JPEG 90 aktiviert. Kreuzblick ist ausgeschaltet und verwendet zunächst JPEG 90.
 2. Fotos in der Reihenfolge JPEG 90 · 4:4:4, JPEG 95 · 4:4:4, PNG · 8 Bit, PNG · 16 Bit, TIFF · 8 Bit, TIFF · 16 Bit, AVIF, WebP Standard, WebP verlustfrei. In einem getrennten Qualitätsfeld folgt 95 auf 90. Eine 16-Bit-Farbausgabe setzt einen geprüften hochpräzisen Verarbeitungsweg voraus. Die 16-Bit-Graustufen einer Tiefenkarte sind davon unabhängig.
@@ -646,6 +646,10 @@ Beim Prüfen Laden und Speichern alter Presets, Standardwerte, die echte Reihenf
 Den freien Raum zwischen sichtbaren Kanten genau einmal ansetzen. Bei beidseitigem Abstand entsprechend aufteilen. Feste Tk-Maße einmal skalieren. CustomTkinter erhält logische Maße. Die 6 px zwischen Feld und Tooltip gelten nur dort.
 
 Bei programmeigenen Auswahlfeldern bleiben Feld, aufgeklappte Liste und hervorgehobene Zeile eckig. Die leichte Überlappung zwischen Hauptmenü und Untermenü erhalten. Die Übergänge mit Maus und Tastatur bis zum letzten Eintrag prüfen, einschließlich Öffnen nach links und nahe der Taskleiste. Die Checkbox behält ihren Radius von 2 px.
+
+Beim Schließen nur noch ausstehende Rückrufe des Dialogs und seiner untergeordneten Bedienelemente entfernen. Das sofortige Wiederöffnen darf weder alte Aktionen auslösen noch andere Fenster oder deren Zeitgeber beeinflussen. Wiederholtes Öffnen, Verschieben, Escape und Schließen über die Titelleiste prüfen. Die Positionsspeicherung auch bei einer verspäteten Positionsmeldung berücksichtigen.
+
+Sichtbare Fehlertexte folgen der aktiven Sprache. Die Aufforderung „Ein Einzelbild wählen.“ beziehungsweise „Select a still image.“ einzeln ausgeben. Pfade und technische Angaben unverändert lassen. Keine allgemeinen Trennregeln anhand eines Schrägstrichs einführen.
 
 ## Ausgabe, Migration und Abnahme
 

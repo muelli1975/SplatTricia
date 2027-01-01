@@ -6,7 +6,7 @@ Maßgeblich ist der [gemeinsame Gestaltungs- und Bedienstandard 0.11](docs/stand
 
 ## Geltungsbereich und Nachweise
 
-- Die [lokale Normfassung 0.11](docs/standards/Gestaltungs-und-Bedienstandard_0.11.md) entspricht dem [festen Stand in StereoFine](https://github.com/muelli1975/StereoFine/blob/0d72e005c5f2c20ff02c30c378b0f9d0429678e2/docs/standards/Gestaltungs-und-Bedienstandard_0.11.md). Die Git-Dateikennung lautet `441b809652a59c33feba547d28251b3a7e333e55`. Der Abgleich funktioniert ohne Netzwerk.
+- Die [lokale Normfassung 0.11](docs/standards/Gestaltungs-und-Bedienstandard_0.11.md) entspricht dem [festen Stand in StereoFine](https://github.com/muelli1975/StereoFine/blob/31c9c99557ce35911bae35c5130aeeb87f0ebd5f/docs/standards/Gestaltungs-und-Bedienstandard_0.11.md). Die Git-Dateikennung lautet `34bb095978cf098ae258e8fdcc1c14cfec0b8515`. Der Abgleich funktioniert ohne Netzwerk.
 - Die Konstante `STANDARD` in [`ui_standard.py`](src/splattricia/ui_standard.py) nennt die Fassung des gemeinsamen Tk-Bausteins. Für Kopfzeilen und das Anwendungsfenster ist der jeweilige Aufrufer zuständig.
 - Der lokale CustomTkinter-Adapter in [`src/splattricia/ui_ctk.py`](src/splattricia/ui_ctk.py) setzt die Interaktion für zusammengesetzte Felder um. Die lokale Prüfsumme in `tests/test_ui_standard.py` erfasst seine programmspezifische Fassung.
 - Die Windows-Messung 0.5 prüft in der Messfassung zusätzliche interne Zustände. Die reguläre Fassung wird von außen auf Fensterstart, Bedienung und Schließen geprüft. Maßgeblich sind die tatsächlich ausgeführten Fälle mit Archivprüfsumme. Eine bestandene Quellprüfung lässt noch keine Aussage über den Paketstart zu.
