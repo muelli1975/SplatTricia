@@ -1,6 +1,6 @@
 # Gemeinsamer Gestaltungs- und Bedienstandard
 
-**Fassung 0.10 · 31. Dezember 2026 · Feldgrößen, Bedienzustände und Tooltips**
+**Fassung 0.10 · 31. Dezember 2026 · Fenster und Tabellen berichtigt am 1. Januar 2027**
 
 Diese Fassung gilt für die elf Entwicklungsstände in Abschnitt 12. Sie ergänzt die Regeln für Eingaben, Auswahl und Listen. Messungen an den elf Windows-Oberflächen zeigten fünf Größen für die Sprachwahl und teilweise kaum erkennbare Hinweise. Gemeinsame Maße und ein neutraler Hinweisrahmen schaffen Orientierung. Alle Zahlen bezeichnen Zielwerte, sofern sie nicht ausdrücklich als Messung gekennzeichnet sind. Erst die Paketprüfung bestätigt die Umsetzung.
 
@@ -47,13 +47,13 @@ Diese Fassung ergänzt den Stereo-Standard 1.6. Die Muster sind schematisch. Der
 
 ## 2. Ein ruhiger Fensterstart
 
-Beim Start erscheint das Fenster einmal in der richtigen Größe und Position. Die gleiche Regel gilt beim ersten Öffnen und erneuten Anzeigen eines programmeigenen Dialogs.
+Beim normalen Programmstart legt das Betriebssystem die Position des Hauptfensters fest. Das Programm passt seine Größe vor dem ersten Anzeigen an die nutzbare Arbeitsfläche an. Es gibt keine Startkoordinaten vor und speichert die Position nicht über das Programmende hinaus. Minimieren, Maximieren und Wiederherstellen bleiben beim Fenstersystem.
 
 ### Reihenfolge bis zur ersten sichtbaren Ansicht
 
 | Schritt | Erwartetes Verhalten |
 | --- | --- |
-| 1  Platz ermitteln | Arbeitsfläche des Zielmonitors, Anzeigeskalierung, Fensterrahmen und Titelleiste berücksichtigen. Eine bereits gespeicherte Lage übernehmen, soweit sie noch erreichbar ist. |
+| 1  Platz ermitteln | Arbeitsfläche des Zielmonitors, Anzeigeskalierung, Fensterrahmen und Titelleiste berücksichtigen. Bei internen Fenstern die letzte Lage der laufenden Sitzung auf Erreichbarkeit prüfen. |
 | 2  Inhalt vorbereiten | Sprache, Schrift, Symbol, Farben, gespeicherte Einstellungen und abhängige Felder setzen. Für lange Modellnamen, wechselnde Aktionen und Statusmeldungen vorab Platz reservieren. |
 | 3  Unsichtbar aufbauen | Bedienelemente anordnen, ihren tatsächlichen Platzbedarf messen und die Scrollleisten festlegen. Falls das Fenstersystem erst beim Öffnen endgültige Maße liefert, diesen Schritt verdeckt abschließen. |
 | 4  Einmal anzeigen | Titelleiste, Symbol, Rahmen und Inhalt zusammen zeigen. Kein weißer Zwischenzustand, kein Miniaturfenster und kein sichtbares Nachskalieren. Die Oberfläche ist beim Erscheinen bedienbar. |
@@ -65,7 +65,7 @@ Beim Start erscheint das Fenster einmal in der richtigen Größe und Position. D
 
 **Fenstergröße und Monitor.** Nach Verschieben auf einen anders skalierten Bildschirm die Maße für diesen Monitor neu bestimmen. Fensterrahmen und Schließfläche bleiben erreichbar. Bei Rückkehr aus dem Vollbild die vorige Ansicht wiederherstellen.
 
-**Dialoge.** Beim Besitzerfenster oder an einer gültigen gespeicherten Position öffnen. Die Titelleiste ist, soweit das System es unterstützt, dunkel mit heller Schrift und Programmsymbol. Native Dateidialoge behalten das Verhalten des Betriebssystems.
+**Interne Fenster.** Verschiebbare Programmfenster und Dialoge beim ersten Öffnen über dem aufrufenden Fenster zentrieren. Die letzte gültige Position je Fensterart innerhalb der Sitzung behalten, auch nach Abbrechen, Escape und Schließen über die Titelleiste. Nach dem Programmende verwerfen. Negative Koordinaten auf weiteren Monitoren berücksichtigen. Passt das Fenster nach einem Monitor- oder Skalierungswechsel nicht mehr, über dem Aufrufer neu zentrieren. Menüs, Tooltips und Vollbildansichten behalten ihre eigene Platzierung. Die Titelleiste ist, soweit das System es unterstützt, dunkel mit heller Schrift und Programmsymbol. Native Dateidialoge behalten das Verhalten des Betriebssystems.
 
 **Beispiele.** Beim ersten Öffnen der PNG-Auswahl, der Modelldownloads und der Warteschlange stehen Kopfzeile, Listen und Buttons bereits an ihrer endgültigen Position. Beim Wiederöffnen bleibt eine vorher gewählte, gültige Fensterposition erhalten.
 
@@ -160,7 +160,7 @@ Der Haken zeigt die gesetzte Auswahl, die hellere Zeile die Position des Mauszei
 
 **Aufklappbare Liste.** Einrückung und Dreieck zeigen Ebene und Öffnungszustand. Beim Ein- oder Ausklappen bleibt die Auswahl erhalten. Ein ausgewähltes Kind bleibt über seinen Pfad erkennbar. Schalten und Auswählen bleiben getrennte Aktionen. Diese Vorgabe betrifft vorhandene Baumlisten und begründet keinen Austausch anderer Menüs.
 
-**Tabellen.** Goldene Köpfe, jeweils eine Zwischenlinie und eine Abschlusslinie unten. TransCora behält Sortierung und Mehrfachauswahl. Dreamhild behält die feste Reihenfolge ohne Hover der Köpfe. Die ausgewählte Zeile erhält als Richtwert #493F2A mit schmaler Markierung #C6A95E, beim Überfahren #5B5038. Ungesetzte Zeilen nutzen beim Überfahren #393939. Der Klick setzt keinen Rahmen um die ganze Tabelle. Vollständige Texte einschließlich langer Prompts bleiben abrufbar.
+**Tabellen.** Spaltenüberschriften bleiben hellgold (#C6A95E) auf dunklem Grund. Zwischen den Köpfen steht jeweils eine Linie, darunter eine Abschlusslinie. TransCora behält Sortierung und Mehrfachauswahl. Nur sortierbare Köpfe erhalten Hover. Dreamhild und Scalerina behalten die feste Reihenfolge. Ausgewählte Zeilen bleiben vollflächig hellgold (#C6A95E) mit dunkler Schrift (#111111), auch bei Mehrfachauswahl. Kein Akzentstreifen und kein goldener Rahmen um die ganze Tabelle. Die vier Tabellen verwenden 24 logische Pixel Zeilenhöhe. Vollständige Texte einschließlich langer Prompts bleiben abrufbar.
 
 ### Farben und Mausrad
 
@@ -189,7 +189,8 @@ Die Höhe richtet sich nach der Zeile, die Breite nach dem Inhalt. Das Außenma�
 | Kopf und Werkzeuge | 32 | 40 | 48 | Gemeinsame Ober- und Unterkante. Stimmige vorhandene 30 bis 33 px dürfen bleiben. |
 | Große Hauptaktion | 42 | ca. 53 | 63 | Bestehende große Leisten wie bei DepthTricia und SplatTricia |
 | Zwei Textzeilen | 46 | ca. 58 | 69 | Referenz für AnaChromas Verfahrenswahl. Beide Zeilen einschließlich Unterlängen müssen passen. |
-| Listen und Tabellen | 24 oder 28 | 30 oder 35 | 36 oder 42 | Kompakte oder reguläre Zeile. Kopf und Symbole dürfen höher sein. |
+| Tabellenzeilen | 24 | 30 | 36 | TransCora, Dreamhild und Scalerina. Kopf und Symbole dürfen höher sein. |
+| Andere Listen | 24 oder 28 | 30 oder 35 | 36 oder 42 | Kompakte oder reguläre Zeile. |
 
 **Höhenregel.** Zuerst die wirkliche Zeilenhöhe der Schrift einschließlich Unterlängen messen. Innenabstände, beide Rahmen, Pfeile, Haken und gegebenenfalls größere Systemsymbole berücksichtigen. Das größte benötigte Außenmaß einer Zeile gilt für die ganze Zeile. Bei 29 px nativem Mindestbedarf die Zeile auf 29 px anheben. Änderungen von Fokus und Hover verschieben keine Nachbarn. Mehrzeilige Felder nach der Zahl vollständig sichtbarer Zeilen auslegen. Beim Vergrößern erhalten Vorschau und freie Textbereiche den Zusatzplatz. Schriften nicht zur Platzgewinnung verkleinern.
 
@@ -406,11 +407,11 @@ Diese Prüfliste ist für spätere Änderungen vorgesehen. Der Plan dokumentiert
 
 | Prüffall | Woran die Prüfung bestanden ist |
 | --- | --- |
-| 01  Fensterstart | Frisch entpacktes Paket mit und ohne gespeicherte Einstellungen öffnen. Ab dem ersten sichtbaren Bild bleiben Außenmaße und interne Kanten stabil. Keine helle Titelleiste, kein leeres Zwischenfenster. |
+| 01  Fensterstart | Frisch entpacktes Paket mit und ohne gespeicherte Einstellungen öffnen. Ab dem ersten sichtbaren Bild bleiben Außenmaße und interne Kanten stabil. Keine helle Titelleiste, kein leeres Zwischenfenster. Dialog verschieben, schließen, erneut öffnen und nach einem Neustart vergleichen. |
 | 02  Full HD | 1920 × 1080 bei 100 %, 125 % und 150 % prüfen. Bei 100 % passen alle regulären Einstellungen ohne neue Scrollleiste. Bei größerer Skalierung bleiben sämtliche Aktionen erreichbar. Tatsächliche Arbeitsfläche und Mindestgröße prüfen. |
 | 03  Sprache und Inhalt | Deutsch und Englisch, kurze und längste Namen, volle Liste und leere Ansicht. Auswahlfeld und geöffnetes Menü zeigen vollständige eingebaute Namen. Kein Verrutschen beim Wechsel von Modell, Sprache oder Verfahren. |
 | 04  Maus und Fokus | Tab in beiden Richtungen, Leertaste und beide Enter-Tasten prüfen. Zeiger auf das Tastaturziel und wieder weg bewegen. Fokus kehrt sichtbar zurück. Sperren beendet beide Hervorhebungen. Keine Doppelauslösung. |
-| 05  Auswahl | Ein gesetzter Wert trägt den Haken auch nach erneutem Öffnen. Kategorie, Presetwechsel und Zurücksetzen prüfen. Mehrfachauswahl bleibt korrekt. Inaktive Tabellenköpfe reagieren nicht wie Sortierbuttons. |
+| 05  Auswahl | Ein gesetzter Wert trägt den Haken auch nach erneutem Öffnen. Kategorie, Presetwechsel und Zurücksetzen prüfen. Mehrfachauswahl bleibt korrekt. Inaktive Tabellenköpfe reagieren nicht wie Sortierbuttons. Farben von Kopf und Auswahl sowie die tatsächliche Zeilenhöhe getrennt prüfen. |
 | 06  Dialoge | Jeweils erstes und erneutes Öffnen prüfen, insbesondere Downloads, PNG-Auswahl, Prompt-Assistenz und Preseteditoren. Escape, Bestätigung und Fokusrückgabe prüfen. Das Hauptfenster bleibt stabil. |
 | 07  Verarbeitung | Erfolg, Abbruch, Pause, Fortsetzen und Fehler soweit vorhanden prüfen. Eingaben für Folgeaufträge verändern keinen laufenden Auftrag. Nach Abschluss stimmen Sperren, Auswahl und gespeicherte Werte. |
 | 08  Bild und Ausgabe | Passende Sonderfälle aus den Abschnitten 7 und 8 prüfen. Zoom, Rand, beide Halbbilder, Vorschau, Export, Pfade, Metadaten und Originaldateien vor und nach einer reinen Oberflächenänderung vergleichen. |

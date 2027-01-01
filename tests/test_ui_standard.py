@@ -31,7 +31,7 @@ class StandardTests(unittest.TestCase):
             self.skipTest("Logic-only test double")
         sys.path.insert(0, str(ADAPTER.parent))
         try:
-            origin = import_module(ADAPTER.name + ".photo_dialog")._dialog_origin
+            origin = import_module(ADAPTER.name + ".ui_standard").dialog_origin
         finally:
             sys.path.pop(0)
         main = (0, 0, 1920, 1040)
@@ -163,7 +163,7 @@ class StandardTests(unittest.TestCase):
                          (60, -799))
 
     def test_pinned_adapters(self):
-        for name, digest in {'ui_standard.py': 'bb4206577b9dfdb51746892e449d3accc825879df90efc7a868d663168173bc3', 'ui_ctk.py': '81c5dc88df15fcbf0d4e4efc328b59784265655fa85306595bb7cb9c56af9179'}.items():
+        for name, digest in {'ui_standard.py': '8cd8f46eca3f42f25fc16935856dadc47813a57d7343c93173288d635a30ef6a', 'ui_ctk.py': '81c5dc88df15fcbf0d4e4efc328b59784265655fa85306595bb7cb9c56af9179'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 
@@ -180,14 +180,95 @@ class StandardTests(unittest.TestCase):
         self.ui = module_from_spec(spec)
         spec.loader.exec_module(self.ui)
 
+    def test_initial_size_leaves_placement_to_the_system(self):
+        import ctypes
+        from unittest.mock import Mock, patch
+        window = Mock()
+        window.tk.call.return_value = 'win32'
+        with patch.object(ctypes, 'windll', create=True) as dll, \
+                patch.object(self.ui, 'work_area', return_value=(20, 10, 1920, 1000)):
+            dll.user32.GetSystemMetrics.return_value = 10
+            self.ui.fit_window(window, 800, 600, (640, 480))
+        window.geometry.assert_called_once_with('800x600')
+
+    def test_dialog_placement_is_local_to_session_and_dialog(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        owner = Mock()
+        owner.winfo_rootx.return_value, owner.winfo_rooty.return_value = 100, 100
+        owner.winfo_width.return_value, owner.winfo_height.return_value = 600, 400
+        root = SimpleNamespace()
+        def create(session, kind):
+            child = Mock(spec=self.tk.Toplevel)
+            child.master = Mock()
+            child.master.winfo_toplevel.return_value = owner
+            child._root.return_value = session
+            child.wm_state.return_value = 'normal'
+            child.winfo_ismapped.return_value = True
+            self.ui.place_dialog(child, kind, (300, 200))
+            return child
+        with patch.object(self.ui, 'hint_area', return_value=(0, 0, 1200, 800)) as area, \
+                patch.object(self.ui, 'logical_px', side_effect=lambda w, n: n), \
+                patch.object(self.tk.Misc, 'bind') as bind, patch.object(self.tk.Wm, 'wm_geometry') as geometry:
+            first = create(root, 'help')
+            geometry.assert_called_once_with(first, '+250+200')
+            remember = bind.call_args.args[2]
+            first.winfo_x.return_value, first.winfo_y.return_value = 50, 70
+            remember(SimpleNamespace(widget=first))
+            first.winfo_x.return_value = 80
+            remember(SimpleNamespace(widget=owner))
+            again = create(root, 'help')
+            geometry.assert_called_with(again, '+50+70')
+            other = create(root, 'settings')
+            geometry.assert_called_with(other, '+250+200')
+            new = create(SimpleNamespace(), 'help')
+            geometry.assert_called_with(new, '+250+200')
+            area.side_effect = lambda w, x, y: (-1000, 0, 0, 800) if x < 0 else (0, 0, 1200, 800)
+            first.winfo_x.return_value = -500
+            remember(SimpleNamespace(widget=first))
+            left = create(root, 'help')
+            geometry.assert_called_with(left, '+-500+70')
+            area.side_effect = None
+            fallback = create(root, 'help')
+            geometry.assert_called_with(fallback, '+250+200')
+
+    def test_owned_dialog_centers_then_reopens_at_moved_position(self):
+        root = self.window()
+        root.geometry('420x300+80+70')
+        root.update()
+
+        def show():
+            child = self.tk.Toplevel(root)
+            child.withdraw()
+            child.transient(root)
+            child.geometry('200x100')
+            self.ui.place_dialog(child, 'sample', (200, 100))
+            child.deiconify()
+            child.update()
+            return child
+
+        dialog = show()
+        # With a window manager the frame wraps the client on three sides and above.
+        for actual, expected, tolerance in (
+                (dialog.winfo_x(), root.winfo_rootx() + 110, 16),
+                (dialog.winfo_y(), root.winfo_rooty() + 100, 40)):
+            self.assertLessEqual(abs(actual - expected), tolerance)
+        dialog.geometry('+40+55')
+        dialog.update()
+        moved = (dialog.winfo_x(), dialog.winfo_y())
+        dialog.destroy()
+        reopened = show()
+        self.assertEqual((reopened.winfo_x(), reopened.winfo_y()), moved)
+        self.assertFalse(self.errors, self.errors)
+
     def test_work_area_includes_caption_and_taskbar(self):
         for scale, bottom in ((1, 1032), (1.25, 1020), (1.5, 1008)):
             bounds = (20, 10, 1920, bottom)
-            w, h, x, y = self.ui.fit_bounds(bounds, (1480, 980), scale, (24, 80))
-            self.assertGreaterEqual(x, 20)
-            self.assertGreaterEqual(y, 10)
-            self.assertLessEqual(x + round(w * scale) + 24, 1920)
-            self.assertLessEqual(y + round(h * scale) + 80, bottom)
+            w, h = self.ui.fit_bounds(bounds, (1480, 980), scale, (24, 80))
+            self.assertGreater(w, 0)
+            self.assertGreater(h, 0)
+            self.assertLessEqual(round(w * scale) + 24, 1900)
+            self.assertLessEqual(round(h * scale) + 80, bottom - 10)
 
     def test_single_border_and_precedence(self):
         colors = self.ui.colors

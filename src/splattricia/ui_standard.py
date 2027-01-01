@@ -332,14 +332,12 @@ def action(widget, role):
 
 
 def fit_bounds(work, size, scale, frame):
-    """Client size in toolkit units and outer origin in desktop coordinates."""
+    """Fit the client size without overriding the window manager’s placement."""
     l, t, r, b = work
     fw, fh = frame
     width = max(1, min(size[0], int((r - l - fw - 8) / scale)))
     height = max(1, min(size[1], int((b - t - fh - 8) / scale)))
-    x = l + max(0, (r - l - fw - round(width * scale)) // 2)
-    y = t + max(0, (b - t - fh - round(height * scale)) // 2)
-    return width, height, x, y
+    return width, height
 
 
 def work_area(window):
@@ -354,7 +352,7 @@ def work_area(window):
 
 
 def fit_window(window, width, height, minimum, *, scale=1, menu=False):
-    """Set a definite position before revealing the window, avoiding OS cascading."""
+    """Choose a usable initial size. The window manager chooses the position."""
     import ctypes
     if window.tk.call("tk", "windowingsystem") != "win32":
         return
@@ -366,9 +364,9 @@ def fit_window(window, width, height, minimum, *, scale=1, menu=False):
     if menu:
         fh += user.GetSystemMetrics(15)
     bounds = work_area(window)
-    w, h, x, y = fit_bounds(bounds, (width, height), scale, (fw, fh))
+    w, h = fit_bounds(bounds, (width, height), scale, (fw, fh))
     window.minsize(min(w, minimum[0]), min(h, minimum[1]))
-    window.geometry(f"{w}x{h}+{x}+{y}")
+    window.geometry(f"{w}x{h}")
     return w, h
 
 
@@ -400,6 +398,60 @@ def hint_area(widget, x, y):
     left, top = widget.winfo_vrootx(), widget.winfo_vrooty()
     right, bottom = left + widget.winfo_vrootwidth(), top + widget.winfo_vrootheight()
     return left, top, right, bottom
+
+
+def dialog_origin(area_at, center, size, saved=None, frame=(12, 40)):
+    """Keep absolute positions on any available monitor, including negative origins."""
+    w, h = size
+    fw, fh = frame
+    if saved is not None:
+        x, y = saved
+        left, top, right, bottom = area_at(x + w // 2, y + h // 2)
+        if left <= x <= right - w - fw and top <= y <= bottom - h - fh:
+            return saved
+    cx, cy = center
+    left, top, right, bottom = area_at(cx, cy)
+    return (max(left, min(cx - w // 2, right - w - fw)),
+            max(top, min(cy - h // 2, bottom - h - fh)))
+
+
+def place_dialog(window, kind, size=None):
+    """Call before showing an owned window. Keep positions only on this Tk root."""
+    owner = window.master.winfo_toplevel()
+    if not owner.winfo_viewable():
+        return
+    root = window._root()
+    if not hasattr(root, '_dialog_positions'):
+        root._dialog_positions = {}
+    positions = root._dialog_positions
+    saved = positions.get(kind)
+    window.update_idletasks()
+    if not hasattr(window, '_position_binding'):
+        def remember(event):
+            if event.widget is window and window.winfo_ismapped() and window.wm_state() == 'normal':
+                positions[kind] = (window.winfo_x(), window.winfo_y())
+
+        window._position_binding = tk.Misc.bind(window, '<Configure>', remember, add='+')
+    if size is None:
+        size = (window.winfo_width(), window.winfo_height())
+        if min(size) <= 1:
+            size = (window.winfo_reqwidth(), window.winfo_reqheight())
+    center = (owner.winfo_rootx() + owner.winfo_width() // 2,
+              owner.winfo_rooty() + owner.winfo_height() // 2)
+    frame = (logical_px(window, 16), logical_px(window, 40))
+    x, y = dialog_origin(lambda x, y: hint_area(window, x, y), center, size,
+                         saved, frame)
+    # Tk interprets "-N" as distance from the far edge. "+-N" is absolute.
+    # Bypass CTk's size conversion for these desktop coordinates.
+    tk.Wm.wm_geometry(window, f'+{x}+{y}')
+
+
+class DialogPlacement:
+    """Replace simpledialog's proposed position just before its first display."""
+    def wm_deiconify(self):
+        if self.parent is not None:
+            place_dialog(self, (type(self).__name__, self.title()))
+        return super().wm_deiconify()
 
 
 def hint_origin(bounds, field, size, gap):

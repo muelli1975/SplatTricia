@@ -28,7 +28,7 @@ def configure_dialog_styles(window):
     return style
 
 
-class ActionDialog(simpledialog.Dialog):
+class ActionDialog(ui.DialogPlacement, simpledialog.Dialog):
     action_button = staticmethod(DialogButton)
 
     def __init__(self, parent, title, message, action, cancel=None, *, entry=False, symbol=''):

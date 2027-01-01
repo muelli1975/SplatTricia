@@ -9,20 +9,6 @@ from .photo_profiles import Photos, PROFILES, ANA
 from .theme import BG_MAIN, PANEL, PANEL_HOVER, TEXT, INPUT_BG, BORDER, TEXT_DISABLED
 
 
-def _dialog_origin(area_at, center, size, saved):
-    """Reuse a fitting position, otherwise center on the owner's work area."""
-    w, h = size
-    if saved is not None:
-        x, y = saved
-        left, top, right, bottom = area_at(x + w // 2, y + h // 2)
-        if left <= x <= right - w - 12 and top <= y <= bottom - h - 40:
-            return saved
-    cx, cy = center
-    left, top, right, bottom = area_at(cx, cy)
-    return (max(left, min(cx - w // 2, right - w - 12)),
-            max(top, min(cy - h // 2, bottom - h - 40)))
-
-
 class PhotoDialog(ctk.CTkToplevel):
     _deactivate_windows_window_header_manipulation = True
 
@@ -123,11 +109,8 @@ class PhotoDialog(ctk.CTkToplevel):
         self.fill(photos, flags['gray'])
         self.update_idletasks()
         w, h = self.winfo_reqwidth(), self.winfo_reqheight()
-        cx = owner.winfo_rootx() + owner.winfo_width() // 2
-        cy = owner.winfo_rooty() + owner.winfo_height() // 2
-        x, y = _dialog_origin(lambda x, y: ui.hint_area(self, x, y), (cx, cy), (w, h),
-                              getattr(owner, '_photo_position', None))
-        tk.Wm.geometry(self, f'{w}x{h}+{x}+{y}')
+        tk.Wm.geometry(self, f'{w}x{h}')
+        ui.place_dialog(self, 'photo', (w, h))
         self.update_idletasks()
         self.attributes('-alpha', 1)
         self.grab_set()
@@ -199,5 +182,4 @@ class PhotoDialog(ctk.CTkToplevel):
         super().destroy()
 
     def cancel(self):
-        self.master._photo_position = (self.winfo_x(), self.winfo_y())
         self.destroy()
