@@ -1,6 +1,6 @@
 # Gemeinsamer Gestaltungs- und Bedienstandard
 
-**Fassung 0.10 · 31. Dezember 2026 · Fenster und Tabellen berichtigt am 1. Januar 2027**
+**Fassung 0.10 · 31. Dezember 2026 · Stand vom 1. Januar 2027**
 
 Diese Fassung gilt für die elf Entwicklungsstände in Abschnitt 12. Sie ergänzt die Regeln für Eingaben, Auswahl und Listen. Messungen an den elf Windows-Oberflächen zeigten fünf Größen für die Sprachwahl und teilweise kaum erkennbare Hinweise. Gemeinsame Maße und ein neutraler Hinweisrahmen schaffen Orientierung. Alle Zahlen bezeichnen Zielwerte, sofern sie nicht ausdrücklich als Messung gekennzeichnet sind. Erst die Paketprüfung bestätigt die Umsetzung.
 
@@ -155,6 +155,8 @@ Der Haken zeigt die gesetzte Auswahl, die hellere Zeile die Position des Mauszei
 **Checkbox.** Zeichenfläche 24 × 24 mit 2 px Eckenradius. Leer mit Kante #757575 auf #202020, gesetzt mit Fläche #9C7C38 und hellem Haken. Hover über Kästchen oder Text hellt nur die Kante auf #C6A95E auf. Der Tastaturfokus erscheint als feine gestrichelte goldene Linie von 1 px, ohne Verrutschen oder zweiten Rahmen. Leertaste schaltet einmal. Bei einer Sperre die Auswahl lesbar in Grau erhalten. Beim erneuten Freigeben den bisherigen Wert anzeigen. Kompakte Modellkästchen getrennt prüfen.
 
 **Einfache Auswahl.** Die hellere Zeile zeigt die Zeigerposition. Die gestrichelte Linie zeigt das Tastaturziel. Der feste goldene Haken zeigt die gespeicherte Wahl. Nur eine bestätigte Auswahl verschiebt den Haken. Escape behält den Wert und gibt den Fokus an den Auslöser zurück. Bei Mehrfachauswahl bleiben gesetzte Einträge unabhängig. Überschriften, Trennlinien und gesperrte Werte lösen nichts aus.
+
+**Modell- und Voreinstellungsmenüs.** In den gruppierten Tk-Menüs von Dreamhild, RestoRenate und Scalerina und in den Voreinstellungen beider TransCora-Listen gilt für jede Ebene #181818 als Hintergrund, #282828 beim Überfahren und #F2F2F2 für den Text aktiver Einträge. Vorhandene goldene Gruppenüberschriften bleiben erhalten. „Laden“, „Speichern unter …“ und „Löschen“ sind Befehle. Sie erhalten keinen Auswahlhaken. Die Belegung von Tabellenzeilen bleibt davon unabhängig.
 
 **Verzweigtes Menü.** Kategorie und gewählter Eintrag zeigen denselben Auswahlpfad. Die Haken erhalten eine eigene Spalte, der Untermenüpfeil steht am gegenüberliegenden Rand. Öffnen per Hover bzw. Tastatur darf die Wahl nicht verändern. Bei eigener Menüführung öffnen Rechts oder Enter die nächste Ebene. Links oder Escape gehen eine Ebene zurück. Am rechten Rand nach links ausweichen. Jede Ebene muss vollständig erreichbar sein.
 
@@ -344,6 +346,20 @@ Eine Aktion wird durch Maus oder Tastatur genau einmal ausgelöst. Wer den Fokus
 **Menüs.** Pfeiltasten bewegen die Auswahl, Enter bestätigt, Escape schließt. Die vorgesehene Tastatursteuerung für Bildjustage, Texte und Zeitleisten bleibt im jeweiligen Arbeitsbereich erhalten.
 
 **Sprache und Benennung.** Eigennamen, Dateipfade und eigene Presets bleiben beim Sprachwechsel unverändert. „…“ kennzeichnet eine folgende Auswahl oder Eingabe. In der Stereoansicht heißen die Bilder „linkes Halbbild“ und „rechtes Halbbild“, auf Englisch „left view“ und „right view“.
+
+| Verwendung | Deutsch | Englisch |
+|---|---|---|
+| Stereopaar | linkes Halbbild, rechtes Halbbild, beide Halbbilder | left view, right view, both views |
+| Größenänderung | Skalieren | Resize |
+| Vorbereitung | Skalierung wird vorbereitet | Preparing to resize |
+| Bearbeitung | Bild wird skaliert, Bild wird mit {Modell} skaliert | Resizing image, Resizing image with {model} |
+| Abschluss | Skalierung wird abgeschlossen | Finishing resize |
+| Fortschritt | Schritt 2 von 8, Kachel 2 von 8 | step 2 of 8, tile 2 of 8 |
+| Bildinformationen | 1 Schritt, 2 Schritte | 1 step, 2 steps |
+
+„Auge“ bezeichnet ein Sehorgan. Bei Zeilensprungvideo haben Halbbilder eine andere Bedeutung als bei Stereoaufnahmen. Größenänderungen dürfen im erläuternden Text als Vergrößern oder Verkleinern bezeichnet werden, wenn die Richtung feststeht. Modellnamen und die Bezeichnung „Upscaler“ bleiben erhalten.
+
+**Modellnamen.** Anzeigename, interner Schlüssel, Name der Modelldatei und Ausgabekürzel haben getrennte Aufgaben. Die Menübezeichnung darf Version und Präzision nennen. Bei einer einzigen verfügbaren Variante genügt im Ausgabenamen der kurze Modellname. Unterscheidende Generationen bleiben erhalten, etwa FLUX.1, FLUX.2 und FLUX.3. Für neue Dreamhild-Ausgaben gelten BeyondReality, RealDream-Anima, DreamShaper, PonyRealism und FLUX.3-Klein. Varianten führen die Gruppe ihres Grundbildes fort. Vor einem Modellwechsel in jedem betroffenen Programm auch gespeicherte Einstellungen, Presets, Modellprüfung, Cache und das erneute Öffnen von Ergebnissen prüfen.
 
 ### Ein laufender Auftrag behält seine Einstellungen
 
