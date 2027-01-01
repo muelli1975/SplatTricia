@@ -45,6 +45,14 @@ class OfflineReference(unittest.TestCase):
         blob = "34bb095978cf098ae258e8fdcc1c14cfec0b8515"
         for token in ("(" + name + ")", source, blob):
             self.assertIn(token, note)
+        self.assertEqual(list((root / "docs/standards").glob("Gestaltungs-und-Bedienstandard_*.md")),
+                         [root / name])
+        retired = "DESIGN_STANDARD_STEREOTOOLS.txt"
+        self.assertFalse((root / retired).exists())
+        self.assertNotIn(retired, note)
+        instructions = root / "AGENTS.md"
+        if instructions.is_file():
+            self.assertNotIn(retired, instructions.read_text(encoding="utf-8"))
         data = (root / name).read_bytes().replace(b"\r\n", b"\n")
         header = b"blob %d\0" % len(data)
         self.assertEqual(sha1(header + data).hexdigest(), blob)
