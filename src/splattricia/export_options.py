@@ -5,6 +5,9 @@ from dataclasses import asdict, dataclass, fields
 import math
 
 
+WIGGLE_HEIGHTS = (720, 1080, 1440, 2160)
+
+
 @dataclass(frozen=True)
 class WiggleOptions:
     format: str = "mp4"
@@ -38,12 +41,10 @@ class WiggleOptions:
                 raise ValueError("MP4/PNG/AVIF: 30 oder 60 fps wählen / choose 30 or 60 fps.")
         if type(self.gif_fps) is not int or self.gif_fps not in (10, 15, 20, 25):
             raise ValueError("GIF: 10, 15, 20 oder 25 fps wählen / choose 10, 15, 20 or 25 fps.")
-        if type(self.video_height) is not int or self.video_height not in (720, 1080, 2160):
-            raise ValueError("MP4: 720, 1080 oder 2160 Pixel Bildhöhe wählen.")
-        if type(self.avif_height) is not int or self.avif_height not in (720, 1080, 2160):
-            raise ValueError("AVIF: 720, 1080 oder 2160 Pixel Bildhöhe wählen.")
-        if type(self.png_height) is not int or self.png_height not in (1080, 2160):
-            raise ValueError("PNG: 1080 oder 2160 Pixel Bildhöhe wählen.")
+        for label, height in (("MP4", self.video_height), ("AVIF", self.avif_height),
+                              ("PNG", self.png_height)):
+            if type(height) is not int or height not in WIGGLE_HEIGHTS:
+                raise ValueError(f"{label}: 720, 1080, 1440 oder 2160 Pixel Bildhöhe wählen.")
         if type(self.gif_long_side) is not int or not 64 <= self.gif_long_side <= 2160:
             raise ValueError("GIF: Lange Bildseite von 64 bis 2160 Pixeln wählen.")
         if not isinstance(self.cycle_seconds, (int, float)) or not math.isfinite(self.cycle_seconds) or not 0.5 <= self.cycle_seconds <= 30:

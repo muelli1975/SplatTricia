@@ -52,8 +52,11 @@ def test_options_preserve_settings_per_format_and_do_not_upscale():
     mp4.validate()
     assert mp4.output_size(3840, 2160) == (1280, 720)
     assert mp4.output_size(480, 640) == (480, 640)
+    png = WiggleOptions(format='png', png_height=720)
+    png.validate()
+    assert png.output_size(3840, 2160) == (1280, 720)
     with pytest.raises(ValueError):
-        WiggleOptions(format='png', png_height=720).validate()
+        WiggleOptions(format='png', png_height=721).validate()
 
 
 def test_png_rollback_preserves_frames_after_install_and_restore_errors():

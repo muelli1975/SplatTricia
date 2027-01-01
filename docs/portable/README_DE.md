@@ -31,7 +31,7 @@ SBS in `sbs/` und optionaler Kreuzblick in `cross/` unterstützen JPEG 90 oder 9
 
 Eingabe als einzelnes Foto, beispielsweise JPEG, PNG, TIFF, WebP oder AVIF. Vorhandene gleichnamige Ergebnisse können ersetzt werden. Für Varianten die Einstellungen in den Dateinamen aufnehmen oder separate Ziele verwenden.
 
-Wiggle unterstützt MP4, animiertes AVIF, GIF und nummerierte PNG-Folgen. Die Tiefenkarte zeigt die relative Tiefe aus der mittigen Perspektive.
+Wiggle unterstützt MP4, animiertes AVIF, GIF und nummerierte PNG-Folgen. Für MP4, AVIF und PNG sind 720, 1080, 1440 oder 2160 Pixel als maximale Bildhöhe wählbar (Standard 1080). Kleinere Bilder werden nicht vergrößert. Die Tiefenkarte zeigt die relative Tiefe aus der mittigen Perspektive.
 
 ## Modelle und Downloads
 

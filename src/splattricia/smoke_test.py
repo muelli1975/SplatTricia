@@ -397,10 +397,11 @@ def _check_gui(output_dir):
                         assert dialog.format_menu.cget('values')==list(dialog.formats.values())
                         assert dialog.cget('fg_color') == BG_MAIN
                         _check_children(dialog)
-                        assert dialog.size_menu.cget('values') == ['720','1080','2160']
+                        assert dialog.size_menu.cget('values') == ['720','1080','1440','2160']
                         assert dialog.cycles.cget('state')=='normal' and dialog.cycles.get()=='5'
                         dialog.cycles.delete(0, 'end'); dialog.cycles.insert(0, '1')
-                        dialog.size_menu.set('720')
+                        _choose_wiggle(dialog.size_menu, '1440')
+                        _choose_wiggle(dialog.size_menu, '720')
                         if scale == 1.0:
                             _screenshot(dialog, output_dir/f'wiggle-{locale}.png')
                         dialog.duration.delete(0, 'end')
@@ -412,12 +413,21 @@ def _check_gui(output_dir):
                             assert dialog.cycles.cget('state')=='disabled' and dialog.cycles.get()=='1'
                             assert dialog.size_menu.get() == '1080'
                             assert dialog.fps_menu.get() == '30'
-                            assert dialog.size_menu.cget('values') == ['720','1080','2160']
-                            dialog.size_menu.set('2160'); dialog.fps_menu.set('60')
+                            assert dialog.size_menu.cget('values') == ['720','1080','1440','2160']
+                            _choose_wiggle(dialog.size_menu, '1440')
+                            _choose_wiggle(dialog.size_menu, '2160')
+                            dialog.fps_menu.set('60')
                             _settle(app)
                             _check_children(dialog)
                             if scale == 1.0:
                                 _screenshot(dialog, output_dir/f'wiggle-{choice}-{locale}.png')
+                        _choose_wiggle(dialog.format_menu, dialog.formats['png'])
+                        assert dialog.size_menu.get() == '1080'
+                        assert dialog.size_menu.cget('values') == ['720','1080','1440','2160']
+                        for value in ('720', '1440'):
+                            _choose_wiggle(dialog.size_menu, value)
+                            dialog._capture()
+                            assert dialog.options.png_height == int(value)
                         _choose_wiggle(dialog.format_menu, 'GIF')
                         assert dialog.size_menu.get() == '800'
                         assert dialog.size_menu.cget('values') == ['512', '640', '800', '1024']
@@ -448,6 +458,7 @@ def _check_gui(output_dir):
                     assert saved.gif_long_side == 512
                     assert saved.format == 'gif' and saved.gif_fps == 25 and saved.video_fps == 60
                     assert saved.video_cycles == 1 and saved.cycle_seconds == 1.2
+                    assert saved.png_height == 1440
                     assert saved.video_height == 720
                     assert saved.avif_height == 2160
                     assert saved.avif_fps == 60

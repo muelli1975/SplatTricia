@@ -31,7 +31,7 @@ SBS images in `sbs/` and optional cross-view images in `cross/` support JPEG 90 
 
 Input is a still photo such as JPEG, PNG, TIFF, WebP or AVIF. Existing results with the same name can be replaced. Include settings in file names or use separate destinations for variations.
 
-Wiggle supports MP4, animated AVIF, GIF and numbered PNG sequences. The depth map shows relative depth from the centre view.
+Wiggle supports MP4, animated AVIF, GIF and numbered PNG sequences. MP4, AVIF and PNG support maximum heights of 720, 1080, 1440 or 2160 pixels (default 1080). Smaller images are not enlarged. The depth map shows relative depth from the centre view.
 
 ## Models and downloads
 

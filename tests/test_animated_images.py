@@ -56,14 +56,23 @@ class AnimatedImageTests(unittest.TestCase):
         self.assertEqual(old.avif_height, 1080)
         options = replace(old, format='avif', avif_height=2160, avif_fps=60)
         self.assertEqual(WiggleOptions.from_settings(options.to_settings()), options)
-        for fmt in ('avif',):
-            for height in (720, 1080, 2160):
-                option = replace(old, format=fmt, **{fmt + '_height': height})
-                option.validate()
-                self.assertEqual(option.output_size(3840, 2160), (round(height * 16 / 9), height))
-                self.assertEqual(option.output_size(65, 47), (65, 47))
-            with self.assertRaises(ValueError):
-                replace(old, **{fmt + '_height': 800}).validate()
+
+    def test_height_choices_and_format_defaults(self):
+        initial = WiggleOptions()
+        self.assertEqual((initial.video_height, initial.avif_height, initial.png_height),
+                         (1080, 1080, 1080))
+        for fmt, field in [('mp4', 'video_height'), ('avif', 'avif_height'), ('png', 'png_height')]:
+            for height in (720, 1080, 1440, 2160):
+                with self.subTest(fmt=fmt, height=height):
+                    option = replace(initial, format=fmt, **{field: height})
+                    option.validate()
+                    self.assertEqual(WiggleOptions.from_settings(option.to_settings()), option)
+                    self.assertEqual(option.output_size(3840, 2160), (round(height * 16 / 9), height))
+                    self.assertEqual(option.output_size(2400, 3200), (height * 3 // 4, height))
+                    self.assertEqual(option.output_size(65, 47), (65, 47))
+            for invalid in (800, 1440.0, '1440', True):
+                with self.subTest(fmt=fmt, invalid=invalid), self.assertRaises(ValueError):
+                    replace(initial, format=fmt, **{field: invalid}).validate()
 
     def test_removed_saved_format_preserves_other_preferences(self):
         saved = dict(format='webp', webp_height=2160, webp_fps=60,
