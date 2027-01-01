@@ -60,7 +60,10 @@ class StandardTests(unittest.TestCase):
                             app.wait_variable(tick)
                         else:
                             self.fail('Window remained locked after scaling')
-                        for width, height in ((1280, 880), (1200, 700), (1280, 880)):
+                        # Allow a deliberately short client area in this disposable window
+                        # to exercise overflow even when every normal layout fits.
+                        app.minsize(1200, 560)
+                        for width, height in ((1280, 880), (1200, 700), (1200, 560), (1280, 880)):
                             app.geometry(f'{width}x{height}')
                             settled = ctk.BooleanVar(master=app, value=False)
                             app.after(350, lambda: settled.set(True))
@@ -73,6 +76,8 @@ class StandardTests(unittest.TestCase):
                             shown = bool(app.main_scrollbar.winfo_ismapped())
                             print('VIEWPORT', lang, scale, actual, required, visible, shown, flush=True)
                             self.assertEqual(shown, required > visible)
+                            if height == 560:
+                                self.assertTrue(shown)
                             if height == 880:
                                 self.assertFalse(shown)
                                 self.assertEqual(app.main_canvas.yview(), (0.0, 1.0))
