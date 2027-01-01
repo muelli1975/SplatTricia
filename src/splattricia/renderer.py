@@ -64,8 +64,6 @@ def render_ply_to_outputs(
     float_top_permille: float,
     float_bottom_permille: float,
     gray_anaglyph: bool,
-    jpeg_quality_sbs: int,
-    jpeg_quality_anaglyph: int,
     progress_callback: RenderProgressCallback | None = None,
     photos: Photos = Photos(),
     cross_path: Path | None = None,
@@ -152,14 +150,14 @@ def render_ply_to_outputs(
         )
 
         _notify(progress_callback, "save_sbs", 0.60)
-        if photos.sbs == "jpg95":
-            save_sbs_jpeg(eight(left_rgb), eight(right_rgb), sbs_path, jpeg_quality_sbs)
+        if photos.sbs.startswith("jpg"):
+            save_sbs_jpeg(eight(left_rgb), eight(right_rgb), sbs_path, int(photos.sbs[3:]))
         else:
             write_photo(sbs_path, np.concatenate((left_rgb, right_rgb), axis=1), photos.sbs)
         if cross_path is not None:
             check_cancelled(cancel_callback)
-            if photos.cross == "jpg90":
-                save_cross_jpeg(eight(left_rgb), eight(right_rgb), cross_path)
+            if photos.cross.startswith("jpg"):
+                save_cross_jpeg(eight(left_rgb), eight(right_rgb), cross_path, int(photos.cross[3:]))
             else:
                 write_photo(cross_path, np.concatenate((right_rgb, left_rgb), axis=1), photos.cross)
         anaglyph_seconds = 0.0
@@ -171,8 +169,8 @@ def render_ply_to_outputs(
             anaglyph = make_anaglyph(left_rgb, right_rgb, gray=gray_anaglyph)
             anaglyph_seconds = time.perf_counter() - start
             _notify(progress_callback, "save_anaglyph", 0.90)
-            if photos.anaglyph == "jpg90":
-                save_anaglyph_jpeg(anaglyph, anaglyph_path, jpeg_quality_anaglyph)
+            if photos.anaglyph.startswith("jpg"):
+                save_anaglyph_jpeg(anaglyph, anaglyph_path, int(photos.anaglyph[3:]))
             else:
                 write_photo(anaglyph_path, anaglyph, photos.anaglyph)
             del anaglyph

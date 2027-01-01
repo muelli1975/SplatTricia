@@ -22,8 +22,6 @@ class ProcessingConfig:
     gray_anaglyph: bool = False
     save_cross: bool = False
     append_settings_to_filename: bool = False
-    jpeg_quality_sbs: int = 95
-    jpeg_quality_anaglyph: int = 90
     copy_metadata: bool = True
     save_depth_map: bool = False
     save_wiggle: bool = False
@@ -63,10 +61,4 @@ class ProcessingConfig:
         ):
             raise ValueError(
                 "Seitliche und kippende Vorhänge können nicht kombiniert werden."
-            )
-        if not 1 <= self.jpeg_quality_sbs <= 100:
-            raise ValueError("jpeg_quality_sbs muss zwischen 1 und 100 liegen.")
-        if not 1 <= self.jpeg_quality_anaglyph <= 100:
-            raise ValueError(
-                "jpeg_quality_anaglyph muss zwischen 1 und 100 liegen."
             )

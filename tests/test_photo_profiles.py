@@ -38,3 +38,29 @@ class TestOutputs(unittest.TestCase):
                         self.assertEqual(img.tag_v2[258], (16, 16, 16))
                     if key == 'png16':
                         self.assertEqual(target.read_bytes()[24:26], bytes([16, 2]))
+
+    def test_jpeg_quality_and_chroma(self):
+        import io
+        import numpy as np
+        from PIL import Image, JpegImagePlugin
+        from splattricia.output_writer import save_sbs_jpeg, save_cross_jpeg, save_anaglyph_jpeg
+
+        pixels = np.arange(32 * 64 * 3, dtype=np.uint8).reshape(32, 64, 3)
+        flipped = pixels[:, ::-1].copy()
+        with tempfile.TemporaryDirectory() as folder:
+            for quality in (90, 95):
+                key = 'jpg' + str(quality)
+                chosen = Photos(sbs=key, cross=key, anaglyph=key)
+                profile = Photos.load(chosen.dump())
+                self.assertEqual(chosen, profile)
+                sbs, ana, cross = profile.paths(Path(folder), key, True)
+                save_sbs_jpeg(pixels, flipped, sbs, int(profile.sbs[3:]))
+                save_cross_jpeg(pixels, flipped, cross, int(profile.cross[3:]))
+                save_anaglyph_jpeg(pixels, ana, int(profile.anaglyph[3:]))
+                baseline = io.BytesIO()
+                Image.fromarray(pixels).save(baseline, 'JPEG', quality=quality, subsampling=0)
+                with Image.open(baseline) as expected:
+                    for path in (sbs, ana, cross):
+                        with Image.open(path) as output:
+                            self.assertEqual(output.quantization, expected.quantization)
+                            self.assertEqual(JpegImagePlugin.get_sampling(output), 0)

@@ -39,7 +39,7 @@ def test_render_exports_preserve_stereo_and_use_original_depth_camera(tmp_path, 
     common = dict(ply_path=tmp_path/'fake.ply', device=torch.device('cpu'), deviation_permille=15,
                   window_position_percent=100, window_back_permille=2,
                   float_left_permille=5, float_right_permille=5, float_top_permille=0, float_bottom_permille=0,
-                  gray_anaglyph=False, jpeg_quality_sbs=95, jpeg_quality_anaglyph=90)
+                  gray_anaglyph=False)
     module.render_ply_to_outputs(**common, sbs_path=tmp_path/'before.jpg', anaglyph_path=tmp_path/'before_a.jpg')
     original_cameras = cameras[:]
     cameras.clear()

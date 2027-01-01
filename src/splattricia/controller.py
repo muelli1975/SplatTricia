@@ -341,8 +341,6 @@ class ProcessingController:
                     float_top_permille=self.config.float_top_permille,
                     float_bottom_permille=self.config.float_bottom_permille,
                     gray_anaglyph=self.config.gray_anaglyph,
-                    jpeg_quality_sbs=self.config.jpeg_quality_sbs,
-                    jpeg_quality_anaglyph=self.config.jpeg_quality_anaglyph,
                     progress_callback=render_progress,
                     depth_path=item.depth_path,
                     wiggle_path=item.wiggle_path,

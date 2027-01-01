@@ -644,7 +644,7 @@ def _check_cross_render():
                 anaglyph_path=root/'anaglyph.jpg', cross_path=root/'cross.jpg', device=torch.device('cpu'),
                 deviation_permille=20, window_position_percent=100, window_back_permille=0,
                 float_left_permille=10, float_right_permille=0, float_top_permille=0, float_bottom_permille=0,
-                gray_anaglyph=True, jpeg_quality_sbs=95, jpeg_quality_anaglyph=90)
+                gray_anaglyph=True)
             with Image.open(root/'sbs.jpg') as image:
                 sbs = np.asarray(image)
             with Image.open(root/'cross.jpg') as image:
@@ -667,7 +667,7 @@ def _check_cross_render():
                 photos=Photos(sbs='png16', cross='tif16', enabled=False),
                 deviation_permille=20, window_position_percent=100, window_back_permille=0,
                 float_left_permille=10, float_right_permille=0, float_top_permille=0, float_bottom_permille=0,
-                gray_anaglyph=False, jpeg_quality_sbs=95, jpeg_quality_anaglyph=90)
+                gray_anaglyph=False)
             assert result.anaglyph_seconds == 0 and not list(root.glob('anaglyph.*'))
             assert (root/'sbs.png').read_bytes()[24:26] == bytes([16, 2])
             with Image.open(root/'cross.tif') as image:
