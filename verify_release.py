@@ -60,7 +60,7 @@ def program_version():
 
 def check_version():
     version = program_version()
-    for rel in ["README_DE.txt", "README_EN.txt", "BUILD.md", "docs/build-checklist.md"]:
+    for rel in ["docs/portable/README_DE.md", "docs/portable/README_EN.md", "BUILD.md", "docs/build-checklist.md"]:
         heading = (ROOT / rel).read_text(encoding="utf-8-sig").splitlines()[0]
         if not re.search(r"SplatTricia " + re.escape(version) + r"(?:\s|$)", heading):
             fail(f"Versionsangabe {version} fehlt in der Überschrift von {rel}.")
@@ -102,7 +102,7 @@ def check_license_boundary() -> None:
     license_text = (ROOT / "LICENSE.txt").read_text(encoding="utf-8")
     if "MIT License" not in license_text or "Copyright (c) 2026 Christoph Müller" not in license_text:
         fail("LICENSE.txt ist nicht die erwartete SplatTricia-MIT-Lizenz.")
-    for rel in ["README_DE.txt", "README_EN.txt", "SOURCE_README.md"]:
+    for rel in ["docs/portable/README_DE.md", "docs/portable/README_EN.md", "SOURCE_README.md"]:
         text = (ROOT / rel).read_text(encoding="utf-8").lower()
         if "mit" not in text or "sharp" not in text:
             fail(f"Lizenztrennung ist in {rel} nicht ausreichend dokumentiert.")
@@ -111,10 +111,10 @@ def check_license_boundary() -> None:
 def check_dist(dist: Path) -> None:
     expected = [
         dist / "SplatTricia.exe",
-        dist / "README_DE.txt",
-        dist / "README_EN.txt",
+        dist / "README_DE.md",
+        dist / "README_EN.md",
         dist / "LICENSE.txt",
-        dist / "LICENSES.txt",
+        dist / "licenses" / "LICENSES.txt",
         dist / "source" / "LICENSE.txt",
         dist / "source" / "requirements-lock.txt",
         dist / "source" / "src" / "splattricia" / "gui.py",

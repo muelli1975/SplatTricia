@@ -26,7 +26,7 @@ tools/
 test/
 
 # Portable test-package staging
-portable/
+/portable/
 preview-exe/
 base/
 publish/

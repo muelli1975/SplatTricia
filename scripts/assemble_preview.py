@@ -108,20 +108,9 @@ def assemble(base: Path, output: Path, stable: bool = False, *, application_vers
         if path.is_file() and path.suffix in ('.md','.txt','.py','.bat','.spec'):
             shutil.copy2(path,source/path.name)
     shutil.copytree(ROOT/'assets',source/'assets')
-    for name in ['README_DE.txt','README_EN.txt','LICENSE.txt']:
-        shutil.copy2(ROOT/name,app/name)
-    if runtime_version is None:
-        instructions = installation_text(stable)  # Original multi-part release workflow.
-    else:
-        instructions = (
-            f'SplatTricia {application_version} · Windows-Testversion / Windows test build\n'
-            f'Laufzeitbasis / Runtime based on SplatTricia {runtime_version}\n\n'
-            'Das Testarchiv vollständig entpacken und SplatTricia.exe starten. '
-            'Die Laufzeitdateien sind enthalten. Das SHARP-Modell ist separat erforderlich. '
-            'Siehe README_DE.txt.\n\n'
-            'Extract the entire test archive and run SplatTricia.exe. '
-            'The runtime is included. The SHARP model is required separately. See README_EN.txt.\n')
-    (app/'INSTALLATION.txt').write_text(instructions, encoding='utf-8')
+    from portable_layout import install
+    install(app)
+    shutil.copytree(ROOT/'docs/portable',source/'docs/portable',dirs_exist_ok=True)
     (app/'models').mkdir(exist_ok=True)
     # Locale resources belong to the updated application. All other frozen
     # runtime files must remain identical before the EXE is rebuilt.

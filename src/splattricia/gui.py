@@ -110,7 +110,7 @@ class SplatTriciaApp(ctk.CTk):
             self.withdraw()
             self.attributes("-alpha", 0.0)
         self.app_dir = app_dir
-        expire_logs(self.app_dir)
+        expire_logs(self.app_dir / "logs")
         self.settings_path = app_dir / "settings.json"
         self.settings = load_settings(self.settings_path)
         self.photos = Photos.load(self.settings.get("photos"))
@@ -904,7 +904,7 @@ class SplatTriciaApp(ctk.CTk):
         self.cancel_event.clear()
         self.error_log_lines = []
         try:
-            (self.app_dir / ERROR_LOG_NAME).unlink(missing_ok=True)
+            (self.app_dir / "logs" / ERROR_LOG_NAME).unlink(missing_ok=True)
         except OSError:
             pass
         self.is_running = True
@@ -1105,7 +1105,8 @@ class SplatTriciaApp(ctk.CTk):
         if not self.error_log_lines:
             return None
         try:
-            path = self.app_dir / ERROR_LOG_NAME
+            path = self.app_dir / "logs" / ERROR_LOG_NAME
+            path.parent.mkdir(exist_ok=True)
             path.write_text("\n".join(self.error_log_lines) + "\n", encoding="utf-8")
             return path
         except OSError:

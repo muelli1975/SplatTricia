@@ -1,5 +1,7 @@
 # SplatTricia 1.1
 
+[User guide](docs/portable/README_EN.md)
+
 [Downloads and SHA-256](https://github.com/muelli1975/SplatTricia/releases/tag/v1.1) · [Deutsch](README_DE.md)
 
 SplatTricia 1.1 adds optional depth maps and wiggle animations. The [previous 1.0](https://github.com/muelli1975/SplatTricia/releases/tag/v1.0) remains available.

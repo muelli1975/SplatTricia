@@ -7,6 +7,8 @@ build=identity(app,version,mode)
 dest=Path("ui-package")
 dest.mkdir(exist_ok=True)
 zipname=dest/filename(build)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from portable_layout import install, verify
 if source=='portable':
     base=Path('portable')/app
     for name in ['BUILD_INFO.json','build-info.json']:
@@ -17,6 +19,7 @@ if source=='portable':
             p.write_text(json.dumps(obj,indent=2),encoding='utf-8')
     if (base/'source').is_dir():
         shutil.copytree(Path('src')/app.lower(),base/'source/src'/app.lower(),dirs_exist_ok=True,ignore=shutil.ignore_patterns('__pycache__'))
+    install(base)
     with zipfile.ZipFile(zipname,'w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:
         for file in base.rglob('*'):
             if file.is_file():z.write(file,file.relative_to(base.parent))
@@ -24,6 +27,7 @@ if source=='portable':
 else:
     original,=Path().glob(source)
     shutil.copyfile(original,zipname)
+verify(zipname)
 manifest=describe(zipname,build)
 (dest/'build.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
 sha=manifest['archive_sha256']

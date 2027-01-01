@@ -40,7 +40,7 @@ jobs:
         PYTHONUTF8: '1'
       run: python tests/ui_language.py SplatTricia 1.2
     - uses: actions/upload-artifact@v4
-      if: always() && hashFiles('ui-results/language*') != ''
+      if: (always() && hashFiles('ui-results/language*') != '') && contains(github.event.head_commit.message, '[structure-test]') == false
       with:
         name: SplatTricia-Windows-language
         path: ui-results/language*
@@ -94,7 +94,7 @@ jobs:
     - name: Check digests and measure both applications on the same desktop
       run: python checks/tests/desktop_costs.py
     - uses: actions/upload-artifact@v4
-      if: always() && hashFiles('desktop-costs.json') != ''
+      if: (always() && hashFiles('desktop-costs.json') != '') && contains(github.event.head_commit.message, '[structure-test]') == false
       with:
         name: SplatTricia-Windows-response
         retention-days: 7
@@ -143,6 +143,7 @@ jobs:
         sparse-checkout: '**/*.py'
     - run: python3 checks/tests/package_manifest.py inventory-spec.json
     - uses: actions/upload-artifact@v4
+      if: contains(github.event.head_commit.message, '[structure-test]') == false
       with:
         name: ${{ github.event.repository.name }}-Windows-inventory
         path: inventory.json.gz
@@ -158,6 +159,7 @@ jobs:
     - uses: actions/checkout@v4
       with:
         persist-credentials: false
+    - run: python3 tests/test_portable_layout.py -v
     - run: python3 tests/test_ui_actions.py -v
     - run: python3 tests/test_log_retention.py -v
     - run: python3 tests/test_cache_metadata.py -v
@@ -266,8 +268,9 @@ jobs:
         if-no-files-found: error
         retention-days: 14
         compression-level: 0
-      if: always()
+      if: (always()) && contains(github.event.head_commit.message, '[structure-test]') == false
     - uses: actions/upload-artifact@v4
+      if: contains(github.event.head_commit.message, '[structure-test]') == false
       with:
         name: SplatTricia-1.2-Windows-Test
         path: ui-package/

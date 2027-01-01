@@ -6,7 +6,7 @@ import json
 
 build = checked(archive,APP,VERSION,digest(exe))
 assert build['mode']=='regular'
-log = exe.parent/'splattricia_startup_error.log'
+log = exe.parent/'logs'/'splattricia_startup_error.log'
 assert not log.exists(), log.read_text(encoding='utf-8')
 failures = []
 for delay in (0, .35, 1, 7):

@@ -84,9 +84,8 @@ if errorlevel 1 exit /b 1
 echo [5/7] Lizenzen sammeln ...
 "!PYTHON!" collect_licenses.py --output "!DIST_DIR!\LICENSES.txt"
 if errorlevel 1 exit /b 1
-copy /y LICENSE.txt "!DIST_DIR!\LICENSE.txt" >nul
-copy /y README_DE.txt "!DIST_DIR!\README_DE.txt" >nul
-copy /y README_EN.txt "!DIST_DIR!\README_EN.txt" >nul
+"!PYTHON!" scripts\portable_layout.py "!DIST_DIR!" --install
+if errorlevel 1 exit /b 1
 
 if not exist "!DIST_DIR!\source\LICENSE.txt" (
     echo FEHLER: source\LICENSE.txt fehlt im Release.

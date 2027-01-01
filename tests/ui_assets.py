@@ -49,7 +49,7 @@ elif app=='SplatTricia':
     meta = dict(version=runtime,exe=r.digest(original),assets=r.BASE_PACKAGES)
     (base/'reference.json').write_text(json.dumps(meta))
     print('RUNTIME',json.dumps(meta))
-    assert ('SplatTricia '+version) in (package/'INSTALLATION.txt').read_text(encoding='utf-8')
+    assert ('SplatTricia '+version) in (package/'README_DE.md').read_text(encoding='utf-8')
 
 else:
     raise ValueError(app)

@@ -69,7 +69,8 @@ def install_portable_gsplat_backend() -> None:
 
 def write_startup_error(base_dir: Path) -> None:
     try:
-        (base_dir / STARTUP_LOG_NAME).write_text(
+        (base_dir / "logs").mkdir(exist_ok=True)
+        (base_dir / "logs" / STARTUP_LOG_NAME).write_text(
             traceback.format_exc(),
             encoding="utf-8",
         )

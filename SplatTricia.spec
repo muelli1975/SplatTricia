@@ -25,7 +25,7 @@ source_dir = ROOT / "source"
 if source_dir.exists():
     DATA_ITEMS.append((str(source_dir), "source"))
 
-for filename in ["README_DE.txt", "README_EN.txt", "LICENSE.txt", "LICENSES.txt"]:
+for filename in ["LICENSE.txt", "LICENSES.txt"]:
     src = ROOT / filename
     if src.exists():
         DATA_ITEMS.append((str(src), "."))

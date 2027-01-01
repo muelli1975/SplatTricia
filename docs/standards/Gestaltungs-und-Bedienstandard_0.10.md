@@ -541,3 +541,84 @@ Je Programm festhalten, welche Regeln sich mit Tk, ttk und CustomTkinter zuverl�
 > Wenn sich die Regeln zuverlässig einhalten lassen, spricht das für die bestehende Technik. Bleiben wiederkehrende, technisch bedingte Probleme, dieselben Prüffälle mit einer alternativen GUI erproben und den Nutzen gegen den Umstellungsaufwand abwägen.
 
 **Ausblick.** Für einen möglichen Vergleich mit Qt genügt zunächst ein getrenntes Musterformular mit identischen Feldern. Startzeit, Paketgröße, Skalierungswechsel, Tastaturbedienung und sichtbare Zeilen auf Full HD bilden die Vergleichsgrundlage. Ein späteres experimentelles Comfy-DDD kann mit einer regulären Spalte, einer Hauptaktion und klarer Statusanzeige beginnen. Das ist keine Entscheidung über einen Technikwechsel oder eine Veröffentlichung.
+
+## Programmordner und Projektstruktur
+
+Diese Festlegungen gelten für alle elf Programme und ihre unterstützten Betriebssysteme. Bei einer Änderung bleibt der Ausgangsstand als Git-Revision nachvollziehbar. Ältere Standardfassungen stehen in der Versionsgeschichte. Die verbindliche Fassung enthält auch die Prüfregeln und die F1-Ergänzung.
+
+### Sieben Schritte pro Programm
+
+1. Vor dem Umbau die gemeinsame Fassung und die fachlichen Ausnahmen festlegen.
+2. Im Entwicklungszweig Einstiegspunkt, Ressourcen, Ablage beim ersten Start, gespeicherte Daten, Exportziele und Bauverfahren erfassen. Vorherigen Stand für den Vergleich festhalten.
+3. Persönliche Daten von mitgelieferten Ressourcen, technischen Protokollen und temporären Dateien trennen. Programme aus verschobenen Ordnern mit Leerzeichen und Umlauten starten. Einstellungen, Vorlagen und fortsetzbare Aufträge erneut öffnen.
+4. Beide Bedienungsanleitungen auf identische Funktionen, Versionen, Verweise und Dateinamen prüfen. In jedem entpackten Paket mit den Quellen vergleichen.
+5. Quellcode, Tests, Werkzeuge, Dokumentation und Abhängigkeiten nach Aufgabe ablegen. Vor dem Entfernen früherer Wege auch dynamische Importe, Worker, Prüfungen und Plattformskripte kontrollieren.
+6. Dieselben fachlichen Tests vor und nach dem Umbau ausführen. Pfade, Ausgabeformate, Benennung, Reihenfolge, Farben, Bittiefen und optional erzeugte Unterordner vergleichen. Auswahl, Abbruch, Schließen und Wiederöffnung einbeziehen.
+7. Je angebotenem Betriebssystem das fertige Paket auf Inhalt, Start, Bedienung und Ressourcen prüfen. Im Windows-Test 100, 125 und 150 Prozent in beiden Sprachen einbeziehen. Fehlende Plattform-, Geräte- oder Inferenznachweise ausdrücklich offen lassen. Die Paketprüfung erteilt keine Freigabe zur Veröffentlichung.
+
+### Portable Ablage
+
+- Neben dem Startprogramm stehen `README_DE.md`, `README_EN.md` und die bestehende Programmlizenz als `LICENSE.txt`, soweit eine solche vorliegt. Drittanbieterhinweise unter `licenses/` sammeln. Verbindliche mitgelieferte Lizenzpfade beibehalten, wenn Abhängigkeiten sie voraussetzen. Quellcodebeigaben und ausführbare Werkzeuge bleiben erreichbar.
+- Portabler Stamm ist der Programmordner, auf macOS der Ordner neben dem App-Paket. In das App-Paket gehören ausschließlich mitgelieferte Daten. Schreibgeschützte Installationen und benutzergewählte Ziele berücksichtigen. Keine veränderlichen Daten in `_internal/`.
+- Einstellungen als `settings.json` direkt im Stamm. Eigenständige Vorlagen in `presets/` und `prompts/`. Spezialisierte Daten wie eigene Logos, Projektwiederherstellung und getrennte Fotoeinstellungen behalten ihre Funktion. Dateien und Verzeichnisse nur bei Bedarf anlegen. Technische Ordnernamen bleiben englisch und unabhängig von Sprache und Programmversion.
+- Modelle in `models/`, nachinstallierte Laufzeiten in `runtime/`, Werkzeuge in `tools/`, fortsetzbare Übertragungen in `downloads/`, interne Arbeitsdaten in `work/`. Gebündelte Ressourcen und Laufzeiten dürfen im internen Paketbereich bleiben. Adapter verwenden die vom jeweiligen Backend benötigte Struktur.
+- Dreamhild speichert die aktive Unterhaltung mit Eingabe und Entwürfen in `chat/session.json`. Nur ein bestätigter neuer Chat oder das bestätigte Zurücksetzen verwirft den bisherigen Chat. RestoRenate führt den manuell löschbaren Auftragsverlauf unter `history/jobs.jsonl`. Nach Bestätigung auch die Zuordnung im Arbeitsspeicher leeren. Originale und Ergebnisse bleiben erhalten.
+- Unter `logs/` nur eigene technische Protokolle nach 24 Stunden ohne Änderung bereinigen. Keine unbekannten Dateien, Verknüpfungsziele, persönlichen Daten, wiederverwendbaren Modelle, unvollständigen Übertragungen oder pausierten Aufträge entfernen. Entbehrliche temporäre Daten nach erfolgreichem Abschluss entfernen. Kein automatischer Import aus früheren Ablagen und keine Löschung früherer Nutzerdaten. Vor dem Umstieg die geänderten Pfade dokumentieren.
+
+### Ausgabeordner bleiben erhalten
+
+Bestehende Standardziele und benutzerdefinierte Ausgabeordner beibehalten. `output/` genau dort verwenden, wo das jeweilige Verfahren es vorsieht. Kein zusätzlicher Sammelordner. Die folgende Liste bezeichnet mögliche Pfade, keine Aufforderung, leere Verzeichnisse anzulegen.
+
+| Programm | Zu erhaltende Struktur |
+| --- | --- |
+| AnaChroma | Relative Ordner der Eingabebilder im Ziel. |
+| DepthTricia | `sbs/`, `cross/`, `anaglyph/`, `depth_maps/` und `_temp/`. |
+| DiaDoris | Gewählter Projekt- und Exportpfad. Temporäre Zwischenmedien bleiben getrennt. |
+| Dreamhild | Bildgruppen und Varianten direkt im Ziel. Reservierungen schützen parallele Schreibvorgänge. |
+| Freeda | Relative Eingabestruktur. Web- und Druckausgabe im Dateinamen unterscheiden. |
+| RestoRenate | Ergebnisse, Kopien und LUT-Varianten am gewählten Ziel. |
+| Scalerina | Videodateien im Ziel. `.scalerina-resume-<ID>/` mit Auftragsabschnitten für die Fortsetzung erhalten. |
+| SplatTricia | `sbs/`, `cross/`, `anaglyph/`, `depth_maps/`, `_temp/`, `wiggle/` mit eigenen `…_frames/` für PNG-Folgen. |
+| StereoFine | `sbs/`, `cross/` und `anaglyph/`. Die Begleitdateien in `_stereofine/` gehören zur Eingabe. |
+| TransCora | Relative Quellordner bei Foto- und Videostapeln entsprechend der Auswahl, getrennte Halbbilder und verfahrensbedingte Medienstrukturen. |
+| Wigglinde | `wiggle/` mit eigenen `…_png/` für Bildfolgen, `depth_maps/` samt Zuordnungsdaten und `_temp/`. |
+
+### Quellcode und Bedienungsanleitungen
+
+Im Projektstamm stehen `README.md` auf Englisch und `README_DE.md` auf Deutsch, die vorhandene Lizenz, Projektregeln sowie erforderliche Konfigurations- und Einstiegsdateien. `src/<programmname>/` enthält den Programmcode, `assets/` feste Ressourcen, `tests/` Prüfungen, `scripts/` Bau- und Wartungsskripte, `.github/workflows/` die Automatisierung. Je nach Bedarf `native/`, `vendor/`, `examples/`, `licenses/`. Eigenständige native Komponenten und deren Quellen zusammenhalten.
+
+Die einzige aktuelle gemeinsame Norm liegt in `docs/standards/`, Versionshinweise in `docs/releases/`, die zwei Paket-Anleitungen in `docs/portable/`. Je Sprache dieselben Inhalte in derselben Reihenfolge mit Programmnamen und Version, Funktionsumfang, Voraussetzungen, Start, ersten Schritten, Bedienung, Formaten, Modellen und Downloads, Datenablage, Tastenkürzeln, Fehlerbehebung, Lizenzen und Quellen. Sachlich unzutreffende Abschnitte weglassen. Die Bezeichnungen der Oberfläche verwenden. F1 bleibt eine kurze Bedienhilfe. Keine dritte Anleitung, alte Entwicklungsanweisungen, Testdaten oder persönlichen Dateien im Paketstamm.
+
+## P1 · Dateien zwischen den Programmen weitergeben
+
+Alle Programme mit Fotoeingabe müssen JPEG 90 und 95 mit 4:4:4, PNG und TIFF mit 8 und 16 Bit je Kanal, AVIF als Einzelbild und beide WebP-Varianten lesen. Für die Stapelauswahl, direkt geöffnete Dateien, Vorschau und Verarbeitung gelten dieselben Formate. Dazu gehören die Endungen .jpeg und .tiff und deren Großschreibung. Die Fachfunktion bleibt maßgeblich. Eine Full-SBS-Anwendung benötigt zwei korrekt angeordnete Halbbilder. Ein 16-Bit-Tiefenbild ist kein Farb-Stereopaar.
+
+- Farbmuster mit 65 536 Abstufungen in PNG und TIFF ohne Zwischenkonvertierung prüfen. StereoFine bewahrt die Originalwerte im Master, AnaChroma im hochpräzisen Rechenweg und DepthTricia für das Farbrendering bei 16-Bit-Ausgabe. Modell- und Anzeigewege dürfen eine getrennte 8-Bit-Kopie verwenden. Eine höhere Ausgabebittiefe stellt verlorene Quellwerte nicht wieder her.
+- 8-Bit-Arbeitswege verwenden den ganzen Tonwertbereich und lassen das Original unverändert. RGB16 wird im 8-Bit-Decoder auf das obere Byte abgebildet. Bei 16-Bit-Graustufen vor der RGB-Umwandlung skalieren. Die Prüfungen umfassen Schwarz, Mitteltöne, Weiß, Kanalreihenfolge, Farbraum, Orientierung und Transparenz passend zur Zielaufgabe. Keine neue 32-Bit-Option.
+- TIFF mit LZW aus den eigenen 8-Bit-Exporten, Deflate und unkomprimierte TIFFs getrennt prüfen. Das Öffnen der Vorschau ersetzt die Probe mit Export nicht.
+- Bei Animationen zwischen Einzelbild und Bildfolge unterscheiden. Nie stillschweigend nur Bild eins übernehmen. In Videoeingaben MP4, GIF, animiertes AVIF und die nummerierten PNG-Folgen der Wiggle-Ausgabe mit definierter Bildrate prüfen. Datum und Dateisystemreihenfolge bestimmen die Bildrate nicht. Ein Durchlauf, Dauer, Bildreihenfolge, letzte Ansicht, Abbruch, erneutes Öffnen und unvollständige Folgen sind eigene Prüfungen. Bei Fotos Animationen verständlich abweisen. ISO und stereoskopische Blu-ray-Daten bleiben spezialisierten Eingaben vorbehalten.
+- Für jeden neuen Stand echte Ausgabedateien wieder einlesen. Geprüfte Quellmodule, fertige Pakete und reale Geräteversuche getrennt ausweisen. Ein lesbarer Dateiname genügt nicht.
+
+## P1 · F1-Hilfe, Schrift und Scrollleisten
+
+Die Mindesthöhe eines Eintrags beträgt 30 logische Pixel. Bei 125 und 150 Prozent sind das rund 38 und 45 Pixel. Bei Bedarf wächst nur der betreffende Eintrag. Es gelten 4 Pixel unter der Abschnittsüberschrift, 8 Pixel zwischen benachbarten Bereichen, 12 Pixel seitlicher Innenrand und 16 Pixel zwischen Kürzel und Erklärung sowie beim Gruppenwechsel einschließlich Trennlinie. Die reguläre Schrift entspricht 13 Pixeln oder einer vergleichbaren Systemschrift.
+
+Kürzel sind fett, hellgolden und rechtsbündig. Erklärungen beginnen linksbündig auf derselben ersten Grundlinie. Schriftaufstieg und Zeilenhöhe messen. Keine pauschale Korrektur um einen Bildpunkt. Bei voneinander unabhängigen Abschnitten bemisst sich die Kürzelspalte je Abschnitt. Kurze Hilfen benötigen beim normalen Öffnen weder Umbruch noch Scrollleiste. Zusammengehörige Tastennamen zusammenhalten.
+
+Die Scrollleiste erst bei realem Überlauf einblenden. Bei wieder ausreichender Fläche die volle Breite freigeben. Dunkle Spur #181818, Griff #555555, bei Hover #737373, beim Ziehen #808080, gesperrt #282828. Vorhandene Pfeile sind hellgolden, gesperrt grau. Bei erzwungenem Überlauf auch die tatsächlich gezeichnete Spur, Pfeile, Mausrad, Ziehen und letzte Zeile prüfen. Bei 100, 125 und 150 Prozent auf Deutsch und Englisch öffnen, verkleinern, vergrößern und erneut öffnen.
+
+## P2 · Überholte Gestaltung entfernen
+
+Für Rahmen und Eingaben gelten eckige Konturen. Die Kontrollkästchen behalten durchgängig 2 Pixel Radius. Abstände und Konturen getrennt behandeln. Keine Änderungen an Schiebereglern, Bildmasken, Vorschaugeometrie oder gespeicherten Werten.
+
+Vor einer Entfernung auch dynamische Namen, Importe, Paketlisten, Tests, Vorlagen und Übersetzungen prüfen. Tote Bezeichner und doppelte Zustandslogik entfernen. Prüfungen müssen die verwendete Implementierung erfassen. Historische Fassungen bleiben über Git nachvollziehbar. Lokale Kopien für eigenständig startende Programme werden bei jeder Änderung gemeinsam verglichen.
+
+## F1-Bedienhilfen und Namensfelder
+
+StereoFine ist die Referenz für den Zeilenabstand. Alle Maße gelten bei 100 % und werden einmal skaliert.
+
+- Ein einzeiliger Eintrag belegt mindestens 30 px von Zeile zu Zeile (28 px reguläre Höhe und je 1 px Reserve). Bei 125 und 150 % sind das rund 38 und 45 px. Die tatsächliche Schrift darf mehr Platz beanspruchen. Mehrzeilige Einträge wachsen gemeinsam, die erste Textzeile bleibt dem Kürzel zugeordnet.
+- Helle Abschnittstitel in Fettschrift, rechtsbündige hellgoldene Kürzel und linksbündige helle Erklärungen in der regulären Schrift (13 px bzw. vergleichbare Systemschrift). 4 px unter dem Abschnittstitel, 8 px zwischen benachbarten Bereichen, 12 px Innenrand links und rechts, 16 px zwischen Kürzel und Erklärung sowie für den Gruppenwechsel einschließlich Trennlinie.
+- Die Breite nach den angezeigten Texten bemessen. Kurze Hilfen bleiben kompakt. Zusammengehörige Tasten und Bezeichnungen wie „Bild ab“ möglichst ganz lassen. Erst zwischen Alternativen umbrechen. Bei Platzmangel ganze Gruppen untereinander anordnen und vertikales Scrollen ermöglichen.
+- Für Prompt- und Presetnamen in Dreamhild und RestoRenate 400 px nutzbare Feldbreite anstreben und mindestens 28 px Höhe vorsehen. Auf schmalen Bildschirmen die Breite begrenzen. Die Breite begrenzt die Zeichenanzahl nicht.
+- In Deutsch und Englisch bei 100, 125 und 150 % die tatsächliche Geometrie, Umbrüche, Sichtbarkeit der letzten Zeile und die Bedienung mit Tastatur prüfen.
