@@ -60,6 +60,9 @@ class StandardTests(unittest.TestCase):
         except self.tk.TclError as exc:
             self.skipTest(str(exc))
         self.addCleanup(self.close_ctk, root)
+        callback_errors = []
+        root.report_callback_exception = lambda *args: callback_errors.append(args)
+        self.addCleanup(self.assertEqual, callback_errors, [])
         sys.path.insert(0, str(ADAPTER.parent))
         try:
             mod = import_module(ADAPTER.name + ".photo_dialog")
@@ -96,7 +99,14 @@ class StandardTests(unittest.TestCase):
                         self.assertEqual(control.cget('corner_radius'), 0)
                 self.assertEqual(dlg.ana.cget('state'), 'disabled')
                 dlg.reset_button.invoke()
+                # Close before deferred work fires, then immediately reuse the same UI.
+                sibling = root.after(60000, lambda: None)
+                pending = [dlg.after(60000, lambda: None), dlg.sbs.after(60000, lambda: None)]
                 dlg.cancel_button.invoke()
+                timers = root.tk.splitlist(root.tk.call("after", "info"))
+                self.assertTrue(set(pending).isdisjoint(timers))
+                self.assertIn(sibling, timers)
+                root.after_cancel(sibling)
                 self.assertFalse(saved)
                 dlg = show()
                 dlg.apply_button.invoke()
