@@ -78,6 +78,33 @@ class EvidenceTests(unittest.TestCase):
         self.build['version'] = '1.1'
         self.assertTrue(self.evaluate('passive')[0]['blocked'])
 
+    def test_pinned_regular_medians_and_first_process(self):
+        ref = json.loads(Path(__file__).with_name('ui_reference.json').read_text(encoding='utf-8'))
+        provenance = ref['regular_timing_run']
+        self.assertRegex(provenance['commit'], r'^[0-9a-f]{40}$')
+        for field in ('archive_sha256', 'exe_sha256'):
+            self.assertRegex(provenance[field], r'^[0-9a-f]{64}$')
+        self.assertEqual(len(ref['medians']), 6)
+        order = [120, 144, 96]
+        for dpi in order:
+            for i in (0, 1):
+                key = f"SplatTricia/1.2/Windows_x64/regular/normal/{'-'.join(map(str, order))}/{dpi}/{i}"
+                row = ref['medians'][key]
+                self.assertEqual(len(row['samples']), 3)
+                self.assertEqual(row['seconds'], sorted(row['samples'])[1])
+                self.assertEqual(row['evidence'], provenance['workflow_job'])
+                self.assertTrue(all(0 < t for t in row['samples']))
+        self.change_times([2.641, 1.3, 1.4, 1.5])
+        key = self.evaluate()[0]['case']
+        self.ref['medians'] = {key: dict(seconds=1.3, evidence='checked')}
+        self.ref['regular_timing_run'] = dict(first=2.141, workflow_job='checked')
+        case = self.evaluate()[0]
+        self.assertEqual(case['limit'], 2.3)
+        self.assertEqual(case['initial_hint'], 3.53265)
+        self.assertEqual(case['warnings'], [])
+        self.ref['regular_timing_run']['first'] = 1.2
+        self.assertEqual(self.evaluate()[0]['warnings'], ['initial launch'])
+
     def test_invalid_or_mixed_samples_cannot_pass(self):
         for value in (0, -1, True, float('nan'), float('inf')):
             with self.subTest(value=value), self.assertRaises(ValueError):

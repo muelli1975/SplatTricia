@@ -125,14 +125,22 @@ def evaluate_startup(series, reference, build, protocol, order):
                 raise ValueError('Missing exception justification or evidence')
             limit = _seconds(exception['seconds'])
         notices = []
-        if initial > (limit if pos == 0 else min(history, limit)):
+        initial_hint = min(history, limit)
+        if pos == 0:
+            # The first process on a runner is never compared to a warm median.
+            initial_hint = 5.0
+            origin = reference.get('regular_timing_run')
+            if baseline and origin and origin['workflow_job'] == baseline['evidence']:
+                initial_hint = min(initial_hint, _allowance(_seconds(origin['first'])))
+        if initial > initial_hint:
             notices.append('initial launch')
         if any(v > min(history, limit) for v in values):
             notices.append('slow control')
         if typical > history:
             notices.append('review historical trend')
         result.append(dict(case=key, initial=initial, controls=values, median=typical,
-                           historical_hint=history, limit=limit, exception=exception,
+                           initial_hint=initial_hint, historical_hint=history, limit=limit,
+                           exception=exception,
                            warnings=notices, blocked=typical > limit))
     return result
 
@@ -147,7 +155,7 @@ def assess_startup(folder, series, reference, build, protocol, order):
             level = 'error' if row['blocked'] else 'warning'
             detail = ', '.join(row['warnings'])
             print(f"::{level}::{row['case']} {detail}, initial {row['initial']}s, "
-                  f"controls {row['controls']}, median {row['median']}s, "
+                  f"initial hint {row['initial_hint']}s, controls {row['controls']}, median {row['median']}s, "
                   f"historical hint {row['historical_hint']}s, limit {row['limit']}s", flush=True)
     if any(row['blocked'] for row in results):
         raise ValueError('Repeated slow startup requires review')

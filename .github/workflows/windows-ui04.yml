@@ -31,7 +31,7 @@ jobs:
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       with:
         persist-credentials: false
-    - uses: muelli1975/StereoFine/.github/actions/early-start@b6ecbdaff1c64b676f6b852fdeeb69484252892c
+    - uses: muelli1975/StereoFine/.github/actions/early-start@c4f97a5e7bc5ab13d7f59296fc49cb7dc1ff3a20
       with:
         token: ${{ github.token }}
     - name: Switch languages and verify both restarts on the same Windows EXE

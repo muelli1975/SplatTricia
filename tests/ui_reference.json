@@ -12,5 +12,68 @@
     2.375
   ],
   "mode": "probe",
-  "workflow_commit": "da4f2bfe1f25370a53d8fd438e90f4243845a911"
+  "workflow_commit": "da4f2bfe1f25370a53d8fd438e90f4243845a911",
+  "regular_timing_run": {
+    "commit": "76b1a5ba62f6a430edef5be41639a60194cc1c14",
+    "archive_sha256": "3930a68a8b792ad140ff2e4bbb20a1850fca794c622c220821d8dd6568b4c620",
+    "exe_sha256": "7f8c5b2391343e6995145f277ee8367df28bbd760f77053b40c10e99c8221f43",
+    "first": 0.89,
+    "workflow_job": "https://github.com/muelli1975/SplatTricia/actions/runs/53194698816/job/164727902488"
+  },
+  "medians": {
+    "SplatTricia/1.2/Windows_x64/regular/normal/120-144-96/120/0": {
+      "seconds": 0.812,
+      "samples": [
+        0.859,
+        0.812,
+        0.797
+      ],
+      "evidence": "https://github.com/muelli1975/SplatTricia/actions/runs/53194698816/job/164727902488"
+    },
+    "SplatTricia/1.2/Windows_x64/regular/normal/120-144-96/120/1": {
+      "seconds": 0.735,
+      "samples": [
+        0.735,
+        0.75,
+        0.735
+      ],
+      "evidence": "https://github.com/muelli1975/SplatTricia/actions/runs/53194698816/job/164727902488"
+    },
+    "SplatTricia/1.2/Windows_x64/regular/normal/120-144-96/144/0": {
+      "seconds": 0.797,
+      "samples": [
+        0.797,
+        0.828,
+        0.797
+      ],
+      "evidence": "https://github.com/muelli1975/SplatTricia/actions/runs/53194698816/job/164727902488"
+    },
+    "SplatTricia/1.2/Windows_x64/regular/normal/120-144-96/144/1": {
+      "seconds": 0.735,
+      "samples": [
+        0.735,
+        0.734,
+        0.765
+      ],
+      "evidence": "https://github.com/muelli1975/SplatTricia/actions/runs/53194698816/job/164727902488"
+    },
+    "SplatTricia/1.2/Windows_x64/regular/normal/120-144-96/96/0": {
+      "seconds": 0.781,
+      "samples": [
+        0.812,
+        0.781,
+        0.766
+      ],
+      "evidence": "https://github.com/muelli1975/SplatTricia/actions/runs/53194698816/job/164727902488"
+    },
+    "SplatTricia/1.2/Windows_x64/regular/normal/120-144-96/96/1": {
+      "seconds": 0.719,
+      "samples": [
+        0.719,
+        0.719,
+        0.719
+      ],
+      "evidence": "https://github.com/muelli1975/SplatTricia/actions/runs/53194698816/job/164727902488"
+    }
+  }
 }
