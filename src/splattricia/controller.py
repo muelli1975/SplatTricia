@@ -283,6 +283,9 @@ class ProcessingController:
 
         for position, item in enumerate(items, start=1):
             self._check_cancelled()
+            # Failed inference may leave an older PLY on disk. Never render it for this run.
+            if item.status == "fehler_inferenz":
+                continue
             if not item.ply_path.is_file():
                 if not item.status.startswith("fehler"):
                     item.status = "fehler_ply_fehlt"

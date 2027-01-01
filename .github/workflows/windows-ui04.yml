@@ -172,6 +172,7 @@ jobs:
           sudo timeout 75 apt-get -o Acquire::Retries=1 install -y xvfb xauth
         fi
     - run: python -m pip install customtkinter==5.2.2 Pillow==11.3.0
+    - run: python tests/test_cache_batch.py -v
     - name: Check dialog roles, geometry and activation under Tk
       run: xvfb-run -a python -u -m unittest discover -s tests -p test_ui_standard.py -v
     - name: Check standalone dialogs with their own keyboard handling
@@ -241,6 +242,9 @@ jobs:
       env:
         UI05_REUSE: '1'
       run: python tests/ui_backend.py SplatTricia 1.2
+    - name: Check cache repair and failed rebuilds with modules from the regular EXE
+      if: always() && env.BUILD_MODE == 'regular' && hashFiles('ui-package/build.json') != ''
+      run: python tests/test_cache_batch.py --package -v
     - name: Compare release and test EXEs with the same runtime and AVIF input
       if: always() && env.BUILD_MODE == 'regular' && hashFiles('ui-package/build.json') != ''
       env:
