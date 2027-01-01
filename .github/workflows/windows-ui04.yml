@@ -182,13 +182,13 @@ jobs:
     - run: python3 -m py_compile tests/ui_review.py tests/ui_probe.py
 
   windows-test:
-    if: github.event.repository.private == false && (contains(github.event.head_commit.message, '[ui05-test]') || (contains(github.event.head_commit.message, '[startup-test]') && !contains(github.event.head_commit.message, '[existing-zip]')))
+    if: github.event.repository.private == false && (contains(github.event.head_commit.message, '[ui05-test]') || contains(github.event.head_commit.message, '[regular-test]') || (contains(github.event.head_commit.message, '[startup-test]') && !contains(github.event.head_commit.message, '[existing-zip]')))
     runs-on: windows-2022
     timeout-minutes: 65
     env:
       OPENBLAS_NUM_THREADS: '1'
       PYTHONUTF8: '1'
-      BUILD_MODE: ${{ contains(github.event.head_commit.message, '[startup-test]') && 'regular' || 'probe' }}
+      BUILD_MODE: ${{ (contains(github.event.head_commit.message, '[regular-test]') || contains(github.event.head_commit.message, '[startup-test]')) && 'regular' || 'probe' }}
     steps:
     - uses: actions/checkout@v4
       with:

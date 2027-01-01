@@ -102,7 +102,7 @@ def assemble(base: Path, output: Path, stable: bool = False, *, application_vers
     source = app/'source'
     shutil.rmtree(source)
     source.mkdir()
-    for name in ['src','scripts','tests']:
+    for name in ['src','scripts','tests','docs']:
         shutil.copytree(ROOT/name,source/name,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
     for path in ROOT.iterdir():
         if path.is_file() and path.suffix in ('.md','.txt','.py','.bat','.spec'):
@@ -110,7 +110,6 @@ def assemble(base: Path, output: Path, stable: bool = False, *, application_vers
     shutil.copytree(ROOT/'assets',source/'assets')
     from portable_layout import install
     install(app)
-    shutil.copytree(ROOT/'docs/portable',source/'docs/portable',dirs_exist_ok=True)
     (app/'models').mkdir(exist_ok=True)
     # Locale resources belong to the updated application. All other frozen
     # runtime files must remain identical before the EXE is rebuilt.
