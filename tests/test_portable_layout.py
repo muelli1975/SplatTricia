@@ -44,22 +44,19 @@ class PortableLayout(unittest.TestCase):
             with self.assertRaises(ValueError):
                 layout.verify(path)
 
-    def test_windows_placement_does_not_hide_unreachable_windows(self):
+    def test_windows_placement_requires_complete_visible_frame(self):
         if __package__:
             from .ui_results import validate
         else:
             from ui_results import validate
-        import contextlib
-        import io
         def launches(frame):
             return [dict(target=dpi, monitor=dpi, window=dpi, iteration=iteration,
                          frame=frame, work=[0, 0, 1920, 1008], exe_sha256='abc',
                          responsive=True, exit=0, visible=[[0.2, 'Application', frame]])
                     for dpi in (96, 120, 144) for iteration in (0, 1)]
-        with contextlib.redirect_stdout(io.StringIO()) as output:
-            validate(launches([161, 152, 1395, 1135]), 'Application', 'abc', launch=True)
-        self.assertIn('::warning::', output.getvalue())
-        for frame in ([0, 0, 1930, 800], [1930, 0, 2000, 500], [0, -80, 1200, 900]):
+        validate(launches([161, 25, 1395, 1008]), 'Application', 'abc', launch=True)
+        for frame in ([161, 152, 1395, 1135], [0, 0, 1920, 1009], [-1, 0, 800, 700],
+                      [0, 0, 1930, 800], [1930, 0, 2000, 500], [0, -80, 1200, 900]):
             with self.assertRaises(SystemExit):
                 validate(launches(frame), 'Application', 'abc', launch=True)
 

@@ -182,6 +182,7 @@ class SplatTriciaApp(ctk.CTk):
             self.update()
             if self.tk.call("info", "commands", str(self)):
                 self.update_idletasks()
+                ui.fit_initial_position(self)
                 self.attributes("-alpha", 1.0)
 
     def _build_layout(self) -> None:

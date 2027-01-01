@@ -1,4 +1,4 @@
-"""CustomTkinter controls for desktop standard 0.10."""
+"""CustomTkinter controls for desktop standard 0.11."""
 import tkinter as tk
 from tkinter import font
 import customtkinter as ctk

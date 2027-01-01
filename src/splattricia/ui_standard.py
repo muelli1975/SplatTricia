@@ -1,8 +1,8 @@
-"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.10 (offline copy)."""
+"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.11 (offline copy)."""
 import tkinter as tk
 from tkinter import font, ttk
 
-STANDARD = "0.10"
+STANDARD = "0.11"
 MENU_EDGE = "#555555"
 BASE, EDGE, TEXT, MUTED = "#181818", "#333333", "#f2f2f2", "#727272"
 GOLD, LIGHT, RED = "#9c7c38", "#c6a95e", "#7f3939"
@@ -366,6 +366,64 @@ def action(widget, role):
     widget.configure(style=name)
 
 
+def visible_frame(frame, area):
+    """Return the nearest fitting rectangle in monitor coordinates."""
+    x, y, right, bottom = frame
+    left, top, end, lower = area
+    w, h = min(right - x, end - left), min(bottom - y, lower - top)
+    if w <= 0 or h <= 0:
+        return frame
+    x = min(max(x, left), end - w)
+    y = min(max(y, top), lower - h)
+    return x, y, x + w, y + h
+
+
+def fit_initial_position(window):
+    """Run once while the mapped main window is still transparent."""
+    import sys
+    if sys.platform != "win32":
+        return
+    import ctypes as c
+    from ctypes import wintypes as wt
+
+    class Monitor(c.Structure):
+        _fields_ = [('size', wt.DWORD), ('monitor', wt.RECT),
+                    ('work', wt.RECT), ('flags', wt.DWORD)]
+
+    def coords(rect):
+        return rect.left, rect.top, rect.right, rect.bottom
+
+    window.update_idletasks()
+    user = c.WinDLL("user32")
+    user.GetAncestor.restype = wt.HWND
+    user.MonitorFromWindow.restype = wt.HANDLE
+    handle = wt.HWND(user.GetAncestor(wt.HWND(window.winfo_id()), 2))
+    if not handle or user.IsIconic(handle) or user.IsZoomed(handle):
+        return
+    monitor = wt.HANDLE(user.MonitorFromWindow(handle, 2))
+    info = Monitor(c.sizeof(Monitor))
+    outer = wt.RECT()
+    if not (user.GetMonitorInfoW(monitor, c.byref(info)) and
+            user.GetWindowRect(handle, c.byref(outer))):
+        return
+    # DWM excludes invisible resize margins. SetWindowPos includes them.
+    visible = wt.RECT()
+    if c.WinDLL('dwmapi').DwmGetWindowAttribute(handle, 9, c.byref(visible), c.sizeof(visible)):
+        visible = outer
+    frame = coords(visible)
+    result = visible_frame(frame, coords(info.work))
+    if result == frame:
+        return
+    dx, dy, dr, db = (a - b for a, b in zip(result, frame))
+    flags = 0x0014  # SWP_NOZORDER | SWP_NOACTIVATE
+    if dx == dr and dy == db:
+        flags |= 0x0001  # SWP_NOSIZE
+    if user.SetWindowPos(handle, None, outer.left + dx, outer.top + dy,
+                         outer.right - outer.left + dr - dx,
+                         outer.bottom - outer.top + db - dy, flags):
+        window.update_idletasks()
+
+
 def fit_bounds(work, size, scale, frame):
     """Fit the client size without overriding the window manager’s placement."""
     l, t, r, b = work
@@ -462,9 +520,20 @@ def place_dialog(window, kind, size=None):
     saved = positions.get(kind)
     window.update_idletasks()
     if not hasattr(window, '_position_binding'):
-        def remember(event):
-            if event.widget is window and window.winfo_ismapped() and window.wm_state() == 'normal':
+        import sys
+
+        def record():
+            if window.winfo_exists() and window.winfo_ismapped() and window.wm_state() == 'normal':
                 positions[kind] = (window.winfo_x(), window.winfo_y())
+
+        def remember(event):
+            if event.widget is not window:
+                return
+            record()
+            # On Aqua the native frame can finish moving after Configure.
+            # Schedule on the root so closing the dialog cannot strand a Tcl command.
+            if sys.platform == 'darwin':
+                root.after_idle(record)
 
         window._position_binding = tk.Misc.bind(window, '<Configure>', remember, add='+')
     if size is None:

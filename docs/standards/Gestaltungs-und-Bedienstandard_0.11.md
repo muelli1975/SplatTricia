@@ -1,8 +1,8 @@
 # Gemeinsamer Gestaltungs- und Bedienstandard
 
-**Fassung 0.10 · 31. Dezember 2026 · Stand vom 1. Januar 2027**
+**Fassung 0.11 · 1. Januar 2027**
 
-Diese Fassung gilt für die elf Entwicklungsstände in Abschnitt 12. Sie ergänzt die Regeln für Eingaben, Auswahl und Listen. Messungen an den elf Windows-Oberflächen zeigten fünf Größen für die Sprachwahl und teilweise kaum erkennbare Hinweise. Gemeinsame Maße und ein neutraler Hinweisrahmen schaffen Orientierung. Alle Zahlen bezeichnen Zielwerte, sofern sie nicht ausdrücklich als Messung gekennzeichnet sind. Erst die Paketprüfung bestätigt die Umsetzung.
+Diese Fassung gilt für die elf GUI-Programme sowie für AnaglyphBatch 1.1. Für AnaglyphBatch gelten die Regeln zu Dateien, Sprache, Dokumentation, Verarbeitung, Ordnern, Paketbau und Prüfung. Alle Regeln zu grafischen Bedienelementen und Fenstern entfallen dort. Die Regeln beschreiben das Ziel. Als Nachweis gelten nur tatsächlich ausgeführte Prüfungen am jeweiligen Stand.
 
 [Feldhöhen und Breiten](#gemeinsame-maße-bei-100-) · [Kästchen und Listen](#kästchen-und-verzweigte-listen) · [Tooltips](#tooltips) · [Abbruch](#abbruch-und-leerlauf)
 
@@ -47,7 +47,7 @@ Diese Fassung ergänzt den Stereo-Standard 1.6. Die Muster sind schematisch. Der
 
 ## 2. Ein ruhiger Fensterstart
 
-Beim normalen Programmstart legt das Betriebssystem die Position des Hauptfensters fest. Das Programm passt seine Größe vor dem ersten Anzeigen an die nutzbare Arbeitsfläche an. Es gibt keine Startkoordinaten vor und speichert die Position nicht über das Programmende hinaus. Minimieren, Maximieren und Wiederherstellen bleiben beim Fenstersystem.
+Die Ausgangsposition eines Hauptfensters bestimmt das Betriebssystem. Die Anwendung speichert sie nicht über das Programmende hinaus. Unter Windows gilt zusätzlich die Sichtbarkeitsprüfung in Abschnitt 3. Minimieren, Maximieren und Wiederherstellen bleiben beim Fenstersystem.
 
 ### Reihenfolge bis zur ersten sichtbaren Ansicht
 
@@ -78,7 +78,7 @@ Beim normalen Programmstart legt das Betriebssystem die Position des Hauptfenste
 
 Bei 1920 × 1080 und 100, 125 sowie 150 % muss die Fenstergröße einschließlich Titelleiste, Menü und Aktionsleiste in die Arbeitsfläche passen. Windows-Koordinaten und GUI-Skalierung nur einmal umrechnen.
 
-**Offener Befund bei Hauptfenstern unter Windows.** Windows kann ein passendes Hauptfenster beim Start teilweise unter die Taskleiste oder über den Bildschirmrand setzen. Die Position bleibt vollständig Windows überlassen. Die Anwendung verschiebt das Fenster auch in diesem Fall nicht. Die Startprüfung erfasst die ursprünglichen Fenstergrenzen und die Arbeitsfläche und meldet den Überstand. Übergröße, unerreichbare Titelleisten und instabile Abmessungen bleiben Fehler. Nur im getrennten Bedienungstest darf das Testfenster für Mausklicks ohne Größenänderung in die Arbeitsfläche verschoben werden.
+**Normale Hauptfenster unter Windows.** Vor dem ersten sichtbaren Bild die vom System gewählte Position, die endgültige Außenkontur einschließlich Titelleiste und die Arbeitsfläche des betreffenden Monitors prüfen. Taskleiste, unterschiedliche Skalierungen und negative Bildschirmkoordinaten berücksichtigen. Vollständig passende Fenster unverändert lassen. Nur bei Überstand pro Achse um das notwendige Minimum verschieben. Nur übergroße Abmessungen verkleinern. Keine pauschale Zentrierung, nachträgliche Korrektur, Änderung des Fokus oder der Fensterreihenfolge. Spätere Benutzeraktionen haben Vorrang. Beim Erststart und Neustart sind Überstand, Flackern und ein zweiter sichtbarer Aufbau Prüffehler. Die Prüfung darf die Startposition nicht selbst verändern.
 
 **Interne Fenster und Dialoge.** Beim ersten Öffnen am zugehörigen Fenster zentrieren. Beim erneuten Öffnen innerhalb derselben Sitzung die letzte gültige Position beibehalten. In beiden Fällen sicherstellen, dass das gesamte Fenster in der nutzbaren Arbeitsfläche liegt. Die Taskleiste darf keine Aktion verdecken. Ein Überstand bleibt ein Prüffehler.
 
@@ -94,7 +94,7 @@ Ausgangspunkt sind 1920 × 1080 bei 100 % Skalierung. Die Tabelle nennt Vorschl�
 | AnaChroma | 1400 × 860 | Seitenleiste 340 wie in StereoFine. Die zusätzliche Breite kommt der Anaglyphenvorschau zugute. |
 | Freeda | 1400 × 860 | Seitenleiste 390 für Gestaltung, Rahmen und Beschriftung. Die Einstellungen bleiben scrollbar. |
 | RestoRenate | 1280 × 860 | Feste Einstellspalte nach Textbreite. Vergleich und Navigation bleiben vollständig sichtbar. |
-| Dreamhild | Nach Messung | Höchsten regulären Modus vor dem Anzeigen berücksichtigen. 1440 × 976 dient ausschließlich als Vergleichswert. Details in Abschnitt 7. |
+| Dreamhild | 1280 × 860 als Ausgangsgröße | Höchsten regulären Modus vor dem Anzeigen berücksichtigen. 1440 × 976 dient ausschließlich als Vergleichswert. Details in Abschnitt 7. |
 | DepthTricia | 1280 × 880 | Drei Spalten. Nur bei Platzmangel scrollt der mittlere Fensterbereich mit den drei Spalten. |
 | SplatTricia | 1280 × 880 | Drei Spalten wie bei DepthTricia. Eine Mindesthöhe von 880 darf die Fußleiste nicht aus dem Bildschirm schieben. |
 | Wigglinde | bis 820 × 650 | Kompakte Zeilen. Diagnose, Start und Abbruch bleiben gemeinsam sichtbar. |
@@ -395,7 +395,7 @@ Beide Programme behalten die kompakte Schaltfläche „Prompt“ direkt am Edito
 
 **Bildansicht.** In beiden Programmen Zoom, Verschieben, Ergebnisnavigation und LUT-Varianten erhalten. In RestoRenate bleiben Umschalt+Mausrad für Bildregler und Doppelklick zum Zurücksetzen erhalten.
 
-**Größe noch offen.** Ein früherer Windows-Test bei 1550 Breite ergab bei Dreamhild 855 Höhe für „Nur Grundbild“ und 965 für „Bild vergrößern und verfeinern“. Erst die gemeinsamen Maße prüfen, dann eine feste Startgröße wählen, die beide Fälle abdeckt. Kein Größenwechsel beim Umschalten.
+**Dreamhild.** Die Höhe der umfangreichsten regulären Einstellung vor dem ersten Anzeigen messen. Die Ausgangsgröße bei Bedarf innerhalb der Arbeitsfläche anpassen. Kein Größensprung beim späteren Wechsel der Methode.
 
 ## 8. Ausnahmen nach Programm
 
@@ -409,7 +409,7 @@ Die folgenden Besonderheiten bleiben erhalten. Sie betreffen die jeweilige Aufga
 | AnaChroma | Verfahren für die Vorschau und mehrere Verfahren für den Export bleiben unabhängig. Die Auswahl zeigt die Anzahl der Ausgaben. Der nicht blockierende Editor nutzt die Hauptvorschau. CIELab belegt trotz geringerer Rechenauflösung dieselbe Anzeigefläche. |
 | Freeda | Gestaltete Rahmen und Beschriftungen gehören zum Ausgabebild. Kein zusätzlicher Stereo-Schwarzrand. Im Ausschnittdialog wechseln P, X und A die Ansicht bei identischem Bildausschnitt. Web- und Druckausgabe bleiben getrennt. |
 
-In StereoFine und AnaChroma bleibt beim Einpassen auf jeder Seite der schwarze Rand von 3 % der angezeigten Bildbreite, auf ganze Pixel gerundet plus 2 Pixel, mindestens 16 Pixel. Bei 800 Pixeln sind es 26 Pixel je Seite. Der Rand gehört nur zur Anzeige. AnaChroma und Freeda behalten die Bildnavigation mit Links/Rechts und Bild auf/ab.
+**Schwarzrand beim Einpassen.** StereoFine und AnaChroma einschließlich Editorentwürfen sowie die entsprechende stereoskopische Vorschau von DiaDoris zeigen das größtmögliche proportional eingepasste Bild mit vollständig sichtbaren rechteckigen Kanten. Für jede Seite in physischen Pixeln gilt `max(16, round(0.03 × angezeigte Bildbreite) + 2)`. Die angezeigte Breite ergibt sich erst aus der Einpassung. Weder die Quellbreite noch die gesamte Panelbreite als Bezugsgröße verwenden. Für 400, 800, 1024 und 1600 px sind 16, 26, 33 und 50 px freizuhalten. Bild und beidseitige Mindestabstände müssen in beiden Achsen passen. Einpassung zentrieren, nur formatbedingte Restfläche und Rundungsspielraum zulassen. Hintergrund #000000. Der Rand macht vorhandene schwebende Scheinfenster sichtbar. Kein Eingriff in 100-%-Ansicht, Justage, Scheinfenster, Bilddaten oder Export. AnaChroma und Freeda behalten Links/Rechts und Bild auf/ab für die Bildnavigation.
 
 ### Berechnung, Listen und Medien
 
@@ -575,6 +575,7 @@ Bestehende Standardziele und benutzerdefinierte Ausgabeordner beibehalten. `outp
 
 | Programm | Zu erhaltende Struktur |
 | --- | --- |
+| AnaglyphBatch | Programmordner mit beiden BAT-Einstiegen, `tools/`, `output/` einschließlich relativer Eingabeordner und `output/tmp/` für eigene temporäre Dateien. |
 | AnaChroma | Relative Ordner der Eingabebilder im Ziel. |
 | DepthTricia | `sbs/`, `cross/`, `anaglyph/`, `depth_maps/` und `_temp/`. |
 | DiaDoris | Gewählter Projekt- und Exportpfad. Temporäre Zwischenmedien bleiben getrennt. |
@@ -611,18 +612,59 @@ Kürzel sind fett, hellgolden und rechtsbündig. Erklärungen beginnen linksbün
 
 Die Scrollleiste erst bei realem Überlauf einblenden. Bei wieder ausreichender Fläche die volle Breite freigeben. Dunkle Spur #181818, Griff #555555, bei Hover #737373, beim Ziehen #808080, gesperrt #282828. Vorhandene Pfeile sind hellgolden, gesperrt grau. Bei erzwungenem Überlauf auch die tatsächlich gezeichnete Spur, Pfeile, Mausrad, Ziehen und letzte Zeile prüfen. Bei 100, 125 und 150 Prozent auf Deutsch und Englisch öffnen, verkleinern, vergrößern und erneut öffnen.
 
+Helle Abschnittstitel fett setzen. StereoFine dient als Referenz für den Zeilenabstand. Bei mehreren Zeilen das Kürzel der ersten Textzeile zuordnen. In Dreamhild und RestoRenate für Prompt- und Presetnamen 400 px nutzbare Breite und mindestens 28 px Höhe anstreben. Auf schmalen Bildschirmen die Breite begrenzen, ohne die Zeichenzahl einzuschränken.
+
 ## P2 · Überholte Gestaltung entfernen
 
 Für Rahmen und Eingaben gelten eckige Konturen. Die Kontrollkästchen behalten durchgängig 2 Pixel Radius. Abstände und Konturen getrennt behandeln. Keine Änderungen an Schiebereglern, Bildmasken, Vorschaugeometrie oder gespeicherten Werten.
 
 Vor einer Entfernung auch dynamische Namen, Importe, Paketlisten, Tests, Vorlagen und Übersetzungen prüfen. Tote Bezeichner und doppelte Zustandslogik entfernen. Prüfungen müssen die verwendete Implementierung erfassen. Historische Fassungen bleiben über Git nachvollziehbar. Lokale Kopien für eigenständig startende Programme werden bei jeder Änderung gemeinsam verglichen.
 
-## F1-Bedienhilfen und Namensfelder
+## Gemeinsame Bedienregeln
 
-StereoFine ist die Referenz für den Zeilenabstand. Alle Maße gelten bei 100 % und werden einmal skaliert.
+### Verbindliche Reihenfolge der Ausgabeoptionen
 
-- Ein einzeiliger Eintrag belegt mindestens 30 px von Zeile zu Zeile (28 px reguläre Höhe und je 1 px Reserve). Bei 125 und 150 % sind das rund 38 und 45 px. Die tatsächliche Schrift darf mehr Platz beanspruchen. Mehrzeilige Einträge wachsen gemeinsam, die erste Textzeile bleibt dem Kürzel zugeordnet.
-- Helle Abschnittstitel in Fettschrift, rechtsbündige hellgoldene Kürzel und linksbündige helle Erklärungen in der regulären Schrift (13 px bzw. vergleichbare Systemschrift). 4 px unter dem Abschnittstitel, 8 px zwischen benachbarten Bereichen, 12 px Innenrand links und rechts, 16 px zwischen Kürzel und Erklärung sowie für den Gruppenwechsel einschließlich Trennlinie.
-- Die Breite nach den angezeigten Texten bemessen. Kurze Hilfen bleiben kompakt. Zusammengehörige Tasten und Bezeichnungen wie „Bild ab“ möglichst ganz lassen. Erst zwischen Alternativen umbrechen. Bei Platzmangel ganze Gruppen untereinander anordnen und vertikales Scrollen ermöglichen.
-- Für Prompt- und Presetnamen in Dreamhild und RestoRenate 400 px nutzbare Feldbreite anstreben und mindestens 28 px Höhe vorsehen. Auf schmalen Bildschirmen die Breite begrenzen. Die Breite begrenzt die Zeichenanzahl nicht.
-- In Deutsch und Englisch bei 100, 125 und 150 % die tatsächliche Geometrie, Umbrüche, Sichtbarkeit der letzten Zeile und die Bedienung mit Tastatur prüfen.
+Für alle elf Programme gilt die folgende Reihenfolge innerhalb der jeweiligen Auswahl. Funktionen ohne Unterstützung im aktuellen Programm oder Modus entfallen. Die Reihenfolge gilt auch für Zusammenfassungen, Dateinamenzusätze und die Tastaturnavigation. Eine Änderung der Listenposition darf weder Voreinstellungen noch gespeicherte Werte oder die Zuordnung zum Encoder ändern.
+
+1. SBS, Anaglyph, Kreuzblick, Tiefenkarte, Wiggle, anschließend Dateinamen. In der Tricia-Reihe bietet ausschließlich SplatTricia Wiggle an. Bei Anaglyph stehen Farbe und Graustufen vor der Formatwahl. SBS beginnt mit JPEG 95, Anaglyph ist in Farbe mit JPEG 90 aktiviert. Kreuzblick ist ausgeschaltet und verwendet zunächst JPEG 90.
+2. Fotos in der Reihenfolge JPEG 90 · 4:4:4, JPEG 95 · 4:4:4, PNG · 8 Bit, PNG · 16 Bit, TIFF · 8 Bit, TIFF · 16 Bit, AVIF, WebP Standard, WebP verlustfrei. In einem getrennten Qualitätsfeld folgt 95 auf 90. Eine 16-Bit-Farbausgabe setzt einen geprüften hochpräzisen Verarbeitungsweg voraus. Die 16-Bit-Graustufen einer Tiefenkarte sind davon unabhängig.
+3. Animationen in der Reihenfolge MP4, GIF, AVIF, PNG-Bildfolge.
+4. Im Hauptfenster folgen auf Eingabe und Ordnerwahl die Verarbeitung und Modellwahl, Bildgestaltung und Korrekturen, Ausgabe, Presets und Programmeinstellungen, Start und Fortschritt. Bereits zusammengehörige Bediengruppen und geschützte Statusbereiche erhalten. Eine einzelne Formatwahl bleibt direkt erreichbar. Mehrere zusammengehörige Ausgaben unter „Ausgabeoptionen …“ bündeln.
+5. Unten links „Standardeinstellungen“, rechts „Abbrechen“ und „Übernehmen“. Die Rückkehr zum Standard wird erst nach Übernahme wirksam. Für das Verwerfen im Dialog gilt der neutrale Dialogstil. Einen laufenden Vorgang abzubrechen ist eine rote Aktion.
+
+Beim Prüfen Laden und Speichern alter Presets, Standardwerte, die echte Reihenfolge in beiden Sprachen und die kodierten Dateien berücksichtigen. Keine zweite Fokuslinie zeichnen. Beim Tastaturfokus auf einem Button ersetzt eine gestrichelte 1-px-Linie den normalen Rand. Bei einem geöffneten Auswahlmenü ist das Tastaturziel die Zeile in der Liste.
+
+### Abstände und Dialogposition
+
+| Abstand bei 100 % | Verwendung | Konstante |
+| --- | --- | --- |
+| 4 px | Beschriftung über dem Feld oder eng verbundene Elemente | `GAP_LABEL` |
+| 8 px | Benachbarte Aktionen und Zeilen derselben Gruppe | `GAP_CONTROL` |
+| 12 px | Innenrand eines Bereichs oder Abstand zwischen Titel und Beschreibung | `INSET` |
+| 16 px | Getrennte Funktionsgruppen | `GAP_SECTION` |
+
+Den freien Raum zwischen sichtbaren Kanten genau einmal ansetzen. Bei beidseitigem Abstand entsprechend aufteilen. Feste Tk-Maße einmal skalieren. CustomTkinter erhält logische Maße. Die 6 px zwischen Feld und Tooltip gelten nur dort.
+
+Bei programmeigenen Auswahlfeldern bleiben Feld, aufgeklappte Liste und hervorgehobene Zeile eckig. Die leichte Überlappung zwischen Hauptmenü und Untermenü erhalten. Die Übergänge mit Maus und Tastatur bis zum letzten Eintrag prüfen, einschließlich Öffnen nach links und nahe der Taskleiste. Die Checkbox behält ihren Radius von 2 px.
+
+## Ausgabe, Migration und Abnahme
+
+Für eine Ausgabe gibt es genau ein wirksames Profil. Dialog, Vorschau der Auswahl, Auftragsdaten, Einzel- und Stapelspeicherung verwenden dieselben Formatkennungen. Ein explizites Profil hat Vorrang. Ältere Einstellungen nur beim Einlesen eindeutig in das aktuelle Profil übertragen, sofern der Erhalt der Nutzerwahl vereinbart ist. Nur das aktuelle Format speichern. Keine zweite Steuerung im Export. Die festen Modellschlüssel der Bildgenerierung bleiben ohne Versionsaliase. In StereoFine führt eine frühere alleinige SBS-TIFF-Auswahl zum bisher angezeigten Profil TIFF mit 16 Bit. Ein 8-Bit-Eingang gewinnt durch die Speicherung in 16 Bit keine zusätzliche Detailinformation.
+
+AnaglyphBatch behält beide BAT-Dateien als direkte Einstiege, Drag-and-drop, Nummern 1 bis 18, Bereiche, Mehrfachauswahl, Größen, Matrizen, Farbreihenfolge, Dateinamen und Ordner. Reihenfolge der Ausgabeformate wie bei den Anaglyphen von StereoFine. JPEG 90 in 4:4:4 bleibt Standard, danach JPEG 95 in 4:4:4, PNG mit 16 Bit und TIFF mit 16 Bit je Kanal. Verfahren 16 (CIELab) nur mit JPEG. Bei einer unzulässigen Kombination vor dem ersten Bild korrigieren lassen. Keine teilweise ausgeführte Auswahl und keine stille Reduktion. Für die Batchdateien entfallen der Python-Quellordner und eine GUI.
+
+Je Programm alle unterstützten Ausgabeprofile im tatsächlichen Arbeitsablauf prüfen. Frische Installation, zulässige frühere Einstellungen, Übernehmen, Abbrechen, Zurücksetzen und Neustart einschließen, soweit vorhanden. Einzeldatei und Stapel, beide Sprachen, Zielpfad und Unterordner abgleichen. Dateien erneut öffnen und Kennung, Abmessungen, Kanäle, tatsächliche Bittiefe, Farbdaten, Metadaten und gegebenenfalls Chroma-Abtastung prüfen. 16-Bit-Wege mit niedrigen Bits und Referenzwerten vor und nach Filtern prüfen. Ein höher aufgelöstes Dateiformat allein belegt keine präzise Verarbeitung. Für reproduzierte Fehler den auslösenden Fall und die erwartete Wirkung dauerhaft testen.
+
+## Bewahrte Fachregeln
+
+- Originale, mitgelieferte Symbole, Klänge, LUTs und sonstige Ressourcen unverändert erhalten. Vorschaukopien bleiben getrennt. Keine stillen Qualitäts-, Geräte- oder Auflösungswechsel. Lokale Verarbeitung ohne Telemetrie. Downloads für Modelle und Laufzeitkomponenten nur im vereinbarten vom Nutzer bestätigten Ablauf.
+- SplatTricia validiert wiederverwendbare PLY-Szenen mit JSON-Daten zu Quelle und relevanten Parametern in `_temp/`. Fertige Ausgaben bleiben davon unabhängig. Die bewusste Ersetzung gleicher Zielnamen und die optionale Ergänzung der Einstellungen im Dateinamen beibehalten. Keine versteckten Kennungen ergänzen.
+- AnaChroma behält den nicht blockierenden Editor mit zwei 3×3-Matrizen, linearem Licht und Kanalpotenzen. Reglerbereiche −0,5 bis 1,5 in 0,001-Schritten und 0,625 bis 1,25 für Potenzen. Präzise Eingaben nicht pauschal runden. Strg+Links/Rechts wechselt das Vorschauverfahren. Die separate Ausgabewahl gilt für Einzelbilder und Stapel, der Fortschritt zählt Ausgaben.
+- Freeda bewahrt die Ausschnitte am jeweiligen Quellordner. Die Gestaltung des Ergebnisses bleibt unabhängig von der GUI-Palette. Nachtgold verwendet #111111 und #C6A95E. Keine zusätzlichen Web- oder Druckordner. Eingaben, Zwischenstände und Ausgaben bei der Stapelsuche trennen.
+- Programm- und Vorschaudialoge verwenden die native Titelleiste mit Programmsymbol. Helles und dunkles Systemdesign sowie Rückkehr aus dem Vollbild prüfen. Beschriftungen in der aktiven Sprache. Deutsche Stereo-Bezeichnungen „linkes Halbbild“ und „rechtes Halbbild“, englisch „left view“ und „right view“.
+
+## Quellstände und unabhängiger Paketbau
+
+Die einzige gemeinsame Norm liegt versioniert in `docs/standards/`. Lokale Projektbeschreibungen halten Abweichungen und Nachweise fest. Überholte Normen, Anweisungen oder Paketlisten bleiben über ihre Git-Stände nachvollziehbar. Historische Veröffentlichungen, Tags und Wartungsstände unverändert erhalten. Pro gebautem Paket den genauen Quell-Commit, Plattform, Version, Norm, Abhängigkeitsstände, Dateinamen, SHA-256 und Prüfnachweis zuordnen. Ein Tag allein belegt bei später erneuerten Dateien keine Paketidentität.
+
+Anwendungscode und Quellbeigaben ausschließlich aus dem geprüften Stand in einem leeren Baubereich zusammenstellen. Benötigte Laufzeitkomponenten eindeutig nach Version und Prüfsumme festlegen. Fehlt die passende Grundlage, den Bau abbrechen. Keine stillschweigende Übernahme nachträglich ersetzter Dateien. Historische Anwendungen nur für getrennte Vergleiche verwenden. Pakete neu entpacken, Quellkopie mit den tatsächlich erforderlichen Projektdateien abgleichen und enthaltene Prüfungen unabhängig vom Checkout ausführen. Logiktests, Paketprüfungen, reale Geräteversuche und noch offene Plattformen getrennt ausweisen.

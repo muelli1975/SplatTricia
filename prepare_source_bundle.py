@@ -27,7 +27,9 @@ ROOT_FILES = [
     "prepare_source_bundle.py",
     "collect_licenses.py",
     "verify_release.py",
-    "DESIGN_STANDARD_STEREOTOOLS.txt",
+    "GUI_STANDARD.md",
+    "AGENTS.md",
+    "docs/standards/Gestaltungs-und-Bedienstandard_0.11.md",
 ]
 
 ASSET_FILES = [

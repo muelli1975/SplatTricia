@@ -17,8 +17,6 @@ if source=='portable':
             obj=json.loads(p.read_text(encoding='utf-8-sig'))
             obj.update(version=version,source_commit=os.environ['GITHUB_SHA'],test_build=True)
             p.write_text(json.dumps(obj,indent=2),encoding='utf-8')
-    if (base/'source').is_dir():
-        shutil.copytree(Path('src')/app.lower(),base/'source/src'/app.lower(),dirs_exist_ok=True,ignore=shutil.ignore_patterns('__pycache__'))
     install(base)
     with zipfile.ZipFile(zipname,'w',zipfile.ZIP_DEFLATED,compresslevel=2) as z:
         for file in base.rglob('*'):
