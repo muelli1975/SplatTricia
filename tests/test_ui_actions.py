@@ -41,8 +41,8 @@ class OfflineReference(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         note = (root / "GUI_STANDARD.md").read_text(encoding="utf-8")
         name = "docs/Gestaltungs-und-Bedienstandard_0.10.md"
-        source = "https://github.com/muelli1975/StereoFine/blob/88fe218a64ec662ba032be23755ea4c3771b7bf7/" + name
-        blob = "931a23acf8070f409d668ff32f5b5adede0eea2a"
+        source = "https://github.com/muelli1975/StereoFine/blob/7668e7e547191770d0ae425f230c2f15c47fffc0/" + name
+        blob = "30cf22e0dc2b1f424f2110f9a972dcb41b6ca1f7"
         for token in ("(" + name + ")", source, blob):
             self.assertIn(token, note)
         data = (root / name).read_bytes().replace(b"\r\n", b"\n")
@@ -53,7 +53,7 @@ class OfflineReference(unittest.TestCase):
             self.assertIn(token, data.decode("utf-8"))
         module = (root / "src/splattricia/ui_standard.py").read_bytes().replace(b"\r\n", b"\n")
         self.assertEqual(sha256(module).hexdigest(),
-                         "8cd8f46eca3f42f25fc16935856dadc47813a57d7343c93173288d635a30ef6a")
+                         "c7971d6cfe4bccbf42668bbcb80ffe77f5c04afcb68902fb7ab5f2a4d7098c6e")
 
 
 class RequiredActions(unittest.TestCase):

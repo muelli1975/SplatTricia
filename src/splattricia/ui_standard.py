@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import font, ttk
 
 STANDARD = "0.10"
+MENU_EDGE = "#555555"
 BASE, EDGE, TEXT, MUTED = "#181818", "#333333", "#f2f2f2", "#727272"
 GOLD, LIGHT, RED = "#9c7c38", "#c6a95e", "#7f3939"
 
@@ -118,6 +119,29 @@ def _checkbox_style(root, style, name):
     style.layout(name, [("Checkbutton.padding", {"sticky": "nswe", "children": [
         (element, {"side": "left", "sticky": "w"}),
         ("Checkbutton.label", {"side": "left", "sticky": "nswe"})]})])
+
+
+def _menu_edge(root, event):
+    """X11 draws Tk menus as windows. Keep the existing menu and its bindings."""
+    call = root.tk.call
+    menu = str(event.widget)
+    if not call("winfo", "exists", menu) or str(call(menu, "cget", "-type")) != "normal":
+        return
+    if call("winfo", "exists", menu + ".edge_top"):
+        return
+    # Tk Menu has no outline colour. Place the four edges inside its flat
+    # border, out of the entries. Their lifetime is that of the menu.
+    call(menu, "configure", "-borderwidth", 1, "-relief", "flat")
+    for side, anchor, x, y, extent in (
+            ("top", "nw", 0, 0, ("-relwidth", 1, "-height", 1)),
+            ("bottom", "sw", 0, 1, ("-relwidth", 1, "-height", 1)),
+            ("left", "nw", 0, 0, ("-width", 1, "-relheight", 1)),
+            ("right", "ne", 1, 0, ("-width", 1, "-relheight", 1))):
+        edge = menu + ".edge_" + side
+        call("frame", edge, "-background", MENU_EDGE, "-borderwidth", 0,
+             "-highlightthickness", 0, "-takefocus", 0)
+        call("place", edge, "-bordermode", "outside", "-anchor", anchor,
+             "-relx", x, "-rely", y, *extent)
 
 
 def _mark_list(root, event):
@@ -252,6 +276,10 @@ def control_fonts(root, *, compact=False, ctk_theme=None):
 
 def control_colors(style, *, numbers=False):
     """Only paint existing elements. Keep native dimensions and arrow layouts."""
+    # Tk gives the drop-down list and scrollbar a shared one-pixel grid
+    # margin. Paint that margin once instead of framing each child.
+    style.layout("ComboboxPopdownFrame", [("Frame.border", {"sticky": "nswe"})])
+    style.configure("ComboboxPopdownFrame", background=MENU_EDGE, borderwidth=0, relief="flat")
     thumb = [("disabled", "#282828"), ("pressed", "#808080"),
              ("active", "#737373"), ("!disabled", "#555555")]
     arrow = [("disabled", MUTED), ("!disabled", LIGHT)]
@@ -305,6 +333,13 @@ def install(root, *, starts=(), stops=(), compact=False, ctk_theme=None):
     root._ui_roles = {**dict.fromkeys(starts, "start"), **dict.fromkeys(stops, "danger")}
     for cls in ("TButton", "TCheckbutton", "TMenubutton"):
         root.bind_class(cls, "<Map>", _ready, add="+")
+    root.option_add("*TCombobox*Listbox.borderWidth", 0)
+    root.option_add("*TCombobox*Listbox.highlightThickness", 0)
+    # Windows and Aqua own the outer edge of native menus.
+    if root.tk.call("tk", "windowingsystem") == "x11":
+        root.option_add("*Menu.borderWidth", 1)
+        root.option_add("*Menu.relief", "flat")
+        root.bind_class("Menu", "<Map>", lambda e: _menu_edge(root, e), add="+")
     root.bind_class("ComboboxListbox", "<Map>", lambda e: _mark_list(root, e), add="+")
     for seq in ("<Map>", "<Configure>"):
         root.bind_class("TCombobox", seq, _fit_popup, add="+")
