@@ -47,7 +47,7 @@ Mit Tab und Umschalt+Tab zwischen den Bedienelementen wechseln. Die Leertaste sc
 
 ## Fehlerbehebung
 
-Bei fehlender Ausgabe zuerst den Zielpfad und den freien Speicherplatz prüfen. Bei Verarbeitungsfehlern die Datei `logs/splattricia_error.log`.
+Bei fehlender Ausgabe zuerst den Zielpfad und den freien Speicherplatz prüfen. Bei Verarbeitungsfehlern die Hinweise in `logs/splattricia_error.log` prüfen.
 
 ## Lizenzen und Quellen
 
