@@ -20,6 +20,61 @@ class StandardTests(unittest.TestCase):
             root.destroy()
 
 
+    def test_main_scrollbar_follows_available_height(self):
+        import json
+        import os
+        import sys
+        import tempfile
+        from unittest.mock import patch
+
+        try:
+            import customtkinter as ctk
+        except ImportError as exc:
+            self.skipTest(str(exc))
+        if not hasattr(ctk, "set_appearance_mode"):
+            self.skipTest("Logic-only test double")
+        if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
+            self.skipTest("Tk display unavailable")
+        with patch.object(sys, 'path', [str(ADAPTER.parent), *sys.path]):
+            from splattricia.gui import SplatTriciaApp
+
+        for lang in ('de', 'en'):
+            with tempfile.TemporaryDirectory() as temp:
+                (Path(temp) / 'settings.json').write_text(json.dumps({'language': lang}))
+                app = SplatTriciaApp(Path(temp))
+                errors = []
+                app.report_callback_exception = lambda *args: errors.append(args)
+                try:
+                    self.assertEqual(app.translator.locale, lang)
+                    for scale in (1, 1.25, 1.5):
+                        ctk.set_widget_scaling(scale)
+                        ctk.set_window_scaling(scale)
+                        for width, height in ((1280, 880), (1200, 700), (1280, 880)):
+                            app.geometry(f'{width}x{height}')
+                            settled = ctk.BooleanVar(master=app, value=False)
+                            app.after(350, lambda: settled.set(True))
+                            app.wait_variable(settled)
+                            app.update()
+                            actual = (app.winfo_width(), app.winfo_height())
+                            self.assertEqual(actual, (round(width * scale), round(height * scale)))
+                            required = app.main_area.winfo_reqheight()
+                            visible = app.main_canvas.winfo_height()
+                            shown = bool(app.main_scrollbar.winfo_ismapped())
+                            print('VIEWPORT', lang, scale, actual, required, visible, shown, flush=True)
+                            self.assertEqual(shown, required > visible)
+                            if height == 880:
+                                self.assertFalse(shown)
+                                self.assertEqual(app.main_canvas.yview(), (0.0, 1.0))
+                            if shown:
+                                app.main_canvas.yview_moveto(1)
+                                app.update_idletasks()
+                                self.assertEqual(app.main_canvas.yview()[1], 1.0)
+                    self.assertFalse(errors, errors)
+                finally:
+                    ctk.set_widget_scaling(1)
+                    ctk.set_window_scaling(1)
+                    self.close_ctk(app)
+
     def test_output_dialog_reopens_on_an_available_monitor(self):
         import sys
         from importlib import import_module
