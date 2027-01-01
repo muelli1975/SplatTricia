@@ -60,7 +60,20 @@ def switch(dpi, lang, target, settings):
         sleep(.2)
         ImageGrab.grab(bbox=tuple(rect)).save(out / (name + '-menu.png'))
         assert popup(proc.pid) == rect and active(main)
-        assert press(main, 35 if target == 'en' else 36) and press(main, 13)
+        # Windows does not reliably move the native popup selection on
+        # Home/End. Hit the chosen item in the actual two-row menu.
+        left, top, right, bottom = rect
+        item = 1 if target == 'en' else 0
+        assert u.SetCursorPos((left + right) // 2, top + (2 * item + 1) * (bottom - top) // 4)
+        sleep(.25)
+        assert popup(proc.pid) == rect and active(main)
+        ImageGrab.grab(bbox=tuple(rect)).save(out / (name + '-selection.png'))
+        u.mouse_event(2, 0, 0, 0, 0)
+        try:
+            sleep(.08)
+        finally:
+            u.mouse_event(4, 0, 0, 0, 0)
+        u.SetCursorPos(4, 4)
         def dialog():
             return next((hw for hw, text, _ in windows(proc.pid)
                          if hw != main and text == caption and active(hw)), None)
@@ -73,7 +86,9 @@ def switch(dpi, lang, target, settings):
         assert box(main) == bounds
         assert json.loads(settings.read_text(encoding='utf-8'))['language'] == target
     except Exception:
-        print('LANGUAGE FAILURE', name, windows(proc.pid), flush=True)
+        print('LANGUAGE FAILURE', name, windows(proc.pid), popup(proc.pid),
+              json.loads(settings.read_text(encoding='utf-8')).get('language'), flush=True)
+        ImageGrab.grab().save(out / (name + '-failure.png'))
         raise
     finally:
         for hw, _, _ in windows(proc.pid):
