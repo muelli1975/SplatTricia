@@ -49,6 +49,17 @@ class StandardTests(unittest.TestCase):
                     for scale in (1, 1.25, 1.5):
                         ctk.set_widget_scaling(scale)
                         ctk.set_window_scaling(scale)
+                        # CTk temporarily pins both size limits during a scale change.
+                        # Wait for the real resize range before requesting the next geometry.
+                        for _ in range(60):
+                            app.update()
+                            if self.tk.Wm.wm_minsize(app) != self.tk.Wm.wm_maxsize(app):
+                                break
+                            tick = ctk.BooleanVar(master=app, value=False)
+                            app.after(50, lambda: tick.set(True))
+                            app.wait_variable(tick)
+                        else:
+                            self.fail('Window remained locked after scaling')
                         for width, height in ((1280, 880), (1200, 700), (1280, 880)):
                             app.geometry(f'{width}x{height}')
                             settled = ctk.BooleanVar(master=app, value=False)
