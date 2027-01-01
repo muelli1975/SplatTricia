@@ -16,6 +16,15 @@ class DialogTimers(unittest.TestCase):
         except tk.TclError as exc:
             self.skipTest(str(exc))
         self.addCleanup(root.destroy)
+
+        def cancel_fixture_timers():
+            # CTk's appearance timer belongs to this isolated test interpreter.
+            # Cancel it only after the dialog and sibling timer assertions.
+            for timer in root.tk.splitlist(root.tk.call("after", "info")):
+                root.tk.call("after", "cancel", timer)
+            self.assertFalse(root.tk.splitlist(root.tk.call("after", "info")))
+
+        self.addCleanup(cancel_fixture_timers)
         from splattricia.wiggle_dialog import WiggleDialog, WiggleOptions
         from splattricia.i18n import Translator
         root.app_dir = ROOT
