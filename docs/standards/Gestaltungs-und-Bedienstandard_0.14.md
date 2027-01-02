@@ -1,6 +1,6 @@
 # Gemeinsamer Gestaltungs- und Bedienstandard
 
-**Fassung 0.13 · 2. Januar 2027**
+**Fassung 0.14 · 2. Januar 2027**
 
 Diese Fassung gilt für die elf GUI-Programme sowie für AnaglyphBatch 1.1. Für AnaglyphBatch gelten die Regeln zu Dateien, Sprache, Dokumentation, Verarbeitung, Ordnern, Paketbau und Prüfung. Alle Regeln zu grafischen Bedienelementen und Fenstern entfallen dort. Die Regeln beschreiben das Ziel. Als Nachweis gelten nur tatsächlich ausgeführte Prüfungen am jeweiligen Stand.
 
@@ -143,7 +143,7 @@ Eckige Buttons behalten in allen Zuständen Größe und Textposition. Wechselt �
 | Laufenden Vorgang abbrechen | Roter Rahmen 2 px in #7F3939, helle Schrift. | Fläche und Rand #944545, Text #F2F2F2. Kein Goldrand. |
 | Dialog schließen | „Abbrechen“ verwirft nur die Eingabe. Es bleibt ein normaler Dialogbutton. | Wie ein normaler Button mit goldenem 2-px-Rahmen. |
 
-**Fokus.** Eine gestrichelte Linie von 1 px ersetzt den Rahmen. Sie ist hellgold (#C6A95E), bei roten Aktionen hellrot (#E58A8A). Hover hat am selben Button Vorrang. Beim Verlassen erscheint der noch bestehende Tastaturfokus wieder. Ein Mausklick allein erzeugt keine Fokuslinie.
+**Fokus.** Eine gestrichelte Linie von 1 px ersetzt den Rahmen. Sie ist hellgold (#C6A95E), bei roten Aktionen hellrot (#E58A8A). Hover hat am selben Button Vorrang. Beim Verlassen erscheint der noch bestehende Tastaturfokus nur bei aktiver Tastaturkennzeichnung wieder. Ein Mausklick allein erzeugt keine Fokuslinie.
 
 **Gesperrt.** Fläche #181818, Rahmen 1 px #333333, Text #727272. Keine Hervorhebung oder Auslösung, auch wenn der Zeiger bereits über dem Button steht.
 
@@ -176,7 +176,14 @@ Der Haken zeigt die gesetzte Auswahl, die hellere Zeile die Position des Mauszei
 
 ### Kästchen und verzweigte Listen
 
-**Checkbox.** Zeichenfläche 24 × 24 mit 2 px Eckenradius. Leer mit Kante #757575 auf #202020, gesetzt mit Fläche #9C7C38 und hellem Haken. Hover über Kästchen oder Text hellt nur die Kante auf #C6A95E auf. Der Tastaturfokus erscheint als feine gestrichelte goldene Linie von 1 px, ohne Verrutschen oder zweiten Rahmen. Leertaste schaltet einmal. Bei einer Sperre die Auswahl lesbar in Grau erhalten. Beim erneuten Freigeben den bisherigen Wert anzeigen. Kompakte Modellkästchen getrennt prüfen.
+**Checkbox.** Zeichenfläche 24 × 24 mit 2 px Eckenradius und 2 px Randstärke. Leer mit Kante #757575 auf #202020, gesetzt mit Fläche #9C7C38 und hellem Haken. Hover über Kästchen oder Text hellt nur die Kante auf #C6A95E auf. Der Tastaturfokus erscheint als feine gestrichelte goldene Linie von 1 px, ohne Verrutschen oder zweiten Rahmen. Leertaste schaltet einmal. Bei einer Sperre die Auswahl lesbar in Grau erhalten. Beim erneuten Freigeben den bisherigen Wert anzeigen. Kompakte Modellkästchen getrennt prüfen.
+
+**Radiobutton.** Bei 100 % misst der Kreis 22 px in einer Zeichenfläche von 24 × 24 px. Der Ring ist 2 px stark und leer grau #757575. Gewählt sind Ring und mittiger Punkt goldfarben #9C7C38. Zwischen Punkt und Ring bleibt die Grundfläche #202020 sichtbar. Hover über Kreis oder Text färbt allein den Ring hellgold #C6A95E. Bei Sperre bleibt die Auswahl in Grau ablesbar. Tab erreicht die aktive Wahl der Gruppe, die Pfeiltasten wechseln zwischen verfügbaren Einträgen. Reiter behalten ihre eigene Darstellung.
+
+**Gemeinsame Zeichnung und Sichtprüfung.** Checkboxen und Radiobuttons verwenden dieselbe Zeichenroutine in allen Programmen. Die installierbaren Programme bleiben voneinander unabhängig. Die Ausgabe für leere, gewählte, gesperrte und überfahrene Felder sowie den Tastaturfokus bei 100, 125 und 150 Prozent am gezeichneten Steuerelement vergleichen. Dabei die tatsächlich sichtbare Fläche, den Rand, die Eckform, den Haken oder Punkt und die Ausrichtung zur Beschriftung prüfen. Nach Änderungen an gemeinsam verwendeten Elementen alle Vorkommen einschließlich Unterdialogen, beide Sprachen, Maus- und Tastaturbedienung sowie Rückkehr zum Auslöser prüfen. Eine reine Prüfung der Konfigurationswerte reicht dafür nicht.
+
+**Auswahlfelder.** Geschlossene Felder erhalten eine einzelne feine Kontur. Bei editierbaren Kombifeldern umfasst die Eingabekante den Pfeilbereich. Der Pfeil ist auch bei Dateinamenzusätzen hellgold #C6A95E, bei gesperrten Feldern grau #727272. Das bestehende Hoververhalten bleibt erhalten. Bei der Verlagerung von Einstellungen in einen Dialog entfallen die bisherigen Bedienelemente für denselben Wert. Auch Kurzbefehle, Texte, gespeicherte Einstellungen und Tests prüfen.
+
 
 **Einfache Auswahl.** Die hellere Zeile zeigt die Zeigerposition. Die gestrichelte Linie zeigt das Tastaturziel. Der feste goldene Haken zeigt die gespeicherte Wahl. Nur eine bestätigte Auswahl verschiebt den Haken. Escape behält den Wert und gibt den Fokus an den Auslöser zurück. Bei Mehrfachauswahl bleiben gesetzte Einträge unabhängig. Überschriften, Trennlinien und gesperrte Werte lösen nichts aus.
 
@@ -358,6 +365,17 @@ Klick, Leertaste, Enter und Ziffernblock-Enter am fokussierten Button sowie F1 �
 
 Das betrifft StereoFine, AnaChroma, Freeda, RestoRenate, Dreamhild und DiaDoris. Ohne vorhandene F1-Hilfe entfällt der Button. Sobald eine hinzukommt, gilt dieselbe Regel.
 
+### Sichtbarer Tastaturfokus
+
+Diese Regel gilt für alle programmeigenen Hauptfenster, Dialoge, Menüs und Listen. Der tatsächliche Eingabefokus und seine sichtbare Kennzeichnung sind getrennt. Die Art der Bedienung entscheidet, wann der gestrichelte Fokusrahmen gezeigt wird.
+
+- **Beginn.** Erst Tab oder Umschalt+Tab schaltet die sichtbare Kennzeichnung ein. Beim Programmstart, beim Öffnen mit der Maus, bei automatischer Fokusvergabe und beim Wiederherstellen eines Fensters entsteht kein gestrichelter Rahmen. Ein Fokusereignis allein aktiviert die Kennzeichnung nie.
+- **Navigation.** Nach der Aktivierung folgt die Kennzeichnung dem Tastaturziel, auch bei der Navigation mit Pfeiltasten innerhalb einer Gruppe, Liste oder eines Menüs. Nur das aktive Ziel wird gekennzeichnet. Die vorhandenen Kurzbefehle und die fachliche Funktion der Pfeiltasten bleiben erhalten.
+- **Maus.** Ein Mausklick beendet die sichtbare Kennzeichnung auch beim Klick auf das bisherige Tastaturziel oder ins Leere. Bloßes Bewegen der Maus beendet sie nicht. Die bestehenden Hoverregeln gelten weiter. Nach dem Verlassen eines Buttons darf die gestrichelte Linie nur zurückkehren, wenn die Tastaturkennzeichnung noch aktiv ist.
+- **Eingabe.** Nach einem Klick in ein editierbares Feld bleibt die Schreibmarke sichtbar. Text eingeben, löschen oder markieren aktiviert keinen gestrichelten Rahmen. Die feine Eingabekante, ein Auswahlhaken und eine markierte Zeile erfüllen jeweils eine eigene Aufgabe. Es darf kein zweiter Rahmen hinzukommen.
+- **Menüs und Dialoge.** Bei aktiver Tastaturnavigation geht die Kennzeichnung beim Öffnen mit der Tastatur auf das Ziel im Menü oder Dialog über. Nach der Rückkehr mit Escape ist der Auslöser wieder erkennbar, sofern er verfügbar ist. Nach reiner Mausbedienung erzeugt Escape allein keine Kennzeichnung. Ein späterer Mausklick im Menü oder Dialog beendet sie auch für die Rückkehr. Tab im geöffneten Dialog aktiviert sie wie im Hauptfenster.
+- **Prüfung.** Im fertigen Programm Start und Wiederherstellung, Mausklick, Zeigerbewegung, Schreiben, Tab in beiden Richtungen, Pfeiltasten, Sperren, Öffnen und Schließen mit der Maus und mit der Tastatur vergleichen. Den Wechsel zwischen beiden Bedienarten am selben Element einschließen. Den sichtbaren Rahmen und das tatsächliche Eingabeziel getrennt prüfen. Der Wechsel darf die Geometrie nicht verändern.
+
 Eine Aktion wird durch Maus oder Tastatur genau einmal ausgelöst. Wer den Fokus wechselt, kann vor dem nächsten Tastendruck erkennen, welches Element die Eingabe erhält.
 
 | Situation | Verhalten |
@@ -454,7 +472,7 @@ Diese Prüfliste ist für spätere Änderungen vorgesehen. Der Plan dokumentiert
 | 01  Fensterstart | Frisch entpacktes Paket mit und ohne gespeicherte Einstellungen öffnen. Ab dem ersten sichtbaren Bild bleiben Außenmaße und interne Kanten stabil. Keine helle Titelleiste, kein leeres Zwischenfenster. Dialog verschieben, schließen, erneut öffnen und nach einem Neustart vergleichen. |
 | 02  Full HD | 1920 × 1080 bei 100 %, 125 % und 150 % prüfen. Bei 100 % passen alle regulären Einstellungen ohne neue Scrollleiste. Bei größerer Skalierung bleiben sämtliche Aktionen erreichbar. Tatsächliche Arbeitsfläche und Mindestgröße prüfen. |
 | 03  Sprache und Inhalt | Deutsch und Englisch, kurze und längste Namen, volle Liste und leere Ansicht. Auswahlfeld und geöffnetes Menü zeigen vollständige eingebaute Namen. Kein Verrutschen beim Wechsel von Modell, Sprache oder Verfahren. |
-| 04  Maus und Fokus | Tab in beiden Richtungen, Leertaste und beide Enter-Tasten prüfen. Zeiger auf das Tastaturziel und wieder weg bewegen. Fokus kehrt sichtbar zurück. Sperren beendet beide Hervorhebungen. Keine Doppelauslösung. |
+| 04  Maus und Fokus | Tab in beiden Richtungen, Leertaste und beide Enter-Tasten prüfen. Zeiger auf das Tastaturziel und wieder weg bewegen. Bei weiterhin aktiver Tastaturkennzeichnung kehrt der Fokus sichtbar zurück. Sperren beendet beide Hervorhebungen. Keine Doppelauslösung. |
 | 05  Auswahl | Ein gesetzter Wert trägt den Haken auch nach erneutem Öffnen. Kategorie, Presetwechsel und Zurücksetzen prüfen. Mehrfachauswahl bleibt korrekt. Inaktive Tabellenköpfe reagieren nicht wie Sortierbuttons. Farben von Kopf und Auswahl sowie die tatsächliche Zeilenhöhe getrennt prüfen. |
 | 06  Dialoge | Jeweils erstes und erneutes Öffnen prüfen, insbesondere Downloads, PNG-Auswahl, Prompt-Assistenz und Preseteditoren. Escape, Bestätigung und Fokusrückgabe prüfen. Das Hauptfenster bleibt stabil. |
 | 07  Verarbeitung | Erfolg, Abbruch, Pause, Fortsetzen und Fehler soweit vorhanden prüfen. Eingaben für Folgeaufträge verändern keinen laufenden Auftrag. Nach Abschluss stimmen Sperren, Auswahl und gespeicherte Werte. |
@@ -488,7 +506,7 @@ Bei Start und Abbruch ist der normale Rahmen gleich stark. Die Funktion bestimmt
 
 ### Wie die Zustände zusammenspielen
 
-**Maus und Tastatur.** Steht der Zeiger über dem fokussierten Button, wird nur der Hover gezeigt. Die Tastatur bedient weiterhin das fokussierte Element. Verlässt der Zeiger den Button, erscheint die gestrichelte Linie wieder, sofern der Fokus dort geblieben ist. Liegt der Zeiger über einem anderen Button, bleibt das Tastaturziel sichtbar.
+**Maus und Tastatur.** Steht der Zeiger über dem fokussierten Button, wird nur der Hover gezeigt. Die Tastatur bedient weiterhin das fokussierte Element. Verlässt der Zeiger den Button, erscheint die gestrichelte Linie wieder, sofern der Fokus dort geblieben und die Tastaturkennzeichnung noch aktiv ist. Liegt der Zeiger über einem anderen Button, bleibt das Tastaturziel sichtbar.
 
 **Abbruch angefordert.** Sobald kein weiterer Abbruch möglich ist, entfällt die Hervorhebung. Bestehende Statusmeldungen und die Unterschiede zwischen sofortigem Abbruch und „Nach Bild stoppen“ bleiben erhalten.
 
@@ -643,7 +661,7 @@ Die Mindesthöhe eines Eintrags beträgt 30 logische Pixel mit 28 Pixeln regulä
 
 Kürzel sind fett, hellgolden und rechtsbündig. Erklärungen beginnen linksbündig auf derselben ersten Grundlinie. Schriftaufstieg und Zeilenhöhe messen. Keine pauschale Korrektur um einen Bildpunkt. Bei voneinander unabhängigen Abschnitten bemisst sich die Kürzelspalte je Abschnitt. Kurze Hilfen benötigen beim normalen Öffnen weder Umbruch noch Scrollleiste. Zusammengehörige Tastennamen zusammenhalten. Erst zwischen Alternativen umbrechen. Bei Platzmangel Gruppen untereinander anordnen. In beiden Sprachen Tastaturbedienung und letzte Zeile bei 100, 125 und 150 Prozent prüfen.
 
-Die Scrollleiste erst bei realem Überlauf einblenden. Bei wieder ausreichender Fläche die volle Breite freigeben. Dunkle Spur #181818, Griff #555555, bei Hover #737373, beim Ziehen #808080, gesperrt #282828. Vorhandene Pfeile sind hellgolden, gesperrt grau. Bei erzwungenem Überlauf auch die tatsächlich gezeichnete Spur, Pfeile, Mausrad, Ziehen und letzte Zeile prüfen. Bei 100, 125 und 150 Prozent auf Deutsch und Englisch öffnen, verkleinern, vergrößern und erneut öffnen.
+Den Platzbedarf vor dem ersten sichtbaren Fensterbild bei voller Breite messen und den endgültigen Umbruch vor dem Einblenden abschließen. Beim ersten und erneuten Öffnen die Anfangsphase ab dem ersten sichtbaren Bild prüfen. Die Scrollleiste erst bei realem Überlauf einblenden. Bei wieder ausreichender Fläche die volle Breite freigeben. Dunkle Spur #181818, Griff #555555, bei Hover #737373, beim Ziehen #808080, gesperrt #282828. Vorhandene Pfeile sind hellgolden, gesperrt grau. Bei erzwungenem Überlauf auch die tatsächlich gezeichnete Spur, Pfeile, Mausrad, Ziehen und letzte Zeile prüfen. Bei 100, 125 und 150 Prozent auf Deutsch und Englisch öffnen, verkleinern, vergrößern und erneut öffnen.
 
 Helle Abschnittstitel fett setzen. StereoFine dient als Referenz für den Zeilenabstand. Bei mehreren Zeilen das Kürzel der ersten Textzeile zuordnen. In Dreamhild und RestoRenate für Prompt- und Presetnamen 400 px nutzbare Breite und mindestens 28 px Höhe anstreben. Auf schmalen Bildschirmen die Breite begrenzen, ohne die Zeichenzahl einzuschränken.
 
@@ -654,6 +672,16 @@ Für Rahmen und Eingaben gelten eckige Konturen. Die Kontrollkästchen behalten 
 Vor einer Entfernung auch dynamische Namen, Importe, Paketlisten, Tests, Vorlagen und Übersetzungen prüfen. Tote Bezeichner und doppelte Zustandslogik entfernen. Prüfungen müssen die verwendete Implementierung erfassen. Historische Fassungen bleiben über Git nachvollziehbar. Lokale Kopien für eigenständig startende Programme werden bei jeder Änderung gemeinsam verglichen.
 
 ## Gemeinsame Bedienregeln
+
+### Sicherheitsabfrage beim Zurücksetzen
+
+Vor dem dauerhaften Zurücksetzen von Programmeinstellungen ist eine Sicherheitsabfrage erforderlich. Sie nennt den betroffenen Umfang und gegebenenfalls Folgen wie den Verlust ungespeicherter Eingaben, das Löschen des Chatverlaufs oder einen Neustart. Eigene Dateien und gespeicherte Vorgaben nur erwähnen, wenn ihre Behandlung für die Entscheidung wichtig ist.
+
+Die neutrale Aktion „Abbrechen“ steht links und ist vorausgewählt. Rechts bestätigt „Zurücksetzen“ die angekündigte Änderung. Erst die ausdrückliche Bestätigung darf Werte ändern oder speichern. Abbrechen, Escape und das Schließen des Fensters lassen die bisherigen Einstellungen unverändert. Die Abfrage folgt dem gemeinsamen Dialogstil und der gewählten Sprache.
+
+In einem Einstellungsdialog darf „Standardeinstellungen“ ohne zusätzliche Rückfrage die sichtbaren Felder auf ihre Vorgaben setzen, sofern dies nur den Entwurf ändert. Erst „Übernehmen“ speichert. Abbrechen, Escape und Schließen verwerfen den Entwurf. Die Regel betrifft keine einzelnen Bildkorrekturen, Ansichten oder Vorschauen.
+
+**Prüfung.** Mit abweichenden Einstellungen in beiden Sprachen zuerst alle drei Abbruchwege und anschließend die Bestätigung prüfen. Den gespeicherten Zustand jeweils nach einem Neustart kontrollieren. Bei einem Einstellungsdialog zusätzlich prüfen, dass vor „Übernehmen“ nichts gespeichert wurde.
 
 ### Verbindliche Reihenfolge der Ausgabeoptionen
 

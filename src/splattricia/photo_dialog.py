@@ -19,6 +19,7 @@ class PhotoDialog(ctk.CTkToplevel):
         return super().iconbitmap(bitmap, default)
 
     def __init__(self, owner, language, photos, flags, accept, *, wiggle=None, editor=None):
+        self.previous = owner.focus_get() or owner
         super().__init__(owner)
         self.attributes('-alpha', 0)
         self.transient(owner)
@@ -89,7 +90,7 @@ class PhotoDialog(ctk.CTkToplevel):
             row += 1
             label(title, row)
             if key == 'sbs_suffix':
-                entry = ctk.CTkComboBox(self, values=list(self.suffixes.values()), corner_radius=0,
+                entry = widgets.CTkComboBox(self, values=list(self.suffixes.values()), corner_radius=0,
                                         border_width=1, border_color=BORDER, **self.style)
             else:
                 entry = ctk.CTkEntry(self, fg_color=INPUT_BG, border_color=BORDER,
@@ -171,4 +172,12 @@ class PhotoDialog(ctk.CTkToplevel):
         super().destroy()
 
     def cancel(self):
+        target = self.previous
+        if not target.winfo_exists() or not target.winfo_viewable():
+            target = self.master
+        self.grab_release()
+        if self.tk.call("tk", "windowingsystem") == "x11" and self.focus_get() is not None:
+            tk.Misc.focus_force(target)
+        else:
+            tk.Misc.focus_set(target)
         self.destroy()

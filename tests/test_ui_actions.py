@@ -40,9 +40,9 @@ class OfflineReference(unittest.TestCase):
         from hashlib import sha1, sha256
         root = Path(__file__).resolve().parents[1]
         note = (root / "GUI_STANDARD.md").read_text(encoding="utf-8")
-        name = "docs/standards/Gestaltungs-und-Bedienstandard_0.13.md"
-        source = "https://github.com/muelli1975/StereoFine/blob/e8598015e5ded524f27f2b76d049a0ef4bd555a4/" + name
-        blob = "b28ca2491bb0ac8afd2c5a6a7be2c66e2039311d"
+        name = "docs/standards/Gestaltungs-und-Bedienstandard_0.14.md"
+        source = "https://github.com/muelli1975/StereoFine/blob/66887916737a4bec31c4d7f9ce467d41efc1aa87/" + name
+        blob = "dd369c3d0d750f880a95e8d4dff945df2dd6adb5"
         for token in ("(" + name + ")", source, blob):
             self.assertIn(token, note)
         self.assertEqual(list((root / "docs/standards").glob("Gestaltungs-und-Bedienstandard_*.md")),
@@ -56,12 +56,12 @@ class OfflineReference(unittest.TestCase):
         data = (root / name).read_bytes().replace(b"\r\n", b"\n")
         header = b"blob %d\0" % len(data)
         self.assertEqual(sha1(header + data).hexdigest(), blob)
-        for token in ("Fassung 0.13", "### Paketinhalt und Bereinigung", "### Startgeschwindigkeit und Bedienbarkeit", "### Tooltips", "#858585", "2 px Eckenradius",
+        for token in ("Fassung 0.14", "### Paketinhalt und Bereinigung", "### Startgeschwindigkeit und Bedienbarkeit", "### Tooltips", "#858585", "2 px Eckenradius",
                       "### Abbruch und Leerlauf", "96 × 28", "### Kästchen und verzweigte Listen"):
             self.assertIn(token, data.decode("utf-8"))
         module = (root / "src/splattricia/ui_standard.py").read_bytes().replace(b"\r\n", b"\n")
         self.assertEqual(sha256(module).hexdigest(),
-                         "ab3eb7052070fd6267fcd6b41846966e39e6bbaae619996fd5799e069b36f0f9")
+                         "f70dd4194a061067a22ddd93d7fa522086ee730b564b1f834b1a98712a30069a")
 
 
 class RequiredActions(unittest.TestCase):

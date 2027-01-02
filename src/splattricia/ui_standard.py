@@ -1,8 +1,8 @@
-"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.11 (offline copy)."""
+"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.14 (offline copy)."""
 import tkinter as tk
 from tkinter import font, ttk
 
-STANDARD = "0.11"
+STANDARD = "0.14"
 MENU_EDGE = "#555555"
 BASE, EDGE, TEXT, MUTED = "#181818", "#333333", "#f2f2f2", "#727272"
 GOLD, LIGHT, RED = "#9c7c38", "#c6a95e", "#7f3939"
@@ -86,36 +86,134 @@ def _button_style(root, style, name, menu):
                           ("!disabled", BASE)], arrowcolor=[("disabled", MUTED), ("!disabled", LIGHT)])
 
 
+def indicator(widget, size, selected=False, disabled=False, hover=False, focus=False,
+              *, diameter=0, gap=0):
+    """One cached glyph per state and DPI, shared by Tk and CTk controls."""
+    from PIL import Image, ImageDraw, ImageTk
+    root = widget._root()
+    cache = vars(root).setdefault("_indicator_images", {})
+    hover = hover and not disabled
+    focus = focus and not (disabled or hover)
+    key = size, selected, disabled, hover, focus, diameter, gap
+    if key in cache:
+        return cache[key]
+    scale = 4
+    side = size * scale
+    unit = side / 24
+    ink = "#444444" if disabled else GOLD
+    edge = EDGE if disabled else LIGHT if hover else GOLD if selected else "#757575"
+    img = Image.new("RGBA", (side, side))
+    draw = ImageDraw.Draw(img)
+    width = round(2 * unit)
+    if diameter:
+        pad = round((24 - diameter) * unit / 2)
+        draw.ellipse((pad, pad, side-pad-1, side-pad-1), fill="#202020", outline=edge, width=width)
+        if selected:
+            pad += round(5 * unit)
+            draw.ellipse((pad, pad, side-pad-1, side-pad-1), fill=MUTED if disabled else GOLD)
+    else:
+        draw.rounded_rectangle((0, 0, side-1, side-1), radius=width,
+                               fill=ink if selected else "#202020", outline=edge, width=width)
+        if selected:
+            draw.line([(round(x*unit), round(y*unit)) for x, y in ((5.5, 12.5), (10.5, 17), (18.5, 6.5))],
+                      fill="#b8b8b8" if disabled else TEXT, width=round(2.6*unit), joint="curve")
+    if focus:
+        for i in range(width, side-width, round(5*unit)):
+            end = min(i+round(3*unit)-1, side-width-1)
+            for offset in (0, side-round(unit)):
+                draw.rectangle((offset, i, offset+round(unit)-1, end), LIGHT)
+                draw.rectangle((i, offset, end, offset+round(unit)-1), LIGHT)
+    img = img.resize((size, size), Image.Resampling.BOX)
+    if gap:
+        img = img.crop((0, 0, size+gap, size))
+    cache[key] = ImageTk.PhotoImage(img, master=root)
+    return cache[key]
+
+
+def keyboard_focus(widget):
+    return getattr(widget._root(), "_keyboard_navigation", False)
+
+
+def _refresh_cue(widget):
+    if isinstance(widget, ttk.Widget):
+        widget.state(["!user1" if keyboard_focus(widget) else "user1"])
+    elif isinstance(widget, tk.Misc):
+        refresh = getattr(widget, "_refresh_indicator", None)
+        if refresh is not None:
+            refresh()
+
+
+def _install_navigation(root):
+    """Observe input before a widget or class binding can consume it."""
+    if hasattr(root, "_keyboard_navigation"):
+        return
+    root._keyboard_navigation = False
+    tag = "DesktopNavigation"
+
+    def mapped(event):
+        w = event.widget
+        if not isinstance(w, tk.Misc):
+            return
+        tags = w.bindtags()
+        if tag not in tags:
+            w.bindtags((tag,) + tags)
+        if isinstance(w, ttk.Widget):
+            _refresh_cue(w)
+
+    def switch(keyboard):
+        if root._keyboard_navigation == keyboard:
+            return
+        root._keyboard_navigation = keyboard
+        try:
+            target = root.focus_get()
+        except KeyError:  # Tcl-owned popup
+            return
+        _refresh_cue(target)
+
+    root.bind_all("<Map>", mapped, add="+")
+    for key in ("Tab", "ISO_Left_Tab"):
+        root.bind_class(tag, "<KeyPress-%s>" % key, lambda e: switch(True))
+    for button in (1, 2, 3):
+        root.bind_class(tag, "<ButtonPress-%d>" % button, lambda e: switch(False))
+    root.bind_class(tag, "<FocusIn>", lambda e: _refresh_cue(e.widget))
+
+
+def paint_indicator(box, *, radio=False):
+    """The canvas supplies the hit target. The cached glyph supplies the pixels."""
+    canvas = box._canvas
+    size = round(box._apply_widget_scaling(24 if radio else box._checkbox_width))
+    disabled = box._state == "disabled"
+    focused = box._focused and keyboard_focus(box) and not (disabled or box._over)
+    glyph = indicator(box, size, box._check_state, disabled, box._over,
+                      diameter=22 if radio else 0)
+    for tag in ("inner_parts", "border_parts", "checkmark"):
+        canvas.itemconfigure(tag, state="hidden")
+    if canvas.find_withtag("indicator"):
+        canvas.itemconfigure("indicator", image=glyph)
+    else:
+        canvas.create_image(0, 0, image=glyph, anchor="nw", tags="indicator")
+    canvas.delete("key_edge")
+    if focused:
+        r = round(box._apply_widget_scaling(2))
+        end = size - 1
+        canvas.create_line(r, 0, end-r, 0, end, r, end, end-r, end-r, end, r, end,
+                           0, end-r, 0, r, r, 0, fill=LIGHT, width=max(1, round(size/24)),
+                           dash=(3, 2), tags=("key_edge", "radio_focus" if radio else "check_focus"))
+
+
 def _checkbox_style(root, style, name):
     element = "Standard04.check"
     if element not in style.element_names():
         size = max(24, round(18 * float(root.tk.call("tk", "scaling"))))
         def box(selected=False, disabled=False, hover=False, focus=False):
-            img = tk.PhotoImage(master=root, width=size + 5, height=size)
-            edge = EDGE if disabled else LIGHT if hover else "#757575"
-            fill = ("#444444" if disabled else GOLD) if selected else "#202020"
-            radius = max(1, round(size / 12))
-            for y in range(size):
-                inset = max(0, radius - min(y, size - 1 - y))
-                img.put(edge, to=(inset, y, size - inset, y + 1))
-                if 0 < y < size - 1:
-                    img.put(fill, to=(inset + 1, y, size - 1 - inset, y + 1))
-            if focus:
-                for i in range(radius, size - radius):
-                    if (i - radius) % 5 < 3:
-                        for x, y in ((i, 0), (i, size - 1), (0, i), (size - 1, i)):
-                            img.put(LIGHT, to=(x, y))
-            if selected:
-                draw_tick(img, size, TEXT)
-            root._ui_images.append(img)
-            return img
+            return indicator(root, size, selected, disabled, hover, focus, gap=5)
         style.element_create(element, "image", box(),
                              ("disabled", "selected", box(True, disabled=True)),
                              ("disabled", box(disabled=True)),
                              ("active", "selected", box(True, hover=True)),
                              ("active", box(hover=True)),
-                             ("focus", "selected", box(True, focus=True)),
-                             ("focus", box(focus=True)), ("selected", box(True)))
+                             ("focus", "!user1", "selected", box(True, focus=True)),
+                             ("focus", "!user1", box(focus=True)), ("selected", box(True)))
     style.layout(name, [("Checkbutton.padding", {"sticky": "nswe", "children": [
         (element, {"side": "left", "sticky": "w"}),
         ("Checkbutton.label", {"side": "left", "sticky": "nswe"})]})])
@@ -222,8 +320,6 @@ def _press(event):
     w = event.widget
     if event.keysym != "space" and isinstance(w, ttk.Checkbutton):
         return "break"
-    if isinstance(w, ttk.Widget):
-        w.state(["!user1"])
     if getattr(w, "_ui_release", None):
         w.after_cancel(w._ui_release)
         w._ui_release = None
@@ -242,15 +338,8 @@ def _release(event):
     return "break"
 
 
-def _mouse(event):
-    if isinstance(event.widget, ttk.Widget):
-        event.widget.state(["user1"])
-
-
 def _blur(event):
     event.widget._ui_held = None
-    if isinstance(event.widget, ttk.Widget):
-        event.widget.state(["!user1"])
 
 
 def heading_font(root, *, subtitle=False):
@@ -290,6 +379,9 @@ def control_colors(style, *, numbers=False):
                   arrowcolor=arrow)
     for name in ("TCombobox", "TMenubutton"):
         style.map(name, arrowcolor=arrow)
+        # Match the single closed-field edge. Preserve native arrow bindings.
+        style.map(name, lightcolor=[("!disabled", "#202020"), ("disabled", "#202020")],
+                  darkcolor=[("!disabled", "#202020"), ("disabled", "#202020")])
     if numbers:
         style.map("TSpinbox", arrowcolor=arrow,
                   background=[("disabled", "#202020"), ("active", "#404040"),
@@ -329,6 +421,7 @@ def install(root, *, starts=(), stops=(), compact=False, ctk_theme=None):
                 ctk_theme[cls]["corner_radius"] = 0
         ctk_theme["CTkScrollbar"].update(button_color="#555555", button_hover_color="#737373")
         control_colors(ttk.Style(root))
+    _install_navigation(root)
     root._ui_images = []
     root._ui_roles = {**dict.fromkeys(starts, "start"), **dict.fromkeys(stops, "danger")}
     for cls in ("TButton", "TCheckbutton", "TMenubutton"):
@@ -348,7 +441,6 @@ def install(root, *, starts=(), stops=(), compact=False, ctk_theme=None):
     for key in ("space", "Return", "KP_Enter"):
         root.bind_class("Standard04Keys", "<KeyPress-%s>" % key, _press)
         root.bind_class("Standard04Keys", "<KeyRelease-%s>" % key, _release)
-    root.bind_class("Standard04Keys", "<ButtonPress-1>", _mouse)
     root.bind_class("Standard04Keys", "<FocusOut>", _blur)
 
 
