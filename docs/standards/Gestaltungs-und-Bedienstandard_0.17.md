@@ -1,8 +1,8 @@
 # Gemeinsamer Gestaltungs- und Bedienstandard
 
-**Fassung 0.16 · 2. Januar 2027**
+**Fassung 0.17 · 2. Januar 2027**
 
-Diese Fassung gilt für die elf GUI-Programme sowie für AnaglyphBatch 1.1. Für AnaglyphBatch gelten die Regeln zu Dateien, Sprache, Dokumentation, Verarbeitung, Ordnern, Paketbau und Prüfung. Alle Regeln zu grafischen Bedienelementen und Fenstern entfallen dort. Die Regeln beschreiben das Ziel. Als Nachweis gelten nur tatsächlich ausgeführte Prüfungen am jeweiligen Stand.
+Diese Fassung gilt für die elf bestehenden GUI-Programme, Wanda DDD und AnaglyphBatch 1.1. Die Regeln gelten ab dem ersten privaten Teststand, soweit die jeweilige Funktion vorhanden ist. Für AnaglyphBatch gelten die Regeln zu Dateien, Sprache, Dokumentation, Verarbeitung, Ordnern, Paketbau und Prüfung. Alle Regeln zu grafischen Bedienelementen und Fenstern entfallen dort. Die Regeln beschreiben das Ziel. Als Nachweis gelten nur tatsächlich ausgeführte Prüfungen am jeweiligen Stand.
 
 [Startgeschwindigkeit](#startgeschwindigkeit-und-bedienbarkeit) · [Feldhöhen und Breiten](#gemeinsame-maße-bei-100-) · [Kästchen und Listen](#kästchen-und-verzweigte-listen) · [Tooltips](#tooltips) · [Abbruch](#abbruch-und-leerlauf) · [Status und Fortschritt](#status-und-fortschritt)
 
@@ -14,10 +14,16 @@ Diese Markdown-Fassung ist die zentrale Referenz für die Programmreihe. Ältere
 
 ## 1. Gestaltungs- und Bedienstandard
 
-Für alle elf grafischen Programme sind Hover und Tastaturfokus jetzt einheitlich festgelegt. Bewertungsgrundlage ist der jeweilige Entwicklungsstand. Ausgelieferte Versionen behalten ihre bisherige Gestaltung.
+Für alle grafischen Programme gelten dieselben Regeln für Hover und Tastaturfokus. Bewertungsgrundlage ist der jeweilige Entwicklungsstand. Ausgelieferte Versionen behalten ihre bisherige Gestaltung.
 
 > **Leitlinie**
 > Gleiche Bedienelemente reagieren in allen Programmen gleich. Die Aufgabe entscheidet über die Fensteraufteilung, den Platz für die Vorschau und die Funktion der Tastenkürzel. Für jede Abweichung benennen wir die konkrete Funktion, die sie schützt, und den Prüffall, an dem sich der Vorteil zeigt.
+
+### Vereinbarungen anwenden
+
+Verbindlich ist das vereinbarte Ergebnis. Für eine vorhandene Funktion zuerst die passende Umsetzung der Programmreihe heranziehen. Wiederkehrendes Verhalten gehört in den gemeinsamen Baustein. Eine Besonderheit der Aufgabe kann eine andere technische Lösung erfordern. Ändert sie das vereinbarte Ergebnis, die Abweichung vor der Umsetzung begründen und abstimmen.
+
+Bei einer Korrektur die Ursache im zuständigen Baustein beheben und den tatsächlichen Arbeitsablauf im vorgesehenen Paket nachvollziehen. Vorhandene Nachweise nutzen. Eine zusätzliche Prüfung ist nur sinnvoll, wenn sie einen bisher unentdeckten Fehler zuverlässig erkennbar macht. Internes Prüfmaterial bleibt von den nutzbaren Programmpaketen getrennt.
 
 ### Was überall gelten soll
 
@@ -427,8 +433,23 @@ Beim Start alle Werte des Auftrags festhalten. Nur Änderungen sperren, die den 
 
 Status und Fortschritt haben feste Plätze. Gold auf dunkler Spur zeigt den Fortschritt. Längere Dateinamen und wechselnde Zeiten verdrängen keine Buttons. Nach Erfolg, Abbruch oder Fehler die Freigaben aus den aktuellen Abhängigkeiten neu berechnen.
 
-> **Dateien und Downloadfenster**
-> Eingabe- und Ausgabeordner getrennt merken. Ein Quellenwechsel ändert das gewählte Ziel nicht. Bei Downloads bleiben Modell, Umfang, Fortschritt und Abbruch erkennbar. Unabhängige Arbeiten dürfen weiterlaufen, soweit das Programm sie bereits unterstützt.
+### Eingabe und Ausgabe
+
+Eingabe und Ausgabe haben jeweils einen eigenen Pfad und einen eigenen Startordner für die Dateiauswahl. Der Dialog öffnet im zuletzt für diese Aufgabe verwendeten Ordner, auch nach einem Neustart. Bei einer Einzeldatei zählt deren übergeordneter Ordner. Ist der Pfad nicht mehr erreichbar, den nächsten erreichbaren übergeordneten Ordner oder den persönlichen Ordner anbieten. Abbrechen lässt beide Pfade unverändert.
+
+Ein neues Ausgabeziel lässt die Eingabe unverändert. Eine neue Quelle lässt ein selbst gewähltes Ziel unverändert. Nur das automatische Ziel folgt der Eingabe. Bei direkter Texteingabe und bei Auswahl über einen Dialog gelten dieselben Regeln. Ein eigenes Ziel wird direkt verwendet. Zusätzliche Sammelordner mit Programmnamen entfallen. Ergebnisordner entstehen erst bei Bedarf. Bestehende Ordner und Dateien bleiben erhalten.
+
+### ExifTool und Bildmetadaten
+
+Bei Programmen mit ExifTool für jedes neue Paket die aktuelle offizielle Version für das Zielsystem ermitteln. Die ausgewählte Version mit der Prüfsumme des Herausgebers festhalten und einschließlich benötigter Begleitdateien und Lizenzhinweise mitliefern. Ein erneuter Bau desselben Stands verwendet dieselbe geprüfte Version. Eine technisch erforderliche ältere Version vorab begründen und abstimmen. Keine automatische Aktualisierung beim Programmstart.
+
+Bei einer unterstützten Übernahme bleiben Aufnahmedaten wie Datum, Kamera, Objektiv und ursprüngliche Brennweite erhalten. Orientierung, Bildmaße und Farbprofil müssen zum fertigen Bild passen. Alte Vorschaubilder und Containerdaten der Quelle entfallen. Die Quelldatei bleibt unberührt. Ein Fehler bei der Übernahme wird am betroffenen Bild gemeldet. Bereits korrekt erzeugte Bilder bleiben nutzbar.
+
+Für Wanda DDD, DepthTricia und SplatTricia gilt die gemeinsame ExifTool-Übernahme aus JPEG und TIFF für die gewählten Fotoausgaben außer PNG. Die eigene Metadatenbehandlung des Bildencoders bleibt erhalten. Programme mit anderen Quellformaten oder eigenen Vorgaben zur Farbverwaltung behalten diese.
+
+### Downloadfenster
+
+Bei Downloads bleiben Modell, Umfang, Fortschritt und Abbruch erkennbar. Unabhängige Arbeiten dürfen weiterlaufen, soweit das Programm sie bereits unterstützt.
 
 ### Status und Fortschritt
 
@@ -650,6 +671,7 @@ Bestehende Standardziele und benutzerdefinierte Ausgabeordner beibehalten. `outp
 | SplatTricia | `sbs/`, `cross/`, `anaglyph/`, `depth_maps/`, `_temp/`, `wiggle/` mit eigenen `…_frames/` für PNG-Folgen. |
 | StereoFine | `sbs/`, `cross/` und `anaglyph/`. Die Begleitdateien in `_stereofine/` gehören zur Eingabe. |
 | TransCora | Relative Quellordner bei Foto- und Videostapeln entsprechend der Auswahl, getrennte Halbbilder und verfahrensbedingte Medienstrukturen. |
+| Wanda DDD | Automatisch `output/` im Eingabeordner oder direkt das gewählte Ziel. Darin je nach Auswahl `sbs/`, `cross/` und `anaglyph/`. |
 | Wigglinde | `wiggle/` mit eigenen `…_png/` für Bildfolgen, `depth_maps/` samt Zuordnungsdaten und `_temp/`. |
 
 ### Quellcode und Bedienungsanleitungen
