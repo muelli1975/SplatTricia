@@ -41,8 +41,8 @@ class OfflineReference(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         note = (root / "GUI_STANDARD.md").read_text(encoding="utf-8")
         name = "docs/standards/Gestaltungs-und-Bedienstandard_0.17.md"
-        source = "https://github.com/muelli1975/StereoFine/blob/b10b129e27bacd354520ff089af300351a285d30/" + name
-        blob = "84aef565d4021b87aeab3b402563f0c77a0116e4"
+        source = "https://github.com/muelli1975/StereoFine/blob/855bbec6cb4d5a915cde74bc3fbfbc408d9896ae/" + name
+        blob = "a573aebdd6c72af15068599afc7b88ba6d8d01a2"
         for token in ("(" + name + ")", source, blob):
             self.assertIn(token, note)
         self.assertEqual(list((root / "docs/standards").glob("Gestaltungs-und-Bedienstandard_*.md")),

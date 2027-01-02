@@ -4,13 +4,11 @@
 
 Diese Fassung gilt für die elf bestehenden GUI-Programme, Wanda DDD und AnaglyphBatch 1.1. Die Regeln gelten ab dem ersten privaten Teststand, soweit die jeweilige Funktion vorhanden ist. Für AnaglyphBatch gelten die Regeln zu Dateien, Sprache, Dokumentation, Verarbeitung, Ordnern, Paketbau und Prüfung. Alle Regeln zu grafischen Bedienelementen und Fenstern entfallen dort. Die Regeln beschreiben das Ziel. Als Nachweis gelten nur tatsächlich ausgeführte Prüfungen am jeweiligen Stand.
 
-[Startgeschwindigkeit](#startgeschwindigkeit-und-bedienbarkeit) · [Feldhöhen und Breiten](#gemeinsame-maße-bei-100-) · [Kästchen und Listen](#kästchen-und-verzweigte-listen) · [Tooltips](#tooltips) · [Abbruch](#abbruch-und-leerlauf) · [Status und Fortschritt](#status-und-fortschritt)
+[Vereinbarungen](#vereinbarungen-anwenden) · [Eingabe und Ausgabe](#eingabe-und-ausgabe) · [Ausgabeordner](#ausgabeordner-bleiben-erhalten) · [ExifTool](#exiftool-und-bildmetadaten) · [Status](#status-und-fortschritt) · [Ausgabeoptionen](#verbindliche-reihenfolge-der-ausgabeoptionen)
 
-Die seit Fassung 0.9 geltende Kopfzeile nutzt die freie Breite im Fensterkopf für die Programmbeschreibung. Das schafft Platz für Vorschau und Bedienung. In schmalen Seitenleisten bleibt die zweite Zeile erhalten. Die Regeln für Farben und Mausrad aus Fassung 0.8 gelten weiter.
+[Startgeschwindigkeit](#startgeschwindigkeit-und-bedienbarkeit) · [Kopfzeile](#programmtitel-und-untertitel) · [Felder und Menüs](#kästchen-und-verzweigte-listen) · [Maße](#gemeinsame-maße-bei-100-) · [Schrift](#schriftgrößen-und-ausnahmen) · [Tooltips](#tooltips) · [Mausrad](#farben-und-mausrad) · [F1](#f1-hilfe) · [Zurücksetzen](#sicherheitsabfrage-beim-zurücksetzen)
 
-[Farben und Mausrad](#farben-und-mausrad) · [Programmtitel und Untertitel](#programmtitel-und-untertitel) · [Schriftgrößen und Ausnahmen](#schriftgrößen-und-ausnahmen) · [Statusbereich von StereoFine](#geschützter-statusbereich-von-stereofine) · [Vergleich der elf Programme](#auswirkungen-auf-die-elf-programme) · [Prüfung](#prüfung-vor-einer-schriftumstellung)
-
-Diese Markdown-Fassung ist die zentrale Referenz für die Programmreihe. Ältere Abbildungen dokumentieren die damalige Gestaltung. Die verbindlichen Zustände stehen hier im Text. Die Nummer des Standards ist unabhängig von den Programmversionen.
+**Änderung vom 2. Januar 2027.** Die gemeinsame Fassung präzisiert getrennte Pfade, Metadaten, Titelleisten, Auswahlfelder und Statusmeldungen für die Programmreihe. Die Einträge zu Wanda DDD beschreiben den vereinbarten Zielzustand. Ältere Arbeitspläne, Versionsvergleiche und Abbildungen bleiben in der Versionsgeschichte.
 
 ## 1. Gestaltungs- und Bedienstandard
 
@@ -39,7 +37,7 @@ Bei einer Korrektur die Ursache im zuständigen Baustein beheben und den tatsäc
 
 **Regeln** benennen das gewünschte Ergebnis. **Richtwerte** dienen dem Vergleich und sind erst nach einer Prüfung am fertigen Programm belastbar. **Ausnahmen** gelten nur für die genannte Funktion. Alle anderen Regeln bleiben anwendbar.
 
-Diese Fassung ersetzt die früheren gemeinsamen Stereo-Gestaltungsregeln. Die Muster sind schematisch. Der Versionsplan steht in Abschnitt 12.
+Die Nummer des Standards ist unabhängig von den Programmversionen. Bei einer Abweichung zwischen früheren Entwürfen und diesem Text gilt diese Fassung.
 
 ### Wegweiser
 
@@ -48,12 +46,16 @@ Diese Fassung ersetzt die früheren gemeinsamen Stereo-Gestaltungsregeln. Die Mu
 | 2 – 3 | Fensterstart, Platzbedarf, Startmaße und Scrollbereiche |
 | 4 – 6 | Farben und Buttons, Menüs und Listen, Schriftgrößen und Ausnahmen, Tastatur, Dialoge und laufende Aufträge |
 | 7 – 8 | Ausnahmen für jedes Programm und besondere Funktionen der Prompt-Menüs |
-| 9 | Prüfkriterien für die spätere Abnahme und offene Maße |
-| 10 – 12 | Rote Buttons, Umsetzung, Versionsplan und abschließende GUI-Bewertung |
+| 9 | Abnahme und Nachweise |
+| Weitere Kapitel | Projektstruktur, Paketinhalt, Dateiaustausch und Ausgabeoptionen |
 
 ## 2. Ein ruhiger Fensterstart
 
 Die Ausgangsposition eines Hauptfensters bestimmt das Betriebssystem. Die Anwendung speichert sie nicht über das Programmende hinaus. Unter Windows gilt zusätzlich die Sichtbarkeitsprüfung in Abschnitt 3. Minimieren, Maximieren und Wiederherstellen bleiben beim Fenstersystem.
+
+### Titelleiste und Programmsymbol
+
+Das Hauptfenster und programmeigene Dialoge öffnen mit dem Programmsymbol und der nativen Titelleiste. Unter Windows ist die Titelleiste ab dem ersten sichtbaren Bild dunkelgrau (#202020) mit heller Schrift (#F2F2F2), auch nach einem Wechsel des Systemdesigns. Wo das System die Farbwahl technisch begrenzt, die dunkle Systemdarstellung verwenden und Abweichungen offen benennen. Für native Dateidialoge gilt die Systemdarstellung.
 
 ### Reihenfolge bis zur ersten sichtbaren Ansicht
 
@@ -75,7 +77,7 @@ Die Ausgangsposition eines Hauptfensters bestimmt das Betriebssystem. Die Anwend
 
 **Beispiele.** Beim ersten Öffnen der PNG-Auswahl, der Modelldownloads und der Warteschlange stehen Kopfzeile, Listen und Buttons bereits an ihrer endgültigen Position. Beim Wiederöffnen bleibt eine vorher gewählte, gültige Fensterposition erhalten.
 
-> **Kriterium für die spätere Prüfung**
+> **Kriterium für die Abnahme**
 > Vom ersten sichtbaren Bild bis nach dem Laden bleiben die Kanten von Fenster, Seitenleiste, Vorschau, Status und Aktionszeile stabil. Eine feste Wartezeit allein belegt das nicht. Die Plattformen dürfen den Aufbau technisch unterschiedlich lösen.
 
 ### Startgeschwindigkeit und Bedienbarkeit
@@ -84,7 +86,7 @@ Die Ausgangsposition eines Hauptfensters bestimmt das Betriebssystem. Die Anwend
 
 **Vergleichbare Messungen.** Programm, Version, Testart, Plattform, Archiv, Prüfsummen, Reihenfolge, Skalierung und Zustand der Einstellungen festhalten. Nur dasselbe Paket im gleichen Testablauf vergleichen. Messfassungen und reguläre Pakete, verschiedene Plattformen, Start mit und ohne Profil sowie passive Beobachtung und sofortige Tastatureingabe getrennt halten. Frühere Einzelwerte bleiben als Orientierung erhalten. Neue Vergleichsreihen nach Prüfung festschreiben. Keine automatische Anhebung bei einem langsamen Lauf.
 
-**Windows-Paketprüfung der elf grafischen Programme.** Zuerst eine eigene vollständige Eingangsreihe einschließlich des allerersten Aufrufs protokollieren. Dieser Aufruf kann zusätzliche Systemarbeit verursachen. Ein leerer Systemcache ist damit nicht belegt. Danach drei weitere Reihen am selben Paket mit derselben Reihenfolge messen. Für jede Kombination aus 100, 125 oder 150 Prozent und Start ohne oder mit Einstellungen den mittleren der drei sortierten Werte (Median) ausweisen. Auch bei unauffälligen Zeiten alle Kontrollmessungen durchführen. Kein einzelnes Ergebnis streichen oder durch einen Neubau ersetzen. Bei wiederholt langsamen allerersten Aufrufen die separaten Eingangsreihen auf unabhängigen Testrechnern vergleichen.
+**Windows-Paketprüfung mit vergleichbaren Messreihen.** Zuerst eine eigene vollständige Eingangsreihe einschließlich des allerersten Aufrufs protokollieren. Dieser Aufruf kann zusätzliche Systemarbeit verursachen. Ein leerer Systemcache ist damit nicht belegt. Danach drei weitere Reihen am selben Paket mit derselben Reihenfolge messen. Für jede Kombination aus 100, 125 oder 150 Prozent und Start ohne oder mit Einstellungen den mittleren der drei sortierten Werte (Median) ausweisen. Auch bei unauffälligen Zeiten alle Kontrollmessungen durchführen. Kein einzelnes Ergebnis streichen oder durch einen Neubau ersetzen. Bei wiederholt langsamen allerersten Aufrufen die separaten Eingangsreihen auf unabhängigen Testrechnern vergleichen.
 
 | Beobachtung | Auswertung |
 |---|---|
@@ -155,6 +157,14 @@ Eckige Buttons behalten in allen Zuständen Größe und Textposition. Wechselt �
 
 Grundfläche #111111, Bereiche #202020, Vorschau #000000, Haupttext #F2F2F2, Zusatztext #B8B8B8. Programmtitel und Tabellenköpfe hellgold, Abschnittstitel hell. Tasten, Eingabefelder und rechteckige Formulargruppen erhalten gerade Kanten. Für Checkboxen gilt die kleine Rundung in Abschnitt 5. Formen von Symbolen, Reglern, Vorschauen und nativen Systemelementen bleiben erhalten.
 
+### Wie die Zustände zusammenspielen
+
+**Maus und Tastatur.** Steht der Zeiger über dem fokussierten Button, wird nur der Hover gezeigt. Die Tastatur bedient weiterhin das fokussierte Element. Verlässt der Zeiger den Button, erscheint die gestrichelte Linie wieder, sofern der Fokus dort geblieben und die Tastaturkennzeichnung noch aktiv ist. Liegt der Zeiger über einem anderen Button, bleibt das Tastaturziel sichtbar.
+
+**Abbruch angefordert.** Sobald kein weiterer Abbruch möglich ist, entfällt die Hervorhebung. Bestehende Statusmeldungen und die Unterschiede zwischen sofortigem Abbruch und „Nach Bild stoppen“ bleiben erhalten.
+
+**Dialoge und Wartung.** Ein Dialogbutton, der nur schließt oder Eingaben verwirft, bleibt neutral mit goldenem Hover-Rahmen. Bereits rote Wartungsaktionen wie „Temporäre Dateien löschen“ erhalten dieselbe schlichte Hover-Fläche. Das ändert keine Funktion oder Rückfrage.
+
 ### Rückmeldung direkt am Auslöser
 
 Wer eine Vorgabe mit einem einzelnen Befehl speichert oder übernimmt, soll den Erfolg dort sehen, wo die Aktion ausgelöst wurde. Das gilt, wenn die Änderung selbst nicht unmittelbar erkennbar ist. Bei einer Taste ersetzt eine kurze Bestätigung vorübergehend die Beschriftung. Bei einem geschlossenen Kontextmenü erscheint sie am betroffenen Element. In StereoFine zeigt die Taste „Als Ordnerausrichtung speichern“ kurz „Ordnerausrichtung gespeichert.“ an.
@@ -202,14 +212,13 @@ Bei 100, 125 und 150 Prozent alle vier Seiten der gezeichneten Felder prüfen. D
 
 **Gemeinsame Zeichnung und Sichtprüfung.** Checkboxen und Radiobuttons verwenden dieselbe Zeichenroutine in allen Programmen. Die installierbaren Programme bleiben voneinander unabhängig. Die Ausgabe für leere, gewählte, gesperrte und überfahrene Felder sowie den Tastaturfokus bei 100, 125 und 150 Prozent am gezeichneten Steuerelement vergleichen. Dabei die tatsächlich sichtbare Fläche, den Rand, die Eckform, den Haken oder Punkt und die Ausrichtung zur Beschriftung prüfen. Nach Änderungen an gemeinsam verwendeten Elementen alle Vorkommen einschließlich Unterdialogen, beide Sprachen, Maus- und Tastaturbedienung sowie Rückkehr zum Auslöser prüfen. Eine reine Prüfung der Konfigurationswerte reicht dafür nicht.
 
-**Auswahlfelder.** Geschlossene Felder erhalten eine einzelne feine Kontur. Bei editierbaren Kombifeldern umfasst die Eingabekante den Pfeilbereich. Der Pfeil ist auch bei Dateinamenzusätzen hellgold #C6A95E, bei gesperrten Feldern grau #727272. Das bestehende Hoververhalten bleibt erhalten. Bei der Verlagerung von Einstellungen in einen Dialog entfallen die bisherigen Bedienelemente für denselben Wert. Auch Kurzbefehle, Texte, gespeicherte Einstellungen und Tests prüfen.
-
+**Auswahlfelder.** Geschlossene Auswahlfelder einschließlich fester Menüs und Pfeilbereich haben in Ruhe, bei Hover und bei Sperre genau eine 1 px breite Außenkante in #333333. Beim sichtbaren Tastaturfokus ersetzt eine gestrichelte hellgoldene Linie (#C6A95E) diese Kante. Editierbare Felder verwenden bei Eingabefokus die durchgezogene Linie. Die Außenkante bleibt bei 100, 125 und 150 Prozent ein physischer Bildpunkt. Dieselbe Zeichenroutine gilt in Hauptfenstern und Dialogen. Bei editierbaren Kombifeldern umfasst die Eingabekante den Pfeilbereich. Der Pfeil ist auch bei Dateinamenzusätzen hellgold #C6A95E, bei gesperrten Feldern grau #727272. Bei der Verlagerung von Einstellungen in einen Dialog entfallen die bisherigen Bedienelemente für denselben Wert. Auch Kurzbefehle, Texte, gespeicherte Einstellungen und Tests prüfen.
 
 **Einfache Auswahl.** Die hellere Zeile zeigt die Zeigerposition. Die gestrichelte Linie zeigt das Tastaturziel. Der feste goldene Haken zeigt die gespeicherte Wahl. Nur eine bestätigte Auswahl verschiebt den Haken. Escape behält den Wert und gibt den Fokus an den Auslöser zurück. Bei Mehrfachauswahl bleiben gesetzte Einträge unabhängig. Überschriften, Trennlinien und gesperrte Werte lösen nichts aus.
 
 **Modell- und Voreinstellungsmenüs.** In den gruppierten Tk-Menüs von Dreamhild, RestoRenate und Scalerina und in den Voreinstellungen beider TransCora-Listen gilt für jede Ebene #181818 als Hintergrund, #282828 beim Überfahren und #F2F2F2 für den Text aktiver Einträge. Vorhandene goldene Gruppenüberschriften bleiben erhalten. „Laden“, „Speichern unter …“ und „Löschen“ sind Befehle. Sie erhalten keinen Auswahlhaken. Die Belegung von Tabellenzeilen bleibt davon unabhängig.
 
-**Kontur geöffneter Menüs (Variante B).** Alle Programme verwenden bei selbst gestalteten Auswahl-, Modell-, Voreinstellungs- und Kontextmenüs sowie aufgeklappten Listen auf jeder Ebene eine einzelne, eckige Außenlinie von 1 px in #555555. Wo die Liste scrollt, umschließt die Kontur auch die Scrollleiste. Keine zusätzliche Linie um einzelne Einträge, kein zusätzlicher Schatten. Geschlossene Felder und die Tooltip-Kontur (#858585) bleiben unverändert. Bei nativ gezeichneten Menüs bestimmt das Betriebssystem die äußere Kante. Die Systemmenüs erhalten keinen zweiten Rahmen. Öffnen, erneutes Aufklappen, Verschachtelung, Tastatur, Auswahl und Schließen je Zielplattform prüfen.
+**Kontur geöffneter Menüs (Variante B).** Alle Programme verwenden bei selbst gestalteten Auswahl-, Modell-, Voreinstellungs- und Kontextmenüs sowie aufgeklappten Listen auf jeder Ebene eine einzelne, eckige Außenlinie von 1 px in #555555. Wo die Liste scrollt, umschließt die Kontur auch die Scrollleiste. Keine zusätzliche Linie um einzelne Einträge, kein zusätzlicher Schatten. Die dunklere Feldkante und die hellere Tooltip-Kontur (#858585) sind davon unabhängig. Bei nativ gezeichneten Menüs bestimmt das Betriebssystem die äußere Kante. Die Systemmenüs erhalten keinen zweiten Rahmen. Öffnen, erneutes Aufklappen, Verschachtelung, Tastatur, Auswahl und Schließen je Zielplattform prüfen.
 
 **Verzweigtes Menü.** Kategorie und gewählter Eintrag zeigen denselben Auswahlpfad. Die Haken erhalten eine eigene Spalte, der Untermenüpfeil steht am gegenüberliegenden Rand. Öffnen per Hover bzw. Tastatur darf die Wahl nicht verändern. Bei eigener Menüführung öffnen Rechts oder Enter die nächste Ebene. Links oder Escape gehen eine Ebene zurück. Am rechten Rand nach links ausweichen. Jede Ebene muss vollständig erreichbar sein.
 
@@ -311,7 +320,7 @@ Ohne Zusatz gilt normale Schriftstärke. Die Farben aus Abschnitt 4 bleiben maß
 
 **Platzbedarf.** Vor dem Einblenden die längsten deutschen und englischen Texte mit der tatsächlichen Schrift messen und die Steuerelemente in voller Breite einplanen. Bei gleicher Fensterbreite bleiben Position und Höhe beim Sprach-, Geräte-, Preset-, Reiter- und Projektwechsel stabil. Bei zu wenig Breite die Beschreibung unter den Namen setzen, beim Vergrößern wieder daneben. Schriftgrößen und Bedienflächen erhalten. Keine abgeschnittenen Texte, nachträglichen Sprünge oder Leerzeilen. Für DepthTricia und DiaDoris gelten die folgenden Sonderfälle.
 
-**Versionsangabe · Ergänzung vom 29. Dezember 2026 für alle elf Programme.** Im Hauptfenster steht die Programmversion genau einmal in der Systemtitelleiste. Das gemeinsame Muster lautet „Programmname – Version“, beispielsweise „Wigglinde – 1.2“. Den Wert aus der Programmversion beziehen. Die goldene Überschrift zeigt nur den Namen. Neben der Sprachwahl und im Untertitel entfällt die Versionsangabe. Bei DiaDoris folgen Projektname und gegebenenfalls Änderungsstern weiterhin hinter der Versionsangabe. Eigene Info-Dialoge bleiben davon unberührt.
+**Versionsangabe.** Im Hauptfenster steht die Programmversion genau einmal in der Systemtitelleiste. Das gemeinsame Muster lautet „Programmname – Version“, beispielsweise „Wigglinde – 1.2“. Den Wert aus der Programmversion beziehen. Die goldene Überschrift zeigt nur den Namen. Neben der Sprachwahl und im Untertitel entfällt die Versionsangabe. Bei DiaDoris folgen Projektname und gegebenenfalls Änderungsstern weiterhin hinter der Versionsangabe. Eigene Info-Dialoge bleiben davon unberührt.
 
 Beim Start und nach Sprachwechsel, Reiterwechsel oder Projektwechsel den Titel mit der aktuellen Programmversion vergleichen. Die Versionsangabe bleibt dabei unverändert. Im Hauptfenster darf keine zweite, separat gepflegte Versionsnummer erscheinen.
 
@@ -325,6 +334,7 @@ Beim Start und nach Sprachwechsel, Reiterwechsel oder Projektwechsel den Titel m
 | Wigglinde | Wiggle-Animationen aus Stereofotos | Wiggle animations from stereo photos | Zwischen Name und Sprachwahl, ohne zusätzliche Zeile. |
 | Scalerina | Videos hochskalieren | Upscale videos | Zwischen Name und Sprachwahl, ohne zusätzliche Zeile. Zeitachse und Ergebnisliste behalten ihren Platz. |
 | DiaDoris | Stereoschauen gestalten | Create stereo slide shows | Neben dem Namen. Anzahl, Dauer und Format stehen zusammen vor der Sprachwahl. Bei Platzmangel hat die Projektinformation Vorrang vor der optionalen Beschreibung. |
+| Wanda DDD | Experimentelle Stereokonvertierung mit Wan | Experimental stereo conversion with Wan | Neben dem Namen, bei knapper Breite darunter. |
 | StereoFine, AnaChroma und Freeda | Bestehende Texte | Bestehende Texte | Unter dem Namen in der Seitenleiste. |
 
 **Prüfung vor der Übernahme.** Unter Windows bei Full HD mit 100, 125 und 150 % jeweils Deutsch und Englisch im Startfenster und bei Mindestgröße vergleichen. Vor dem ersten Anzeigen die tatsächlichen Textbreiten, Menübreiten und Zeilenhöhen ermitteln. Bei gleicher Fenstergröße darf der Kopf beim Wechsel von Sprache, Reiter, Modell oder Projekt nicht springen. Dafür innerhalb derselben Fenstergröße die längste benötigte Beschriftung einplanen. Den Wechsel der Anordnung beim Verkleinern und Vergrößern an der gemessenen Breite prüfen.
@@ -350,23 +360,21 @@ Zeilenhöhen, Zwischenräume, Symbolplätze und Umbruchregeln bleiben zusammen e
 
 Im Referenzfenster belegt der Statusrahmen bei 100 % einschließlich Zwischenräumen 276 logische Pixel. In der Windows-Testreihe zur Fassung 0.5 blieben im Full-HD-Startfenster zwischen den festen Linien **270 / 232 / 102 physische Pixel** bei 100 / 125 / 150 %. Das sind Vergleichsmessungen für dieselbe Umgebung. Den Bereich nicht auf diese Höhen festsetzen. Bei gleichem Aufbau darf durch die Schriftumstellung kein Platz verloren gehen. Bei abweichenden Systemschriften gilt zusätzlich die vollständige Bedienzeile aus Abschnitt 3.
 
-#### Auswirkungen auf die elf Programme
+#### Typografische Besonderheiten
 
-Für die Kopfzeilen gilt die [aktuelle Regel](#programmtitel-und-untertitel). Die folgende historische Übersicht vergleicht die Entwicklungsstände zur Fassung 0.5 mit den Vorgaben für eine spätere Übernahme. Sie dokumentiert keine bereits ausgeführte Umstellung. Bei geerbten Schriften zuerst die tatsächlich verwendete Familie, Stärke und Größe prüfen. Entspricht die Darstellung dem Ziel, bleibt sie erhalten.
-
-| Programm | Was sich bei einer Übernahme ändern würde | Was erhalten bleibt |
-| --- | --- | --- |
-| StereoFine 1.6 | Nur abweichende Schriften außerhalb des geschützten Statusbereichs abgleichen. Für das Hauptfenster ist keine Größenänderung vorgesehen. | Titel 26, Abschnitte 16, Bedienelemente und F1 13, große Startaktion 15 fett. Status und Platz zum Scrollen wie oben. |
-| AnaChroma 1.2 | Die geerbte Schrift der normalen Buttons einschließlich F1 und der Menüs mit Segoe UI 13 abgleichen. | Titel 26, Abschnitte 16. „Bild speichern“ bleibt bei 14 fett in der 38 px hohen Zeile. Die Vorschau und die beiden festen Linien bleiben an ihrem Platz. |
-| Freeda 1.4 | Normale Buttons, F1 und Auswahlfelder mit Segoe UI 13 abgleichen. | Titel 26, abgestufte Abschnittstitel 15 und 16, Hinweise 12. Schriften für Bildrahmen und Bildbeschriftung bleiben frei wählbar. |
-| DepthTricia 1.1 | Bei geerbten Schriften besonders Menüs, Checkboxen und den getrennten Abbruchbutton auf 13 normal abgleichen. | Titel 26, Abschnitte 16, Status 13, Start 15 fett. Die drei Spalten und die einzeilige Preset-Information bleiben erhalten. |
-| SplatTricia 1.2 | Wie bei DepthTricia die normalen Bedienelemente und die Menüs auf 13 normal abgleichen. | Titel 26, Abschnitte 16, Status 13, Start 15 fett. Auch lange Statusmeldungen lassen beide Aktionen stehen. |
-| Wigglinde 1.2 | Titel von 25 auf 26 px fett vereinheitlichen. Doppelte Versionsangabe entfernen. Geerbte Button- und Menüschriften an die vorhandenen Beschriftungen mit 13 px anpassen. Lange Gerätenamen geöffnet und geschlossen messen. | Die kompakten Zeilen bleiben in ihrer bisherigen Aufteilung. |
-| RestoRenate 1.8 | Titel von 18 pt (rund 24 px) auf 26 px fett bringen. Beschreibung und Platzierung wie oben prüfen. Abweichende Tk-Vorgaben für Feldtexte und Menüs an die vorhandenen 10 pt angleichen. | Grundschrift, Prompttext und F1 10 pt. Kurze Gruppenüberschriften bleiben bei 10 pt fett. Die Aktionen bleiben sichtbar. |
-| Dreamhild 1.3 | Titel und Beschreibung wie bei RestoRenate behandeln. Geerbte Beschriftungen, Menüs und Text der Warteschlange gegen 10 pt prüfen und bei Abweichung angleichen. | Kurze Gruppenüberschriften 10 pt fett. Start und „Auftrag anhängen“ bleiben gleich groß. Promptfunktionen und Infozeichen bleiben erhalten. |
-| TransCora 1.3 | Beschreibung zum Namen rücken und bisherigen Titel (15 pt normal) mit dem regulären Maß vergleichen. Formular- und Listenfelder auf 9 pt abstimmen. Die bisher separat auf 13 px gesetzten Checkboxtexte im kompakten Formular an 12 px angleichen. | Sortierbare goldene Spaltenköpfe, Mehrfachauswahl und Platz für die Tonoptionen. |
-| Scalerina 1.2 | Bisherigen Titel (15 pt normal) wie bei TransCora prüfen. Kompakte Formulartexte und Checkboxen wie bei TransCora auf 9 pt bzw. 12 px abstimmen. | Zweizeilige Statusreserve, Ergebnisliste mit goldenen Überschriften und Zeitachse. |
-| DiaDoris 0.2 | F1 und normale Bedienelemente vom geerbten Tk-Schriftbild auf Segoe UI 10 pt umstellen. Den Programmnamen von 18 pt auf 26 logische Pixel fett in Segoe UI bringen. | Für dichte Spurbeschriftungen und Zeitangaben sind 12 px zulässig. Wiedergabe, Export und vier Spuren bleiben erreichbar. Die Schriftwahl im Titeleditor betrifft weiterhin die Ausgabe. |
+| Programm | Zu erhalten |
+| --- | --- |
+| StereoFine | Titel 26, Abschnitte 16, Bedienelemente und F1 13, große Startaktion 15 fett. Status und Platz zum Scrollen wie oben. |
+| AnaChroma | Titel 26, Abschnitte 16. „Bild speichern“ bleibt bei 14 fett in der 38 px hohen Zeile. Die Vorschau und die beiden festen Linien bleiben an ihrem Platz. |
+| Freeda | Titel 26, abgestufte Abschnittstitel 15 und 16, Hinweise 12. Schriften für Bildrahmen und Bildbeschriftung bleiben frei wählbar. |
+| DepthTricia | Titel 26, Abschnitte 16, Status 13, Start 15 fett. Die drei Spalten und die einzeilige Preset-Information bleiben erhalten. |
+| SplatTricia | Titel 26, Abschnitte 16, Status 13, Start 15 fett. Auch lange Statusmeldungen lassen beide Aktionen stehen. |
+| Wigglinde | Die kompakten Zeilen bleiben in ihrer bisherigen Aufteilung. |
+| RestoRenate | Grundschrift, Prompttext und F1 10 pt. Kurze Gruppenüberschriften bleiben bei 10 pt fett. Die Aktionen bleiben sichtbar. |
+| Dreamhild | Kurze Gruppenüberschriften 10 pt fett. Start und „Auftrag anhängen“ bleiben gleich groß. Promptfunktionen und Infozeichen bleiben erhalten. |
+| TransCora | Sortierbare goldene Spaltenköpfe, Mehrfachauswahl und Platz für die Tonoptionen. |
+| Scalerina | Zweizeilige Statusreserve, Ergebnisliste mit goldenen Überschriften und Zeitachse. |
+| DiaDoris | Für dichte Spurbeschriftungen und Zeitangaben sind 12 px zulässig. Wiedergabe, Export und vier Spuren bleiben erreichbar. Die Schriftwahl im Titeleditor betrifft weiterhin die Ausgabe. |
 
 #### Prüfung vor einer Schriftumstellung
 
@@ -384,6 +392,16 @@ Eine vorhandene F1-Hilfe erhält einen neutralen, eckigen Button „F1 · Bedien
 Klick, Leertaste, Enter und Ziffernblock-Enter am fokussierten Button sowie F1 öffnen dieselbe vorhandene Hilfe. Wiederholtes Öffnen darf keine doppelten Fenster erzeugen. Escape schließt die Hilfe und gibt den Fokus an das aufrufende Fenster zurück. Hilfetexte und anwendungsspezifische Kürzel bleiben erhalten.
 
 Das betrifft StereoFine, AnaChroma, Freeda, RestoRenate, Dreamhild und DiaDoris. Ohne vorhandene F1-Hilfe entfällt der Button. Sobald eine hinzukommt, gilt dieselbe Regel.
+
+#### Schrift und Scrollleisten der Bedienhilfe
+
+Die Mindesthöhe eines Eintrags beträgt 30 logische Pixel mit 28 Pixeln regulärer Höhe und je einem Pixel Reserve oben und unten. Bei 125 und 150 Prozent sind das rund 38 und 45 Pixel. Bei Bedarf wächst nur der betreffende Eintrag. Es gelten 4 Pixel unter der Abschnittsüberschrift, 8 Pixel zwischen benachbarten Bereichen, 12 Pixel seitlicher Innenrand und 16 Pixel zwischen Kürzel und Erklärung sowie beim Gruppenwechsel einschließlich Trennlinie. Die reguläre Schrift entspricht 13 Pixeln oder einer vergleichbaren Systemschrift.
+
+Kürzel sind fett, hellgolden und rechtsbündig. Erklärungen beginnen linksbündig auf derselben ersten Grundlinie. Schriftaufstieg und Zeilenhöhe messen. Keine pauschale Korrektur um einen Bildpunkt. Bei voneinander unabhängigen Abschnitten bemisst sich die Kürzelspalte je Abschnitt. Kurze Hilfen benötigen beim normalen Öffnen weder Umbruch noch Scrollleiste. Zusammengehörige Tastennamen zusammenhalten. Erst zwischen Alternativen umbrechen. Bei Platzmangel Gruppen untereinander anordnen. In beiden Sprachen Tastaturbedienung und letzte Zeile bei 100, 125 und 150 Prozent prüfen.
+
+Den Platzbedarf vor dem ersten sichtbaren Fensterbild bei voller Breite messen und den endgültigen Umbruch vor dem Einblenden abschließen. Beim ersten und erneuten Öffnen die Anfangsphase ab dem ersten sichtbaren Bild prüfen. Die Scrollleiste erst bei realem Überlauf einblenden. Bei wieder ausreichender Fläche die volle Breite freigeben. Dunkle Spur #181818, Griff #555555, bei Hover #737373, beim Ziehen #808080, gesperrt #282828. Vorhandene Pfeile sind hellgolden, gesperrt grau. Bei erzwungenem Überlauf auch die tatsächlich gezeichnete Spur, Pfeile, Mausrad, Ziehen und letzte Zeile prüfen. Bei 100, 125 und 150 Prozent auf Deutsch und Englisch öffnen, verkleinern, vergrößern und erneut öffnen.
+
+Helle Abschnittstitel fett setzen. StereoFine dient als Referenz für den Zeilenabstand. Bei mehreren Zeilen das Kürzel der ersten Textzeile zuordnen. In Dreamhild und RestoRenate für Prompt- und Presetnamen 400 px nutzbare Breite und mindestens 28 px Höhe anstreben. Auf schmalen Bildschirmen die Breite begrenzen, ohne die Zeichenzahl einzuschränken.
 
 ### Sichtbarer Tastaturfokus
 
@@ -459,6 +477,8 @@ Für die Anzeige eines laufenden Auftrags gibt es zwei Grundformen. Die Wahl hä
 
 **Variante B · Volle Breite.** Die erste Zeile zeigt den Arbeitsschritt und bei Serien die aktuelle Position. Rechts bleibt Platz für die Laufzeit. Die zweite Zeile zeigt den Dateinamen oder Angaben zur Übertragung. Darunter erstreckt sich der Fortschrittsbalken über die volle verfügbare Breite. Die Aktionen stehen in einer eigenen Zeile darunter rechts. Diese Aufteilung eignet sich für lange Namen und wechselnde Detailangaben. Wigglinde und Scalerina zeigen Beispiele für die Nutzung der vollen Breite.
 
+**Wanda DDD verwendet Variante B.** Sichtbar sind nur Angaben, die den Fortgang, eine notwendige Entscheidung oder das Ergebnis erklären. Die automatische Seed-Folge, interne Knotennamen und technische Ladehinweise stehen ausschließlich im Protokoll. Ein bestätigter Auftrag und ein laufender Rechenschritt sind verschiedene Zustände. Ohne verlässliche Rückmeldung keinen Rechenschritt, Prozentwert oder Zeitpunkt behaupten.
+
 **Inhalt und Verlauf.** Die aktuelle Meldung ersetzt die vorherige am selben Platz. Technische Diagnosen gehören ins Protokoll. Bei Bildserien zählt der Balken abgeschlossene Bilder, während die Positionsangabe das aktuell bearbeitete Bild nennt. Bei Downloads beziehen sich Balken und Mengenangabe auf dieselbe Übertragung. Geschwindigkeit und geschätzte Restzeit erscheinen erst bei verwertbaren Messwerten. Bei unbekannter Dauer entfällt eine Prozentangabe. Das Ergebnis bleibt nach Abschluss lesbar. Erfolg, Fehler und Abbruch sind unterscheidbar.
 
 **Geltungsbereich und Prüfung.** Fachlich begründete Sonderfälle wie der geschützte Statusbereich von StereoFine und eigenständige Auftragsverläufe bleiben erhalten. Die Wahl der Grundform allein ändert keine bestehenden Fenster. Im vollständigen Fenster bei Mindest- und Normalgröße prüfen, ob bei langen Namen, wechselnden Zeiten, Abbruch, Fehler und Abschluss die Aktionen sichtbar und an derselben Stelle bleiben. Die Prüfung umfasst die unterstützten Sprachen und unter Windows 100, 125 und 150 Prozent.
@@ -512,7 +532,7 @@ Die folgenden Besonderheiten bleiben erhalten. Sie betreffen die jeweilige Aufga
 
 Bei Änderungen an Schriften gelten zusätzlich die Vergleichsprüfungen in Abschnitt 5. Im Protokoll die betroffenen Textgruppen und die wirksame Systemschrift vermerken.
 
-Diese Prüfliste ist für spätere Änderungen vorgesehen. Der Plan dokumentiert keine bestandene Paketprüfung. Für jeden Prüffall sind Programmversion, Plattform, Sprache, Skalierung und Ergebnis zu vermerken.
+Bei einer Änderung die betroffenen Arbeitsabläufe und ihre direkten Abhängigkeiten prüfen. Die vereinbarte vollständige Paketabnahme bleibt bestehen. Eine Prüfliste allein belegt kein Ergebnis. Für jeden Prüffall sind Programmversion, Plattform, Sprache, Skalierung und Ergebnis zu vermerken.
 
 | Prüffall | Woran die Prüfung bestanden ist |
 | --- | --- |
@@ -538,102 +558,15 @@ Diese Prüfliste ist für spätere Änderungen vorgesehen. Der Plan dokumentiert
 - Hinweise über dunklen Flächen, an allen Bildschirmrändern und bei langem Text testen. Schnellen Zielwechsel, Klick, Tab, Escape, Fensterwechsel, Scrollen im Langtext und Schließen vor Ablauf des Timers prüfen. Fokus, Zwischenablage, bestehende Kürzel und laufende Aufträge schützen.
 - Die erreichbare letzte Zeile, lange Namen, beide Sprachen, Leerlauf, gesperrte Optionen und aktive Aufträge am entpackten Paket prüfen. Vergleiche mit der Werkzeugvorgabe beziehen sich auf das gemessene jeweilige Systemthema.
 
-> **Was bis zur Erprobung offen bleibt**
-> Dreamhilds Startmaße, den tatsächlichen Textplatz der Sprachwahl und die Zeilenhöhe bei jeder unterstützten Schrift im fertigen Paket prüfen. Weitere Ausnahmen jeweils mit Funktion, Grund und Prüffall festhalten.
-
-## 10. Hover und Tastaturfokus
-
-Bei Start und Abbruch ist der normale Rahmen gleich stark. Die Funktion bestimmt die Farbe. Jede Abbildung zeigt denselben Button mit unveränderten Außenmaßen.
-
-| Aufgabe | In Ruhe | Mit Mauszeiger |
-| --- | --- | --- |
-| Vorgang abbrechen | 2 px Rot auf dunkler Fläche. | Fläche und Rand #944545, Schrift #F2F2F2. |
-| Start oder Auftrag anhängen | 2 px Gold und hellgoldene Schrift. | Vollständig hellgoldene Fläche mit dunkler Schrift. |
-| Eingabe im Dialog verwerfen | Neutraler Button mit heller Schrift. | Dunkle Hover-Fläche und 2 px goldener Rand. |
-
-### Wie die Zustände zusammenspielen
-
-**Maus und Tastatur.** Steht der Zeiger über dem fokussierten Button, wird nur der Hover gezeigt. Die Tastatur bedient weiterhin das fokussierte Element. Verlässt der Zeiger den Button, erscheint die gestrichelte Linie wieder, sofern der Fokus dort geblieben und die Tastaturkennzeichnung noch aktiv ist. Liegt der Zeiger über einem anderen Button, bleibt das Tastaturziel sichtbar.
-
-**Abbruch angefordert.** Sobald kein weiterer Abbruch möglich ist, entfällt die Hervorhebung. Bestehende Statusmeldungen und die Unterschiede zwischen sofortigem Abbruch und „Nach Bild stoppen“ bleiben erhalten.
-
-**Dialoge und Wartung.** Ein Dialogbutton, der nur schließt oder Eingaben verwirft, bleibt neutral mit goldenem Hover-Rahmen. Bereits rote Wartungsaktionen wie „Temporäre Dateien löschen“ erhalten dieselbe schlichte Hover-Fläche. Das ändert keine Funktion oder Rückfrage.
-
-> **Prüfung im fertigen Programm**
-> Bei gemeinsamem Button wechselt „Start“ unter dem Zeiger sofort zu rotem „Abbrechen“. Bei getrennten Buttons wie in DepthTricia wird „Start“ gesperrt und „Abbrechen“ verfügbar. Gedrückthalten der Starttaste darf keinen Abbruch auslösen.
-
-## 11. Schrittweise Umsetzung
-
-Je Programm eine neue Version erstellen. Bestehende Versionen bleiben unverändert.
-
-### Die drei ersten Programme
-
-| Reihenfolge | Erster Schritt | Besonders prüfen |
-| --- | --- | --- |
-| 1  DepthTricia | Nur die Zustände der Buttons und Checkboxen erproben. Das Fenster bleibt bei 1280 × 880. | Separate Buttons für Start und Abbruch, gesperrte Regler und neutraler Dialogabbruch. Drei Spalten und Fußleiste bleiben stehen. |
-| 2  StereoFine | Dieselben Zustände übernehmen. Anschließend die Seitenleiste prüfen und 850 mit 860 Höhe vergleichen. | Gemeinsamer Platz für Start und Abbruch, beide Trennlinien, 340 Breite und schwarzer Vorschaurand. Keine Verschiebung beim Start. |
-| 3  RestoRenate | Das Muster auf die vorhandenen ttk-Buttons übertragen. Den dunklen Prompt-Button beibehalten. | Einfügen, Vorlagen und Assistenz, Vergleichsansicht und unabhängiges Stoppen. Keine neue Scrollleiste bei 1280 × 860. |
-
-### Pro Programm in getrennten Schritten
-
-**1  Ausgangszustand sichern.** Version, Anzeige und Eingaben festhalten. Start und Dialoge aufzeichnen. Nur belegte Abweichungen vom Standard bearbeiten.
-
-**2  Zuerst Farben und Bedienzustände.** Ecken, Hover, Fokus, Haken und Sperren getrennt vom Layout ändern. Gemeinsame Farbwerte und Maße mit den vorhandenen GUI-Bibliotheken umsetzen.
-
-**3  Dann Maße und Start prüfen.** Die längsten deutschen und englischen Texte messen. Nur erforderliche Maße anpassen. Den Startablauf nur bei nachweisbaren Problemen ändern.
-
-**4  Vergleichen und entscheiden.** Windows-Testpaket nach Abschnitt 9 prüfen. Gleiche Szenen vor und nach der Änderung zeigen. Jede ungewollte Abweichung zurücknehmen. Anschließend die übrigen unterstützten Plattformen prüfen.
-
-### Danach die verwandten Programme
-
-| Gruppe | Schwerpunkt |
-| --- | --- |
-| SplatTricia und Wigglinde | Spalten, kompakte Zeilen und erreichbare Aktionsleiste. |
-| AnaChroma und Freeda | Feste Linien, Scrollverhalten und jeweilige Bildränder. |
-| Dreamhild | Prompt, Anhängen, Warteschlange und beide Höhenfälle. |
-| TransCora, Scalerina und DiaDoris | Listen, Reiter, Zeitachsen und Tastatursteuerung getrennt prüfen. |
-
-> **Nach den drei Testfassungen**
-> Die Ergebnisse vergleichen, die Referenz bei Bedarf ergänzen und anschließend die weiteren Programme einzeln umstellen. Veröffentlichungen gesondert entscheiden.
-
-## 12. Versionsplan für die Programmreihe
-
-Die Ausgangsversionen stammen aus dem geprüften Quellcode. Die Zielnummern sind Vorschläge. Vor jedem Arbeitsbeginn den aktuellen Stand und bereits belegte Versionen prüfen.
-
-| Nr. | Programm | Ausgang | Ziel | Schwerpunkt der Prüfung |
-| --- | --- | --- | --- | --- |
-| 01 | DepthTricia | 1.0 | 1.1 | Getrennte Aktionen, Regler, drei Spalten |
-| 02 | StereoFine | 1.5 | 1.6 | Aktionswechsel, feste Linien, Bildrand |
-| 03 | RestoRenate | 1.7 | 1.8 | Prompt-Menü, Assistenz, Bildvergleich |
-| 04 | SplatTricia | 1.1 | 1.2 | Mindesthöhe, Fußleiste, Wiggle-Ausgabe |
-| 05 | Wigglinde | 1.1 | 1.2 | Kompakte Zeilen und Diagnose |
-| 06 | AnaChroma | 1.1 | 1.2 | Seitenleiste, Vorschau, Mehrfachauswahl |
-| 07 | Freeda | 1.3 | 1.4 | Seitenleiste, Rahmen, Bildausschnitt |
-| 08 | Dreamhild | 1.2 | 1.3 | Beide Bildmodi, Anhängen, Prompt und Chat |
-| 09 | TransCora | 1.2 | 1.3 | Reiter, sortierbare Listen, Mehrfachauswahl |
-| 10 | Scalerina | 1.1 | 1.2 | Ergebnisliste, Zeitachse und Pause |
-| 11 | DiaDoris | 0.1 | 0.2 | Vier Spuren, Titeleditor und Vorschau |
-
-DiaDoris bleibt im Testzyklus. AnaglyphBatch hat keine grafische Oberfläche und benötigt für diesen Schritt keine neue Version. Der Plan legt keine Veröffentlichungstermine fest.
-
 ### Eine zentrale Fassung für alle Programme
 
 Die Markdown-Fassung führt Regeln, Ausnahmen und Prüfanforderungen. Bei Abweichungen zur älteren PDF gilt diese Fassung. Bei jeder Änderung Datum, Grund und betroffene Programme festhalten. Pro Projekt genügen der Verweis auf den angewandten Stand und die begründeten Besonderheiten.
 
 Für jede Zielversion den vorhandenen Entwicklungszweig prüfen und wiederverwenden. Fehlt er, nach dem Abgleich einen gemeinsamen Zweig `development/<Version>` verwenden. Die veröffentlichte Fassung und frühere Wartungszweige bleiben bis zu gesonderten Entscheidungen unberührt.
 
-### Erst am Ende über einen GUI-Wechsel entscheiden
-
-Je Programm festhalten, welche Regeln sich mit Tk, ttk und CustomTkinter zuverlässig erfüllen lassen, welche Sonderlösungen nötig waren und welche Probleme bei Skalierung, Tastatur, Fensterstart oder Paketbau übrig bleiben. Auch den Aufwand für Wartung und Tests erfassen.
-
-> **Entscheidung nach allen elf Programmen**
-> Wenn sich die Regeln zuverlässig einhalten lassen, spricht das für die bestehende Technik. Bleiben wiederkehrende, technisch bedingte Probleme, dieselben Prüffälle mit einer alternativen GUI erproben und den Nutzen gegen den Umstellungsaufwand abwägen.
-
-**Ausblick.** Für einen möglichen Vergleich mit Qt genügt zunächst ein getrenntes Musterformular mit identischen Feldern. Startzeit, Paketgröße, Skalierungswechsel, Tastaturbedienung und sichtbare Zeilen auf Full HD bilden die Vergleichsgrundlage. Ein späteres experimentelles Comfy-DDD kann mit einer regulären Spalte, einer Hauptaktion und klarer Statusanzeige beginnen. Das ist keine Entscheidung über einen Technikwechsel oder eine Veröffentlichung.
-
 ## Programmordner und Projektstruktur
 
-Für die elf Desktopprogramme und AnaglyphBatch gelten die Regeln im eingangs festgelegten Umfang. Bei einer Änderung bleibt der Ausgangsstand als Git-Revision nachvollziehbar. Ältere Standardfassungen stehen in der Versionsgeschichte. Die verbindliche Fassung enthält auch die Prüfregeln und die F1-Ergänzung.
+Änderungen an der Oberfläche erhalten die Fachfunktionen. Eine Umstellung des GUI-Systems erfordert eine gesonderte Entscheidung. Entwicklungs- und Paketstände bleiben eindeutig zuordenbar.
 
 ### Sieben Schritte pro Programm
 
@@ -682,7 +615,7 @@ Die einzige aktuelle gemeinsame Norm liegt in `docs/standards/`, Versionshinweis
 
 ### Paketinhalt und Bereinigung
 
-Für alle Programme gilt diese Regel bereits bei privaten Testständen, portablen Paketen und Aktualisierungen. Sie gilt auch für experimentelle Programme wie DDD-Test. Fehlende grafische Oberfläche oder eine abweichende Paketform ändern die Prüfung des Lieferumfangs nicht.
+Für alle Programme gilt diese Regel bereits bei privaten Testständen, portablen Paketen und Aktualisierungen. Sie gilt auch für experimentelle Programme wie Wanda DDD. Fehlende grafische Oberfläche oder eine abweichende Paketform ändern die Prüfung des Lieferumfangs nicht.
 
 1. Nur vereinbarte Funktionen ausliefern. Für jeden neuen Bestandteil vor der Aufnahme Zweck, Herkunft, Zielpfad und plattformspezifischen Bedarf prüfen. Zusätzliche Funktionen, technische Alternativen auf Vorrat und dauerhaft mitgelieferte Diagnosewerkzeuge erfordern eine ausdrückliche Vereinbarung.
 2. Ersetzte Verfahren vollständig zurückverfolgen. Ungenutzte Implementierungen, Verzweigungen, Abhängigkeiten, Downloads, Modelle, Einstellungen, Übersetzungen und Anleitungen gemeinsam entfernen. Auf dynamische Aufrufe, Unterprozesse und zugesagte Kompatibilität achten. Unsichere Funde mit Beleg und möglicher Auswirkung zur Entscheidung vorlegen. Ein fehlender statischer Import allein rechtfertigt keine Löschung.
@@ -692,8 +625,7 @@ Für alle Programme gilt diese Regel bereits bei privaten Testständen, portable
 6. Bei Aktualisierungen eine frische Installation mit dem aktualisierten Vorgänger vergleichen. Für die vom Programm gelieferten Dateien müssen Pfade und Inhalte übereinstimmen. Änderungen an eigenen Vorlagen, eigenen Dateien und sonstigen Nutzerdaten gesondert absichern. Nur bekannte unveränderte Altdateien dürfen im freigegebenen Aktualisierungsverfahren entfernt werden. Bei Konflikten abbrechen oder die betroffenen Dateien unverändert melden.
 7. Gegenproben mit zusätzlichen Dateien am Stamm und tief im Paket, fehlenden Pflichtdateien, falschen Archivpfaden sowie verbliebenen Altdateien nach einem Update ausführen. Die Prüfung muss den jeweiligen Fehler benennen und fehlschlagen. Das Ergebnis getrennt nach Quellprüfung, Paketprüfung, Aktualisierung und nativem Start festhalten. Jede nicht geprüfte Plattform oder Paketvariante bleibt offen. Der Erfolg einer Prüfung erteilt keine Erlaubnis zur Veröffentlichung.
 
-
-## P1 · Dateien zwischen den Programmen weitergeben
+## Dateien zwischen den Programmen weitergeben
 
 Alle Programme mit Fotoeingabe müssen JPEG 90 und 95 mit 4:4:4, PNG und TIFF mit 8 und 16 Bit je Kanal, AVIF als Einzelbild und beide WebP-Varianten lesen. Für die Stapelauswahl, direkt geöffnete Dateien, Vorschau und Verarbeitung gelten dieselben Formate. Dazu gehören die Endungen .jpeg und .tiff und deren Großschreibung. Die Fachfunktion bleibt maßgeblich. Eine Full-SBS-Anwendung benötigt zwei korrekt angeordnete Halbbilder. Ein 16-Bit-Tiefenbild ist kein Farb-Stereopaar.
 
@@ -703,17 +635,7 @@ Alle Programme mit Fotoeingabe müssen JPEG 90 und 95 mit 4:4:4, PNG und TIFF mi
 - Bei Animationen zwischen Einzelbild und Bildfolge unterscheiden. Nie stillschweigend nur Bild eins übernehmen. In Videoeingaben MP4, GIF, animiertes AVIF und die nummerierten PNG-Folgen der Wiggle-Ausgabe mit definierter Bildrate prüfen. Datum und Dateisystemreihenfolge bestimmen die Bildrate nicht. Ein Durchlauf, Dauer, Bildreihenfolge, letzte Ansicht, Abbruch, erneutes Öffnen und unvollständige Folgen sind eigene Prüfungen. Bei Fotos Animationen verständlich abweisen. ISO und stereoskopische Blu-ray-Daten bleiben spezialisierten Eingaben vorbehalten.
 - Für jeden neuen Stand echte Ausgabedateien wieder einlesen. Geprüfte Quellmodule, fertige Pakete und reale Geräteversuche getrennt ausweisen. Ein lesbarer Dateiname genügt nicht.
 
-## P1 · F1-Hilfe, Schrift und Scrollleisten
-
-Die Mindesthöhe eines Eintrags beträgt 30 logische Pixel mit 28 Pixeln regulärer Höhe und je einem Pixel Reserve oben und unten. Bei 125 und 150 Prozent sind das rund 38 und 45 Pixel. Bei Bedarf wächst nur der betreffende Eintrag. Es gelten 4 Pixel unter der Abschnittsüberschrift, 8 Pixel zwischen benachbarten Bereichen, 12 Pixel seitlicher Innenrand und 16 Pixel zwischen Kürzel und Erklärung sowie beim Gruppenwechsel einschließlich Trennlinie. Die reguläre Schrift entspricht 13 Pixeln oder einer vergleichbaren Systemschrift.
-
-Kürzel sind fett, hellgolden und rechtsbündig. Erklärungen beginnen linksbündig auf derselben ersten Grundlinie. Schriftaufstieg und Zeilenhöhe messen. Keine pauschale Korrektur um einen Bildpunkt. Bei voneinander unabhängigen Abschnitten bemisst sich die Kürzelspalte je Abschnitt. Kurze Hilfen benötigen beim normalen Öffnen weder Umbruch noch Scrollleiste. Zusammengehörige Tastennamen zusammenhalten. Erst zwischen Alternativen umbrechen. Bei Platzmangel Gruppen untereinander anordnen. In beiden Sprachen Tastaturbedienung und letzte Zeile bei 100, 125 und 150 Prozent prüfen.
-
-Den Platzbedarf vor dem ersten sichtbaren Fensterbild bei voller Breite messen und den endgültigen Umbruch vor dem Einblenden abschließen. Beim ersten und erneuten Öffnen die Anfangsphase ab dem ersten sichtbaren Bild prüfen. Die Scrollleiste erst bei realem Überlauf einblenden. Bei wieder ausreichender Fläche die volle Breite freigeben. Dunkle Spur #181818, Griff #555555, bei Hover #737373, beim Ziehen #808080, gesperrt #282828. Vorhandene Pfeile sind hellgolden, gesperrt grau. Bei erzwungenem Überlauf auch die tatsächlich gezeichnete Spur, Pfeile, Mausrad, Ziehen und letzte Zeile prüfen. Bei 100, 125 und 150 Prozent auf Deutsch und Englisch öffnen, verkleinern, vergrößern und erneut öffnen.
-
-Helle Abschnittstitel fett setzen. StereoFine dient als Referenz für den Zeilenabstand. Bei mehreren Zeilen das Kürzel der ersten Textzeile zuordnen. In Dreamhild und RestoRenate für Prompt- und Presetnamen 400 px nutzbare Breite und mindestens 28 px Höhe anstreben. Auf schmalen Bildschirmen die Breite begrenzen, ohne die Zeichenzahl einzuschränken.
-
-## P2 · Überholte Gestaltung entfernen
+## Überholte Gestaltung entfernen
 
 Für Rahmen und Eingaben gelten eckige Konturen. Die Kontrollkästchen behalten durchgängig 2 Pixel Radius. Abstände und Konturen getrennt behandeln. Keine Änderungen an Schiebereglern, Bildmasken, Vorschaugeometrie oder gespeicherten Werten.
 
@@ -771,6 +693,8 @@ AnaglyphBatch behält beide BAT-Dateien als direkte Einstiege, Drag-and-drop, Nu
 Je Programm alle unterstützten Ausgabeprofile im tatsächlichen Arbeitsablauf prüfen. Frische Installation, zulässige frühere Einstellungen, Übernehmen, Abbrechen, Zurücksetzen und Neustart einschließen, soweit vorhanden. Einzeldatei und Stapel, beide Sprachen, Zielpfad und Unterordner abgleichen. Dateien erneut öffnen und Kennung, Abmessungen, Kanäle, tatsächliche Bittiefe, Farbdaten, Metadaten und gegebenenfalls Chroma-Abtastung prüfen. 16-Bit-Wege mit niedrigen Bits und Referenzwerten vor und nach Filtern prüfen. Ein höher aufgelöstes Dateiformat allein belegt keine präzise Verarbeitung. Für reproduzierte Fehler den auslösenden Fall und die erwartete Wirkung dauerhaft testen.
 
 ## Bewahrte Fachregeln
+
+- StereoFine setzt bei automatischer Nahpunktrahmung den gemessenen Nahpunkt standardmäßig 3 ‰ hinter das Scheinfenster. Bezugsgröße ist die Breite eines Halbbilds nach dem Beschnitt. Die Deviation beschreibt die Spanne zwischen Nah- und Fernpunkt. Eine unsichere Messung wird kenntlich gemacht. Der Gestaltungswert bleibt davon unabhängig.
 
 - Originale, mitgelieferte Symbole, Klänge, LUTs und sonstige Ressourcen unverändert erhalten. Vorschaukopien bleiben getrennt. Keine stillen Qualitäts-, Geräte- oder Auflösungswechsel. Lokale Verarbeitung ohne Telemetrie. Downloads für Modelle und Laufzeitkomponenten nur im vereinbarten vom Nutzer bestätigten Ablauf.
 - SplatTricia validiert wiederverwendbare PLY-Szenen mit JSON-Daten zu Quelle und relevanten Parametern in `_temp/`. Fertige Ausgaben bleiben davon unabhängig. Die bewusste Ersetzung gleicher Zielnamen und die optionale Ergänzung der Einstellungen im Dateinamen beibehalten. Keine versteckten Kennungen ergänzen.
