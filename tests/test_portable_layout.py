@@ -57,9 +57,18 @@ class PortableLayout(unittest.TestCase):
         def launches(frame):
             return [dict(target=dpi, monitor=dpi, window=dpi, iteration=iteration,
                          frame=frame, work=[0, 0, 1920, 1008], exe_sha256='abc',
+                         main_opening=[[t, frame, None] for t in (0, .1, .7)],
                          responsive=True, exit=0, visible=[[0.2, 'Application', frame]])
                     for dpi in (96, 120, 144) for iteration in (0, 1)]
         validate(launches([161, 25, 1395, 1008]), 'Application', 'abc', launch=True)
+        for missing in (True, False):
+            rows = launches([161, 25, 1395, 1008])
+            if missing:
+                del rows[0]['main_opening']
+            else:
+                rows[0]['main_opening'][1][2] = [1350, 25, 1360, 980]
+            with self.assertRaises(SystemExit):
+                validate(rows, 'Application', 'abc', launch=True)
         for frame in ([161, 152, 1395, 1135], [0, 0, 1920, 1009], [-1, 0, 800, 700],
                       [0, 0, 1930, 800], [1930, 0, 2000, 500], [0, -80, 1200, 900]):
             with self.assertRaises(SystemExit):

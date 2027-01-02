@@ -1,7 +1,9 @@
 """Evaluate recorded Windows measurements without importing the GUI or Win32."""
 try:
+    from .ui_opening import require_series
     from .ui_actions import HELP as HELP_APPS, check_actions
 except ImportError:
+    from ui_opening import require_series
     from ui_actions import HELP as HELP_APPS, check_actions
 
 
@@ -18,9 +20,13 @@ def _require(ok, message):
 
 def _launch(row, has_help):
     _require(row['exit'] == 0, 'nonzero exit code')
+    require_series(row['main_opening'])
     frames = row['visible']
     _require(len(frames) == 1 and frames[0][2] == row['frame'], 'missing or unstable startup window')
     if has_help and row['iteration'] == 1:
+        _require(len(row['help_frames']) == 2, 'missing F1 opening evidence')
+        for samples in row['help_frames']:
+            require_series(samples)
         _require(len(row['help']) == 2, 'expected two F1 dialogs on restart')
     for title, bounds, closed, returned in row.get('help', []):
         _require(title and closed is True and returned is True and _inside(bounds, row['work']),

@@ -1,5 +1,6 @@
 """Normal first start and restart, observed exclusively from a second process."""
 from ui_windows import *
+import ui_opening
 from ui_icons import check_icon
 from ui_review import box
 from PIL import ImageChops
@@ -61,7 +62,7 @@ def observe(dpi,iteration,prefix=""):
     u.SetCursorPos(4,4)
     start=time.monotonic()
     proc=subprocess.Popen([str(exe)],cwd=exe.parent)
-    images=[]
+    opening=[]
     frames=[]
     try:
         until=start+40
@@ -72,18 +73,24 @@ def observe(dpi,iteration,prefix=""):
                 h,title,_=wins[-1]
                 b=box(h)
                 stamp=time.monotonic()
+                elapsed = stamp-start
+                age = elapsed-opening[0][0] if opening else 0
+                if age < .65 or age >= 2.5 or elapsed-opening[-1][0] >= .15:
+                    opening.append((elapsed, *ui_opening.capture_client(h,out,tag)))
                 if not frames:
                     result['first']=sample(h,start)
                     until=stamp+3.1
                 if not loading or stamp-start-loading[-1]['at']>=.08:
                     loading.append(sample(h,start))
                 if not frames or frames[-1][1:]!=[title,b]:frames.append([round(stamp-start,3),title,b])
-                if len(images)<8 or stamp-start-frames[0][0]>2.5:
-                    if b[2]>b[0] and b[3]>b[1]:
-                        images.append((round(stamp-start,3),ImageGrab.grab(bbox=tuple(b))))
-                if len(images)>=9:break
+                if age >= 2.5:
+                    break
+            elif frames:
+                raise ValueError('startup window disappeared')
             elif proc.poll() is not None:break
-            time.sleep(.025)
+            time.sleep(.012)
+        result['main_opening']=ui_opening.evaluate(opening,out,tag)
+        images=[(round(t,3),img) for t,_,img in opening]
         result['visible']=frames
         h,title,_=windows(proc.pid)[-1]
         result.update(monitor=monitor(h),window=u.GetDpiForWindow(h),title=title,frame=box(h),responsive=not u.IsHungAppWindow(h))
@@ -94,6 +101,7 @@ def observe(dpi,iteration,prefix=""):
             if i==0 or i==len(images)-1 or change:
                 img.save(out/(tag+'-'+str(i)+'.png'))
             result['images'].append([stamp,change])
+        del images, opening
         result['settled']=sample(h,start)
         result['tab_seconds']=first_tab(h,result['frame'])
         check_icon(h, APP, dpi, 'main')

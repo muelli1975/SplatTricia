@@ -25,6 +25,19 @@ class DialogTest(unittest.TestCase):
             callback(dialog)
         return patch.object(dialogs.ActionDialog, 'wait_window', interact)
 
+    def test_first_visible_confirmation(self):
+        if __package__:
+            from .tk_opening import observe_tk
+        else:
+            from tk_opening import observe_tk
+        for language in ('de', 'en'):
+            opened = []
+            with self.drive(opened.append), observe_tk(self.window, dialogs.ActionDialog, static=True):
+                dialogs.askyesno('Test', 'Example', parent=self.window,
+                                 language=language, action=('Löschen', 'Delete'))
+            opened.pop().cancel()
+            self.window.update()
+
     def test_confirm_and_cancel_in_either_language(self):
         for language, approved, cancelled in [('de','Löschen','Abbrechen'),('en','Delete','Cancel')]:
             for confirm in (True, False):

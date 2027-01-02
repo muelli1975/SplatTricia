@@ -250,7 +250,9 @@ def _mark_list(root, event):
         return
     box = lb.removesuffix(".popdown.f.l")
     values = root.tk.splitlist(call(box, "cget", "-values"))
-    index = int(call(box, "current"))
+    # Some Tk versions return an empty Tcl string before the first selection.
+    current = call(box, "current")
+    index = -1 if current == "" else int(current)
     variable = call(lb, "cget", "-listvariable")
     if not variable or not values:
         return
@@ -363,6 +365,35 @@ def control_fonts(root, *, compact=False, ctk_theme=None):
                 family=family, size=9 if compact else 10, weight="normal")
 
 
+def field_edge(canvas, focused, *, dashed=False):
+    """One physical pixel for editable and fixed choices, even at 150% DPI."""
+    canvas.delete("field_edge")
+    canvas.create_rectangle(0, 0, canvas.winfo_width()-1, canvas.winfo_height()-1,
+                            width=1, outline=LIGHT if focused else EDGE,
+                            dash=(3, 2) if focused and dashed else (), tags="field_edge")
+
+
+def track_dropdown(menu):
+    """CTk 5.2.2 leaves destroyed menus registered for later DPI changes."""
+    from customtkinter import ScalingTracker
+
+    def forget(event):
+        ScalingTracker.remove_widget(menu._set_scaling, menu)
+
+    tk.Misc.bind(menu, "<Destroy>", forget, add="+")
+
+
+def prepare_dropdown(menu):
+    """Undo CTk's scaled 4 px borders immediately before each posting."""
+    system = menu.tk.call("tk", "windowingsystem")
+    if system == "win32":
+        # The native menu already has its own perimeter.
+        menu.configure(borderwidth=0, activeborderwidth=0, relief="flat")
+    elif system == "x11":
+        # Reserve the one pixel painted by _menu_edge, even on first opening.
+        menu.configure(borderwidth=1, activeborderwidth=0, relief="flat")
+
+
 class InputEdge:
     """One physical pixel on all sides, independent of Tk scaling and focus."""
     def __init__(self, *args, **kwargs):
@@ -401,9 +432,7 @@ class InputEdge:
         canvas.itemconfig("border_parts_left" if self._canvas.find_withtag("inner_parts_left")
                           else "border_parts", fill=fill, outline=fill)
         canvas.itemconfig("dropdown_arrow", fill=LIGHT if enabled else MUTED)
-        canvas.delete("field_edge")
-        canvas.create_rectangle(0, 0, canvas.winfo_width()-1, canvas.winfo_height()-1,
-                                outline=LIGHT if focused else EDGE, tags="field_edge")
+        field_edge(canvas, focused)
 
 
 def control_colors(style, *, numbers=False):

@@ -56,6 +56,8 @@ def capture(name,r):
     if box[2]>box[0] and box[3]>box[1]:
         ImageGrab.grab(bbox=box).save(out/(name+'.png'))
 def run(dpi,lang):
+    import ui_opening
+    from ui_actions import HELP
     name=f'{dpi}-{lang}'
     folder=exe.parent
     if APP=='DiaDoris':
@@ -78,6 +80,7 @@ def run(dpi,lang):
                 if not frames or frames[-1][1:]!=[title,r]:frames.append([round(time.monotonic()-start,3),title,r])
                 if len(frames)==1 and 'initial' not in result:
                     result['initial']=r
+                    result['main_opening']=ui_opening.watch(h,out,name+'-probe')
                     capture(name+'-first',r)
                 if path.exists() and path.stat().st_size:
                     time.sleep(.4)
@@ -98,8 +101,12 @@ def run(dpi,lang):
         if APP.lower() in title.lower():
             press(h,9)
             capture(name+'-tab',r)
-            press(h,112)
-            time.sleep(1.35)
+            if APP in HELP:
+                dh, _, _ = ui_opening.open_help(u,h,windows,proc.pid,HELP[APP])
+                result['f1_opening']=ui_opening.watch(dh,out,name+'-f1',static=True)
+            else:
+                press(h,112)
+                time.sleep(1.35)
             dialogs=[item for item in windows(proc.pid) if item[0]!=h]
             if dialogs:
                 dh,caption,box=dialogs[0]

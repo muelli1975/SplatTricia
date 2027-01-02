@@ -2,6 +2,7 @@
 import ctypes as c
 from ctypes import wintypes as W
 import time,os
+import ui_opening
 from PIL import ImageGrab,ImageChops
 u=c.windll.user32
 def box(h):
@@ -40,13 +41,13 @@ def check(h,result,windows,proc,out,name,press,app):
         x,y,r,t=rect(b)
         u.SetCursorPos(r-max(9,round(10*sx)) if right else (x+r)//2,(y+t)//2)
         time.sleep(.13)
-    def click(b,right=False):
+    def click(b,right=False,settle=True):
         if not seen(b) or u.GetForegroundWindow()!=h:return False
         move(b,right)
         u.mouse_event(2,0,0,0,0)
         time.sleep(.07)
         u.mouse_event(4,0,0,0,0)
-        time.sleep(.3)
+        if settle:time.sleep(.3)
         return True
     def esc():
         u.keybd_event(27,0,0,0)
@@ -90,7 +91,7 @@ def check(h,result,windows,proc,out,name,press,app):
         views=[w for w in windows(proc.pid) if w[0]!=h and w[1]]
         if len(views)>1:
             raise AssertionError(f'multiple dialogs: {views}')
-        return views[0] if views and u.GetForegroundWindow()==views[0][0] else None
+        return views[0] if views else None
     if not focus(h):
         raise AssertionError('main window inactive before navigation')
     u.SetCursorPos(2,2)
@@ -154,17 +155,20 @@ def check(h,result,windows,proc,out,name,press,app):
         result["help_button"] = [label, rect(coords)]
         move(coords)
         snap("help-hover")
-        if click(coords):
-            time.sleep(.65)
-            dlgs=[j for j in windows(proc.pid) if j[0]!=h and j[1]]
-            if dlgs:
-                dh,caption,_=dlgs[0]
-                result["help_click"]=[caption,box(dh)]
-                if not focus(dh):raise AssertionError("help not active")
-                esc()
-                time.sleep(.35)
-                result["help_focus"]=focus(h)
-                result["help_return"] = not u.IsWindowVisible(dh) and u.GetForegroundWindow()==h
+        if click(coords,settle=False):
+            deadline=time.monotonic()+4
+            while not (dlg:=single_dialog()):
+                if time.monotonic()>deadline:
+                    raise TimeoutError('no help after click')
+                time.sleep(.005)
+            dh,caption,_=dlg
+            result['help_opening']=ui_opening.watch(dh,out,name+'-help-click',static=True)
+            result["help_click"]=[caption,box(dh)]
+            if not focus(dh):raise AssertionError("help not active")
+            esc()
+            time.sleep(.35)
+            result["help_focus"]=focus(h)
+            result["help_return"] = not u.IsWindowVisible(dh) and u.GetForegroundWindow()==h
         u.SetCursorPos(2,2)
         break
     def popup():
@@ -227,10 +231,11 @@ def check(h,result,windows,proc,out,name,press,app):
         while not (dlg:=single_dialog()):
             if time.monotonic()-started>2:
                 raise TimeoutError(f'no dialog after first click: {label}')
-            time.sleep(.02)
+            time.sleep(.005)
         elapsed=time.monotonic()-started
         dh,caption,_=dlg
-        time.sleep(.45)
+        series=ui_opening.watch(dh,out,name+'-dialog-'+str(len(result['dialogs'])))
+        result.setdefault('dialog_openings',[]).append(series)
         bounds=box(dh)
         snap('dlg'+str(len(result['dialogs'])))
         if not single_dialog() or not focus(dh):

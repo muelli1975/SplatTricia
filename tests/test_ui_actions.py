@@ -62,7 +62,7 @@ class OfflineReference(unittest.TestCase):
             self.assertIn(token, data.decode("utf-8"))
         module = (root / "src/splattricia/ui_standard.py").read_bytes().replace(b"\r\n", b"\n")
         self.assertEqual(sha256(module).hexdigest(),
-                         "7c35fb4caebd57d52b0865f9b1c3ef499d544ecae37b010b3f8cdf82bffd8b5b")
+                         "085ad657cc9ffccc11a06e4f4af872efc33401c5051c12adf4591c6847c8f5a8")
 
 
 class RequiredActions(unittest.TestCase):
