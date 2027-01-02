@@ -284,3 +284,10 @@ jobs:
         if-no-files-found: error
         retention-days: ${{ env.BUILD_MODE == 'regular' && 2 || 14 }}
         compression-level: 0
+    - name: Check selection, keyboard focus and menu settings in native Tk
+      if: "!cancelled() && runner.os == 'Windows'"
+      timeout-minutes: 5
+      shell: bash
+      run: |
+        python -m pip install customtkinter==5.2.2 Pillow
+        python -B -m unittest discover -s tests -p test_ui_standard.py -k test_rendered_choice_edges -v

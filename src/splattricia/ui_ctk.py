@@ -1,4 +1,4 @@
-"""CustomTkinter controls for desktop standard 0.15."""
+"""CustomTkinter controls for desktop standard 0.18."""
 import tkinter as tk
 from tkinter import font
 import customtkinter as ctk
@@ -125,7 +125,7 @@ class CTkComboBox(_InputEdge, ctk.CTkComboBox):
         self._entry.bind("<Down>", self._show_choices, add="+")
 
     def _open_dropdown_menu(self):
-        ui.prepare_dropdown(self._dropdown_menu)
+        ui.prepare_dropdown(self._dropdown_menu, self._values, self.get())
         super()._open_dropdown_menu()
 
     def _show_choices(self, event):
@@ -175,11 +175,5 @@ class CTkOptionMenu(_Control, ctk.CTkOptionMenu):
 
     def _open_dropdown_menu(self):
         self._full_choice.hide()
-        menu = self._dropdown_menu
-        ui.prepare_dropdown(menu)
-        size = font.Font(root=self, font=menu.tk.call(menu._w, "cget", "-font")).metrics("linespace")
-        self._ticks = [ui.tick(self, active, size) for active in (False, True)]
-        for index, value in enumerate(self._values):
-            menu.entryconfigure(index, image=self._ticks[value == self.get()], compound="left")
-        menu.configure(activebackground="#393939", activeforeground=ui.TEXT)
+        ui.prepare_dropdown(self._dropdown_menu, self._values, self.get())
         super()._open_dropdown_menu()

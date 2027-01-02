@@ -1,9 +1,10 @@
-"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.15 (offline copy)."""
+"""Shared Tk controls for Gestaltungs- und Bedienstandard 0.18 (offline copy)."""
 import tkinter as tk
 from tkinter import font, ttk
 
-STANDARD = "0.15"
+STANDARD = "0.18"
 MENU_EDGE = "#555555"
+MENU_HOVER = "#282828"
 BASE, EDGE, TEXT, MUTED = "#181818", "#333333", "#f2f2f2", "#727272"
 GOLD, LIGHT, RED = "#9c7c38", "#c6a95e", "#7f3939"
 
@@ -219,6 +220,27 @@ def _checkbox_style(root, style, name):
         ("Checkbutton.label", {"side": "left", "sticky": "nswe"})]})])
 
 
+def menu_options(master, *, headings=False):
+    """Native Tk menu palette. Only X11 needs room for a Tk-drawn outline."""
+    system = master.tk.call("tk", "windowingsystem")
+    options = dict(tearoff=False, background=BASE, foreground=TEXT,
+                   activebackground=MENU_HOVER, activeforeground=TEXT,
+                   disabledforeground=LIGHT if headings else MUTED, selectcolor=LIGHT)
+    if system != "aqua":
+        options.update(borderwidth=int(system == "x11"), activeborderwidth=0, relief="flat")
+    return options
+
+
+def mark_choices(menu, values, current):
+    """One reserved icon column. Keep free text and action labels unchanged."""
+    size = font.Font(root=menu, font=menu.tk.call(menu._w, "cget", "-font")).metrics("linespace")
+    if getattr(menu, "_choice_size", None) != size:
+        menu._choice_icons = [tick(menu, active, size) for active in (False, True)]
+        menu._choice_size = size
+    for index, value in enumerate(values):
+        menu.entryconfigure(index, image=menu._choice_icons[value == current], compound="left")
+
+
 def _menu_edge(root, event):
     """X11 draws Tk menus as windows. Keep the existing menu and its bindings."""
     call = root.tk.call
@@ -260,11 +282,12 @@ def _mark_list(root, event):
     root.setvar(variable, tuple(("✓  " if i == index else "    ") + v
                                 for i, v in enumerate(values)))
     # Native list navigation moves the dotted active row independently of the tick.
-    call(lb, "configure", "-activestyle", "dotbox", "-selectbackground", "#393939",
+    call(lb, "configure", "-activestyle", "dotbox", "-background", BASE, "-foreground", TEXT,
+         "-selectbackground", MENU_HOVER,
          "-selectforeground", TEXT, "-exportselection", 0)
     if 0 <= index < len(values):
         call(lb, "itemconfigure", index, "-foreground", LIGHT, "-selectforeground", LIGHT,
-             "-selectbackground", "#282828")
+             "-selectbackground", MENU_HOVER)
         call(lb, "selection", "set", index)
         call(lb, "activate", index)
         call(lb, "see", index)
@@ -383,15 +406,11 @@ def track_dropdown(menu):
     tk.Misc.bind(menu, "<Destroy>", forget, add="+")
 
 
-def prepare_dropdown(menu):
-    """Undo CTk's scaled 4 px borders immediately before each posting."""
-    system = menu.tk.call("tk", "windowingsystem")
-    if system == "win32":
-        # The native menu already has its own perimeter.
-        menu.configure(borderwidth=0, activeborderwidth=0, relief="flat")
-    elif system == "x11":
-        # Reserve the one pixel painted by _menu_edge, even on first opening.
-        menu.configure(borderwidth=1, activeborderwidth=0, relief="flat")
+def prepare_dropdown(menu, values=None, current=None):
+    """CTk resets platform defaults on DPI and appearance changes."""
+    menu.configure(**menu_options(menu))
+    if values is not None:
+        mark_choices(menu, values, current)
 
 
 class InputEdge:

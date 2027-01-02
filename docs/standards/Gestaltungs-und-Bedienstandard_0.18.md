@@ -1,6 +1,6 @@
 # Gemeinsamer Gestaltungs- und Bedienstandard
 
-**Fassung 0.17 · 2. Januar 2027**
+**Fassung 0.18 · 2. Januar 2027**
 
 Diese Fassung gilt für die elf bestehenden GUI-Programme, Wanda DDD und AnaglyphBatch 1.1. Die Regeln gelten ab dem ersten privaten Teststand, soweit die jeweilige Funktion vorhanden ist. Für AnaglyphBatch gelten die Regeln zu Dateien, Sprache, Dokumentation, Verarbeitung, Ordnern, Paketbau und Prüfung. Alle Regeln zu grafischen Bedienelementen und Fenstern entfallen dort. Die Regeln beschreiben das Ziel. Als Nachweis gelten nur tatsächlich ausgeführte Prüfungen am jeweiligen Stand.
 
@@ -8,14 +8,14 @@ Diese Fassung gilt für die elf bestehenden GUI-Programme, Wanda DDD und Anaglyp
 
 [Startgeschwindigkeit](#startgeschwindigkeit-und-bedienbarkeit) · [Kopfzeile](#programmtitel-und-untertitel) · [Felder und Menüs](#kästchen-und-verzweigte-listen) · [Maße](#gemeinsame-maße-bei-100-) · [Schrift](#schriftgrößen-und-ausnahmen) · [Tooltips](#tooltips) · [Mausrad](#farben-und-mausrad) · [F1](#f1-hilfe) · [Zurücksetzen](#sicherheitsabfrage-beim-zurücksetzen)
 
-**Änderung vom 2. Januar 2027.** Die gemeinsame Fassung präzisiert getrennte Pfade, Metadaten, Titelleisten, Auswahlfelder und Statusmeldungen für die Programmreihe. Die Einträge zu Wanda DDD beschreiben den vereinbarten Zielzustand. Ältere Arbeitspläne, Versionsvergleiche und Abbildungen bleiben in der Versionsgeschichte.
+**Änderung vom 2. Januar 2027.** [Native Menüs (Variante A)](#native-menüs-variante-a) gelten für die gesamte Programmreihe mit grafischer Oberfläche. Systemeigene Details wie die Außenkante eines nativen Menüs sind durch die Wahl des Menüs abgedeckt. Die Regeln für geschlossene Felder und Tooltips bleiben erhalten.
 
 ## 1. Gestaltungs- und Bedienstandard
 
 Für alle grafischen Programme gelten dieselben Regeln für Hover und Tastaturfokus. Bewertungsgrundlage ist der jeweilige Entwicklungsstand. Ausgelieferte Versionen behalten ihre bisherige Gestaltung.
 
 > **Leitlinie**
-> Gleiche Bedienelemente reagieren in allen Programmen gleich. Die Aufgabe entscheidet über die Fensteraufteilung, den Platz für die Vorschau und die Funktion der Tastenkürzel. Für jede Abweichung benennen wir die konkrete Funktion, die sie schützt, und den Prüffall, an dem sich der Vorteil zeigt.
+> Gleiche Bedienelemente reagieren in allen Programmen gleich. Die Aufgabe entscheidet über die Fensteraufteilung, den Platz für die Vorschau und die Funktion der Tastenkürzel. Eine abweichende Bedienung braucht einen konkreten fachlichen Grund.
 
 ### Vereinbarungen anwenden
 
@@ -112,7 +112,7 @@ Bei 1920 × 1080 und 100, 125 sowie 150 % muss die Fenstergröße einschließlic
 
 Die Linien einer scrollbaren Seitenleiste stehen fest oberhalb und unterhalb des beweglichen Inhalts. Dazwischen muss mindestens eine vollständige Bedienzeile mit Platz für den Fokus bleiben. Ist die feste Fußleiste zu hoch, zuerst ihre Abstände anpassen oder nachrangige Einstellungen in den scrollbaren Mittelteil verlegen. Hauptaktionen und Hilfe bleiben erreichbar. Bei geteilten Ansichten zuerst Platz für die festen Bedienelemente reservieren.
 
-Ein ausgewählter Menüeintrag erhält lesbare Schrift und einen goldenen Haken auf kontrastierendem Grund. Farbe und Hintergrund der Auswahl dürfen sich nicht gegenseitig verdecken. Bei Gerätenamen auch die geschlossene Auswahl mit tatsächlicher Schriftbreite prüfen.
+Ein ausgewählter Menüeintrag erhält lesbare Schrift und den Auswahlhaken gemäß [Variante A](#native-menüs-variante-a). Farbe und Hintergrund der Auswahl dürfen sich nicht gegenseitig verdecken. Bei Gerätenamen auch die geschlossene Auswahl mit tatsächlicher Schriftbreite prüfen.
 
 Ausgangspunkt sind 1920 × 1080 bei 100 % Skalierung. Die Tabelle nennt Vorschläge für die nutzbare Fensterfläche in logischen Einheiten. Das ganze Fenster muss einschließlich Rahmen auf die tatsächliche Arbeitsfläche passen.
 
@@ -192,7 +192,7 @@ Der Haken zeigt die gesetzte Auswahl, die hellere Zeile die Position des Mauszei
 
 | Element | Regel |
 | --- | --- |
-| Auswahlmenüs | Den aktiven Wert im geöffneten Menü mit einem goldenen Haken markieren. In gruppierten Menüs auch die zugehörige Kategorie kennzeichnen. Platz für den Haken reservieren. Hover allein ändert den Wert nicht. |
+| Auswahlmenüs | Den bestätigten Wert gemäß [Variante A](#native-menüs-variante-a) mit einem goldenen Haken markieren. In gruppierten Menüs auch die zugehörige Kategorie kennzeichnen. Platz für den Haken reservieren. Hover allein ändert den Wert nicht. |
 | Einzelauswahl | Genau ein Haken je gesetzter Auswahl. Nach Modellwechsel, Laden eines Presets oder Zurücksetzen sofort aktualisieren. Bei reinen Befehlen wie „Öffnen …“ und „Speichern …“ entfällt der Haken. |
 | Mehrfachauswahl | Jede gewählte Option einzeln markieren. Kästchen und Beschriftung bilden zusammen die Klickfläche. Ein gesperrter gesetzter Wert bleibt mit grauer Fläche und hellem Haken sichtbar. |
 | Listen und Tabellen | Nur anklickbare Köpfe erhalten Hover. Zwischen den Köpfen je eine Linie und darunter eine Abschlusslinie. Kein goldener Rahmen um die ganze Tabelle bei Mausklick. Zeilenauswahl und Tastaturziel bleiben unterscheidbar. |
@@ -214,13 +214,21 @@ Bei 100, 125 und 150 Prozent alle vier Seiten der gezeichneten Felder prüfen. D
 
 **Auswahlfelder.** Geschlossene Auswahlfelder einschließlich fester Menüs und Pfeilbereich haben in Ruhe, bei Hover und bei Sperre genau eine 1 px breite Außenkante in #333333. Beim sichtbaren Tastaturfokus ersetzt eine gestrichelte hellgoldene Linie (#C6A95E) diese Kante. Editierbare Felder verwenden bei Eingabefokus die durchgezogene Linie. Die Außenkante bleibt bei 100, 125 und 150 Prozent ein physischer Bildpunkt. Dieselbe Zeichenroutine gilt in Hauptfenstern und Dialogen. Bei editierbaren Kombifeldern umfasst die Eingabekante den Pfeilbereich. Der Pfeil ist auch bei Dateinamenzusätzen hellgold #C6A95E, bei gesperrten Feldern grau #727272. Bei der Verlagerung von Einstellungen in einen Dialog entfallen die bisherigen Bedienelemente für denselben Wert. Auch Kurzbefehle, Texte, gespeicherte Einstellungen und Tests prüfen.
 
-**Einfache Auswahl.** Die hellere Zeile zeigt die Zeigerposition. Die gestrichelte Linie zeigt das Tastaturziel. Der feste goldene Haken zeigt die gespeicherte Wahl. Nur eine bestätigte Auswahl verschiebt den Haken. Escape behält den Wert und gibt den Fokus an den Auslöser zurück. Bei Mehrfachauswahl bleiben gesetzte Einträge unabhängig. Überschriften, Trennlinien und gesperrte Werte lösen nichts aus.
+### Native Menüs (Variante A)
 
-**Modell- und Voreinstellungsmenüs.** In den gruppierten Tk-Menüs von Dreamhild, RestoRenate und Scalerina und in den Voreinstellungen beider TransCora-Listen gilt für jede Ebene #181818 als Hintergrund, #282828 beim Überfahren und #F2F2F2 für den Text aktiver Einträge. Vorhandene goldene Gruppenüberschriften bleiben erhalten. „Laden“, „Speichern unter …“ und „Löschen“ sind Befehle. Sie erhalten keinen Auswahlhaken. Die Belegung von Tabellenzeilen bleibt davon unabhängig.
+Alle zwölf GUI-Programme einschließlich Wanda DDD verwenden für feste Auswahlen, Modell-, Voreinstellungs-, Sprach-, Befehls- und Kontextmenüs auf jeder Ebene das Menü des vorhandenen Tk-Systems (direkt oder über CustomTkinter). Das gilt in Hauptfenstern und Dialogen einschließlich Ausgabeoptionen. Farben und Auswahlzeichen kommen aus dem gemeinsamen Tk-Baustein. Eigene Ersatzfenster, zusätzliche Außenrahmen und parallele Menüimplementierungen entfallen. Für systembedingte Unterschiede ist weder eine eigene Freigabe noch ein gesonderter Prüffall erforderlich.
 
-**Kontur geöffneter Menüs (Variante B).** Alle Programme verwenden bei selbst gestalteten Auswahl-, Modell-, Voreinstellungs- und Kontextmenüs sowie aufgeklappten Listen auf jeder Ebene eine einzelne, eckige Außenlinie von 1 px in #555555. Wo die Liste scrollt, umschließt die Kontur auch die Scrollleiste. Keine zusätzliche Linie um einzelne Einträge, kein zusätzlicher Schatten. Die dunklere Feldkante und die hellere Tooltip-Kontur (#858585) sind davon unabhängig. Bei nativ gezeichneten Menüs bestimmt das Betriebssystem die äußere Kante. Die Systemmenüs erhalten keinen zweiten Rahmen. Öffnen, erneutes Aufklappen, Verschachtelung, Tastatur, Auswahl und Schließen je Zielplattform prüfen.
+**Farben und Auswahl.** Fläche #181818, Text #F2F2F2, hervorgehobene Zeile #282828, gesperrter Text #727272. Gruppenüberschriften, Auswahlzeichen und die Kennzeichnung der gewählten Kategorie sind hellgold #C6A95E. Den Platz für das Zeichen reservieren. Nur eine bestätigte Wahl verschiebt den Haken. Bei Mehrfachauswahl bleiben gesetzte Einträge unabhängig. Befehle wie Laden, Speichern, Löschen oder Importieren haben keinen Haken. Überschriften, Trennlinien und gesperrte Werte lösen nichts aus.
 
-**Verzweigtes Menü.** Kategorie und gewählter Eintrag zeigen denselben Auswahlpfad. Die Haken erhalten eine eigene Spalte, der Untermenüpfeil steht am gegenüberliegenden Rand. Öffnen per Hover bzw. Tastatur darf die Wahl nicht verändern. Bei eigener Menüführung öffnen Rechts oder Enter die nächste Ebene. Links oder Escape gehen eine Ebene zurück. Am rechten Rand nach links ausweichen. Jede Ebene muss vollständig erreichbar sein.
+| Plattform | Verbindliche Ausführung und Grenzen |
+|---|---|
+| Windows | Tk-Menü mit unserer Farbpalette und ohne zusätzliche Rahmenbreite. Windows zeichnet die Außenkante. Auch ein heller, breiter Rand wie bei den Ausgabeformaten von Wanda DDD kann sichtbar bleiben. |
+| macOS | Dunkles Erscheinungsbild anfordern. Aqua kann Farben, Schrift, Hervorhebung und Auswahlzeichen vorgeben. Die systemeigene Darstellung hat dort Vorrang. |
+| Linux mit X11 | Tk zeichnet das Menü. Eine eckige Kontur von einem physischen Pixel in #555555 auf jeder Ebene, ohne weitere Kante. |
+
+**Bedienung.** Die native Menüführung steuert Tastaturmarkierung, Untermenüpfeile, Lage, Überlappung, Randwechsel und Schatten. Eigene Fokuslinien im offenen Menü entfallen. Alle Einträge müssen erreichbar sein. Öffnen und Navigieren ändern keinen gespeicherten Wert. Escape schließt die aktuelle Ebene ohne Übernahme. Nach dem Schließen ist der Auslöser wieder bedienbar. In StereoFine öffnen die LUT-Kategorien Untermenüs. Die Vorschau beim Navigieren folgt den von Tk gemeldeten aktiven Einträgen. Beim Abbruch die Vorschau verwerfen. Erst die bestätigte Wahl übernimmt den Look.
+
+**Kombifelder und Listen.** Editierbare Kombifelder behalten die freie Eingabe. Bei der aufklappenden ttk-Liste umfasst die einzelne Kontur von einem physischen Pixel in #555555 auch die Scrollleiste, soweit Tk die Liste selbst zeichnet. In der Tk-Listbox teilen sich Haken und gewählter Text die hellgoldene Schriftfarbe. Baumlisten, Tabellen und Tooltips bleiben eigenständige Elemente. Für Tooltips gilt weiterhin #858585.
 
 **Aufklappbare Liste.** Einrückung und Dreieck zeigen Ebene und Öffnungszustand. Beim Ein- oder Ausklappen bleibt die Auswahl erhalten. Ein ausgewähltes Kind bleibt über seinen Pfad erkennbar. Schalten und Auswählen bleiben getrennte Aktionen. Diese Vorgabe betrifft vorhandene Baumlisten und begründet keinen Austausch anderer Menüs.
 
@@ -290,7 +298,7 @@ Die Höhe richtet sich nach der Zeile, die Breite nach dem Inhalt. Das Außenma�
 
 **Zwei Größenklassen.** Die reguläre Klasse gilt für die meisten Oberflächen. TransCora und Scalerina verwenden die kompakte Klasse für ihre dichten Formulare, Listen und Aktionszeilen. Weitere Ausnahmen stehen unten. Die Klasse richtet sich nach der Aufgabe. Die kompakte Grundschrift gilt hier für die Bedienelemente der Hauptfenster einschließlich der zugehörigen Listen und Menütexte. Beim Verkleinern des Fensters oder beim Wechsel des Modells bleibt sie gleich.
 
-**Schriftfamilie.** Unter Windows gilt Segoe UI für den Text der Anwendung. Unter macOS und Linux wird die jeweilige Systemschrift mit vergleichbarer Lesbarkeit verwendet. Die Schrift für normale Buttons, Eingaben, Checkboxen, Menüfelder und deren geöffnete Listen ausdrücklich abgleichen. Auch bei identischer Größenangabe kann die vom Steuerelement geerbte Schrift abweichen. Die Schrift der nativen Fensterleiste und der Betriebssystemdialoge bestimmt das System.
+**Schriftfamilie.** Unter Windows gilt Segoe UI für den Text der Anwendung. Unter macOS und Linux wird die jeweilige Systemschrift mit vergleichbarer Lesbarkeit verwendet. Die Schrift für normale Buttons, Eingaben, Checkboxen, Menüfelder und deren geöffnete Listen ausdrücklich abgleichen. Auch bei identischer Größenangabe kann die vom Steuerelement geerbte Schrift abweichen. Wo das System die Schrift vorgibt, gilt die Systemschrift für native Menüs, Fensterleisten und Betriebssystemdialoge.
 
 **Einheiten.** Die Tabelle nennt logische Pixel bei 100 % Skalierung. Die Angaben bezeichnen die eingestellte Schriftgröße. Die sichtbaren Buchstaben sind je nach Schrift unterschiedlich hoch. Bei 96 dpi entsprechen 9 pt rechnerisch 12 px und 10 pt rund 13,3 px. Die vorhandenen 10 pt in Tk/ttk und 13 px in CustomTkinter gelten als gleichwertig, wenn der Vergleich der gerenderten Texte das bestätigt. Skalierung genau einmal anwenden. Größere Systemschrift und Bedienhilfen berücksichtigen.
 
@@ -405,13 +413,13 @@ Helle Abschnittstitel fett setzen. StereoFine dient als Referenz für den Zeilen
 
 ### Sichtbarer Tastaturfokus
 
-Diese Regel gilt für alle programmeigenen Hauptfenster, Dialoge, Menüs und Listen. Der tatsächliche Eingabefokus und seine sichtbare Kennzeichnung sind getrennt. Die Art der Bedienung entscheidet, wann der gestrichelte Fokusrahmen gezeigt wird.
+Diese Regel gilt für Hauptfenster, Dialoge, Menüauslöser und Listen. Im offenen nativen Menü gilt die Tastaturmarkierung der Plattform. Der tatsächliche Eingabefokus und seine sichtbare Kennzeichnung sind getrennt. Die Art der Bedienung entscheidet, wann der gestrichelte Fokusrahmen gezeigt wird.
 
 - **Beginn.** Erst Tab oder Umschalt+Tab schaltet die sichtbare Kennzeichnung ein. Beim Programmstart, beim Öffnen mit der Maus, bei automatischer Fokusvergabe und beim Wiederherstellen eines Fensters entsteht kein gestrichelter Rahmen. Ein Fokusereignis allein aktiviert die Kennzeichnung nie.
 - **Navigation.** Nach der Aktivierung folgt die Kennzeichnung dem Tastaturziel, auch bei der Navigation mit Pfeiltasten innerhalb einer Gruppe, Liste oder eines Menüs. Nur das aktive Ziel wird gekennzeichnet. Die vorhandenen Kurzbefehle und die fachliche Funktion der Pfeiltasten bleiben erhalten.
 - **Maus.** Ein Mausklick beendet die sichtbare Kennzeichnung auch beim Klick auf das bisherige Tastaturziel oder ins Leere. Bloßes Bewegen der Maus beendet sie nicht. Die bestehenden Hoverregeln gelten weiter. Nach dem Verlassen eines Buttons darf die gestrichelte Linie nur zurückkehren, wenn die Tastaturkennzeichnung noch aktiv ist.
 - **Eingabe.** Nach einem Klick in ein editierbares Feld bleibt die Schreibmarke sichtbar. Text eingeben, löschen oder markieren aktiviert keinen gestrichelten Rahmen. Die feine Eingabekante, ein Auswahlhaken und eine markierte Zeile erfüllen jeweils eine eigene Aufgabe. Es darf kein zweiter Rahmen hinzukommen.
-- **Menüs und Dialoge.** Bei aktiver Tastaturnavigation geht die Kennzeichnung beim Öffnen mit der Tastatur auf das Ziel im Menü oder Dialog über. Nach der Rückkehr mit Escape ist der Auslöser wieder erkennbar, sofern er verfügbar ist. Nach reiner Mausbedienung erzeugt Escape allein keine Kennzeichnung. Ein späterer Mausklick im Menü oder Dialog beendet sie auch für die Rückkehr. Tab im geöffneten Dialog aktiviert sie wie im Hauptfenster.
+- **Menüs und Dialoge.** Bei aktiver Tastaturnavigation geht die Kennzeichnung beim Öffnen mit der Tastatur auf das Ziel im Menü oder Dialog über. Die Plattform bestimmt die Form im nativen Menü. Nach der Rückkehr mit Escape ist der Auslöser wieder erkennbar, sofern er verfügbar ist. Nach reiner Mausbedienung erzeugt Escape allein keine Kennzeichnung. Ein späterer Mausklick im Menü oder Dialog beendet sie auch für die Rückkehr. Tab im geöffneten Dialog aktiviert sie wie im Hauptfenster.
 - **Prüfung.** Im fertigen Programm Start und Wiederherstellung, Mausklick, Zeigerbewegung, Schreiben, Tab in beiden Richtungen, Pfeiltasten, Sperren, Öffnen und Schließen mit der Maus und mit der Tastatur vergleichen. Den Wechsel zwischen beiden Bedienarten am selben Element einschließen. Den sichtbaren Rahmen und das tatsächliche Eingabeziel getrennt prüfen. Der Wechsel darf die Geometrie nicht verändern.
 
 Eine Aktion wird durch Maus oder Tastatur genau einmal ausgelöst. Wer den Fokus wechselt, kann vor dem nächsten Tastendruck erkennen, welches Element die Eingabe erhält.
@@ -676,7 +684,7 @@ Beim Prüfen Laden und Speichern alter Presets, Standardwerte, die echte Reihenf
 
 Den freien Raum zwischen sichtbaren Kanten genau einmal ansetzen. Bei beidseitigem Abstand entsprechend aufteilen. Feste Tk-Maße einmal skalieren. CustomTkinter erhält logische Maße. Die 6 px zwischen Feld und Tooltip gelten nur dort.
 
-Bei programmeigenen Auswahlfeldern bleiben Feld, aufgeklappte Liste und hervorgehobene Zeile eckig. Die leichte Überlappung zwischen Hauptmenü und Untermenü erhalten. Die Übergänge mit Maus und Tastatur bis zum letzten Eintrag prüfen, einschließlich Öffnen nach links und nahe der Taskleiste. Die Checkbox behält ihren Radius von 2 px.
+Geschlossene Auswahlfelder bleiben eckig. Bei geöffneten Menüs und ihren Untermenüs gelten die Plattformgrenzen aus [Variante A](#native-menüs-variante-a). Bei der normalen Bedienprüfung müssen die Einträge auch am Bildschirmrand mit Maus und Tastatur erreichbar sein. Die Checkbox behält ihren Radius von 2 px.
 
 Beim Schließen nur noch ausstehende Rückrufe des Dialogs und seiner untergeordneten Bedienelemente entfernen. Das sofortige Wiederöffnen darf weder alte Aktionen auslösen noch andere Fenster oder deren Zeitgeber beeinflussen. Wiederholtes Öffnen, Verschieben, Escape und Schließen über die Titelleiste prüfen. Die Positionsspeicherung auch bei einer verspäteten Positionsmeldung berücksichtigen.
 
