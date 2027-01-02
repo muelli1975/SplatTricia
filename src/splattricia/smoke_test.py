@@ -298,7 +298,7 @@ def _check_dialog_edges(dialog, buttons):
         style = button.cget("style")
         assert styles.layout(style)[0][0] == "Standard04.normal"
         assert styles.lookup(style, "foreground") == "#f2f2f2"
-        assert button.bindtags()[0] == "Standard04Keys"
+        assert button.bindtags()[:2] == ("DesktopNavigation", "Standard04Keys")
     geometry = [b.winfo_geometry() for b in buttons]
     for states, color, dashed in (
             (("!focus", "!user1", "active"), (156, 124, 56), False),
@@ -370,7 +370,7 @@ def _check_gui(output_dir):
                         draft = app._open_photos()
                         _settle(app)
                         assert app.focus_get() is draft.sbs, (locale, scale, app.focus_get())
-                        assert draft.sbs._focused and draft.sbs._canvas.find_withtag("standard04")
+                        assert draft.sbs._focused and draft.sbs._canvas.find_withtag("field_edge")
                         assert "Standard04Keys" in draft.sbs.bindtags()
                         print("OUTPUT FOCUS", locale, scale, "SBS", flush=True)
                         draft.wiggle_box.invoke()
@@ -502,6 +502,10 @@ def _check_gui(output_dir):
                     _settle(app)
                     _check_children(app)
                 finally:
+                    # Each scale owns a separate Tk interpreter. Dispose of its
+                    # pending callbacks before starting the next one.
+                    for callback in app.tk.call('after', 'info'):
+                        app.after_cancel(callback)
                     app.destroy()
     ctk.set_widget_scaling(1.0)
     ctk.set_window_scaling(1.0)
