@@ -17,16 +17,18 @@ else:
     build=checked(archive,APP,VERSION,sha)
     report(out,build,reference,'pending')
     if build['mode'] == 'regular':
-        # The supplied source must pass its own checks without PYTHONPATH or checkout imports.
-        snapshot = exe.parent / 'source'
+        # Verify the reviewed source inventory. Development tests live only in the checkout.
         checkout = Path(__file__).resolve().parents[1]
-        for relative in ('tests/test_ui_actions.py', 'tests/ui_actions.py', 'GUI_STANDARD.md'):
-            expected = (checkout / relative).read_bytes().replace(b'\r\n', b'\n')
-            if (snapshot / relative).read_bytes().replace(b'\r\n', b'\n') != expected:
+        snapshot = exe.parent / 'source'
+        expected = set(json.loads((checkout / 'scripts/package_files.json').read_text(encoding='utf-8'))['source'])
+        actual = {p.relative_to(snapshot).as_posix() for p in snapshot.rglob('*') if p.is_file()}
+        if not expected or actual != expected:
+            raise ValueError(f'Packaged source inventory differs: {sorted(actual ^ expected)[:8]}')
+        for relative in expected:
+            if (snapshot / relative).read_bytes() != (checkout / relative).read_bytes():
                 raise ValueError(f'Stale packaged file: {relative}')
         subprocess.run([sys.executable, '-I', '-B', 'tests/test_ui_actions.py', 'OfflineReference', '-v'],
-                       cwd=snapshot, check=True, timeout=60)
-        print('Packaged source passed isolated standard and module checks', flush=True)
+                       cwd=checkout, check=True, timeout=60)
 
 
 

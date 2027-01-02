@@ -83,7 +83,12 @@ def capture_client(hwnd, folder, tag):
         if not user.GetWindowRect(handle, c.byref(outer)):
             raise c.WinError()
     height = max(0, p.y - outer.top)
-    frame = ImageGrab.grab(bbox=(p.x, p.y-height, area[2], area[3])).convert('RGB')
+    # IsWindowVisible reflects WS_VISIBLE before the first desktop composition.
+    # Synchronize to the compositor, without a timer or discarding any sample.
+    if c.windll.dwmapi.DwmFlush():
+        raise ValueError('desktop composition unavailable')
+    frame = ImageGrab.grab(bbox=(p.x, p.y-height, area[2], area[3]),
+                           include_layered_windows=True).convert('RGB')
     if height >= 12:
         try:
             check_caption(frame.crop((0, height//4, rect.right, height*3//4)))
