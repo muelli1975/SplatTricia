@@ -102,16 +102,8 @@ def assemble(base: Path, output: Path, stable: bool = False, *, application_vers
     for path in (ROOT/'src/splattricia/locales').glob('*.json'):
         shutil.copy2(path,locales/path.name)
     source = app/'source'
-    shutil.rmtree(source)
-    source.mkdir()
-    for name in ['src','scripts','tests','docs']:
-        shutil.copytree(ROOT/name,source/name,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
-    for path in ROOT.iterdir():
-        if path.is_file() and path.suffix in ('.md','.txt','.py','.bat','.spec'):
-            shutil.copy2(path,source/path.name)
-    shutil.copytree(ROOT/'assets',source/'assets')
-    from portable_layout import install
-    install(app)
+    from package_guard import copy_sources
+    copy_sources(source)
     (app/'models').mkdir(exist_ok=True)
     # Locale resources belong to the updated application. All other frozen
     # runtime files must remain identical before the EXE is rebuilt.
@@ -123,6 +115,8 @@ def assemble(base: Path, output: Path, stable: bool = False, *, application_vers
     for name,expected in preserved.items():
         if digest(output.joinpath(*PurePosixPath(name).parts)) != expected:
             raise RuntimeError(f'Runtime changed: {name}')
+    from portable_layout import install
+    install(app)
     report = {'preserved_runtime_files':len(preserved),'launcher_sha256':digest(app/'SplatTricia.exe'),
               'application_source':'frozen application modules','version':application_version,'runtime_version':runtime_version or '1.0','checkpoint_included':False}
     (output/'assembly-report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
@@ -131,6 +125,9 @@ def assemble(base: Path, output: Path, stable: bool = False, *, application_vers
 
 def package(base: Path, app: Path, destination: Path, base_version="1.0"):
     destination.mkdir(parents=True,exist_ok=False)
+    from package_guard import POLICY, verify
+    verify(app)
+    excluded = {'SplatTricia/' + name for name in POLICY['omit_from_staging']}
     runtime = set()
     application_resources = {f'SplatTricia/_internal/splattricia/locales/{path.name}'
                              for path in (ROOT/'src/splattricia/locales').glob('*.json')}
@@ -141,7 +138,7 @@ def package(base: Path, app: Path, destination: Path, base_version="1.0"):
         shutil.copyfile(old,new)
         with zipfile.ZipFile(new) as archive:
             outdated = [info.filename for info in archive.infolist()
-                        if info.filename.replace('\\','/') in application_resources]
+                        if info.filename.replace('\\','/') in (application_resources | excluded)]
         if outdated:
             # Move application resources out of the dependency ZIPs so the
             # extraction order cannot restore old labels or icons. 7-Zip copies all

@@ -3,6 +3,10 @@ import argparse
 from pathlib import Path
 import shutil
 import zipfile
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import package_guard
+
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDES = ('README_DE.md', 'README_EN.md')
@@ -33,6 +37,11 @@ def check(names, read):
 
 
 def verify(package):
+    package_guard.verify(package)
+    verify_guides(package)
+
+
+def verify_guides(package):
     if package.is_dir():
         check((p.name for p in package.iterdir()), lambda name: (package / name).read_bytes())
     else:
@@ -47,6 +56,34 @@ def verify(package):
 
 
 def install(package):
+    install_guides(package)
+    discard_build_residue(package)
+    verify(package)
+
+
+def discard_build_residue(package):
+    """Only invoked after the workspace, staging root and state checks."""
+    omitted = set(package_guard.POLICY['omit_from_staging'])
+    for p in sorted(package.rglob('*'), reverse=True):
+        name = p.relative_to(package).as_posix()
+        parts = name.split('/')
+        if p.is_symlink():
+            continue
+        if p.is_dir():
+            if p.name in ('__pycache__', '.github', 'tests') and not any(p.iterdir()):
+                p.rmdir()
+            continue
+        # Exclude build-machine metadata and reproducible caches, never models,
+        # credits, source notices, or the user's own files.
+        if p.name == '.DS_Store' or ('__pycache__' in parts and p.suffix in ('.pyc', '.pyo')):
+            p.unlink()
+        elif name in omitted:
+            p.unlink()
+
+
+def install_guides(package):
+    if package.is_symlink():
+        raise ValueError(f'Linked staging root: {package}')
     package = package.resolve(strict=True)
     # This function is for build staging only. Never clean an installed program.
     if package == ROOT or ROOT not in package.parents or package.relative_to(ROOT).parts[0] not in (
@@ -68,7 +105,7 @@ def install(package):
             src.replace(dst)
     for name in (*OBSOLETE, 'LICENSE'):
         (package / name).unlink(missing_ok=True)
-    verify(package)
+    verify_guides(package)
 
 
 if __name__ == '__main__':

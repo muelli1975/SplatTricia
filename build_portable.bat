@@ -114,5 +114,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
 if errorlevel 1 exit /b 1
 
 echo.
+"!PYTHON!" scripts\package_guard.py "!ZIP_PATH!"
+if errorlevel 1 exit /b 1
 echo Fertig: !ZIP_PATH!
 endlocal

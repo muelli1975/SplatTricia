@@ -1,6 +1,6 @@
 # Gemeinsamer Gestaltungs- und Bedienstandard
 
-**Fassung 0.12 · 1. Januar 2027**
+**Fassung 0.13 · 2. Januar 2027**
 
 Diese Fassung gilt für die elf GUI-Programme sowie für AnaglyphBatch 1.1. Für AnaglyphBatch gelten die Regeln zu Dateien, Sprache, Dokumentation, Verarbeitung, Ordnern, Paketbau und Prüfung. Alle Regeln zu grafischen Bedienelementen und Fenstern entfallen dort. Die Regeln beschreiben das Ziel. Als Nachweis gelten nur tatsächlich ausgeführte Prüfungen am jeweiligen Stand.
 
@@ -613,6 +613,19 @@ Bestehende Standardziele und benutzerdefinierte Ausgabeordner beibehalten. `outp
 Im Projektstamm stehen `README.md` auf Englisch und `README_DE.md` auf Deutsch, die vorhandene Lizenz, Projektregeln sowie erforderliche Konfigurations- und Einstiegsdateien. `src/<programmname>/` enthält den Programmcode, `assets/` feste Ressourcen, `tests/` Prüfungen, `scripts/` Bau- und Wartungsskripte, `.github/workflows/` die Automatisierung. Je nach Bedarf `native/`, `vendor/`, `examples/`, `licenses/`. Eigenständige native Komponenten und deren Quellen zusammenhalten.
 
 Die einzige aktuelle gemeinsame Norm liegt in `docs/standards/`, Versionshinweise in `docs/releases/`, die zwei Paket-Anleitungen in `docs/portable/`. Je Sprache dieselben Inhalte in derselben Reihenfolge mit Programmnamen und Version, Funktionsumfang, Voraussetzungen, Start, ersten Schritten, Bedienung, Formaten, Modellen und Downloads, Datenablage, Tastenkürzeln, Fehlerbehebung, Lizenzen und Quellen. Sachlich unzutreffende Abschnitte weglassen. Die Bezeichnungen der Oberfläche verwenden. F1 bleibt eine kurze Bedienhilfe. Keine dritte Anleitung, alte Entwicklungsanweisungen, Testdaten oder persönlichen Dateien im Paketstamm.
+
+### Paketinhalt und Bereinigung
+
+Für alle Programme gilt diese Regel bereits bei privaten Testständen, portablen Paketen und Aktualisierungen. Sie gilt auch für experimentelle Programme wie DDD-Test. Fehlende grafische Oberfläche oder eine abweichende Paketform ändern die Prüfung des Lieferumfangs nicht.
+
+1. Nur vereinbarte Funktionen ausliefern. Für jeden neuen Bestandteil vor der Aufnahme Zweck, Herkunft, Zielpfad und plattformspezifischen Bedarf prüfen. Zusätzliche Funktionen, technische Alternativen auf Vorrat und dauerhaft mitgelieferte Diagnosewerkzeuge erfordern eine ausdrückliche Vereinbarung.
+2. Ersetzte Verfahren vollständig zurückverfolgen. Ungenutzte Implementierungen, Verzweigungen, Abhängigkeiten, Downloads, Modelle, Einstellungen, Übersetzungen und Anleitungen gemeinsam entfernen. Auf dynamische Aufrufe, Unterprozesse und zugesagte Kompatibilität achten. Unsichere Funde mit Beleg und möglicher Auswirkung zur Entscheidung vorlegen. Ein fehlender statischer Import allein rechtfertigt keine Löschung.
+3. Prüfungen, Hilfsprogramme für die Entwicklung, Vergleichsskripte, Versuchsstände und Prüfberichte außerhalb des ausgelieferten Programms halten. Für frühere Fassungen die Versionsgeschichte verwenden. Keine Sicherungskopien, Git-Metadaten, Arbeitsergebnisse, persönlichen Einstellungen oder selbst erzeugten Caches beilegen. Erforderliche Lizenzhinweise, zugehörige Quellen, notwendige Bauanweisungen und Laufzeitwerkzeuge erhalten. Ausnahmen eng begrenzen und begründen.
+4. Eine versionierte Positivliste je Programm, Paketart und Zielsystem führen. Gemeinsame Einträge dürfen zusammengefasst werden. Auch Unterordner, Quellbeigaben, Laufzeiten, Zusatzpakete und Modelle prüfen. Abhängigkeiten und Modelle nur bei belegter Verwendung aufnehmen. Bei großen Laufzeiten geprüfte Dateilisten aus einer nachvollziehbaren Referenz verwenden. Eine automatisch aus dem gerade geprüften Paket erzeugte Liste ist keine Freigabe. Neue Einträge und Versionswechsel anhand der Differenz prüfen.
+5. In einem leeren Arbeitsordner bauen. Vor dem Verpacken und am fertigen Archiv die relativen Pfade prüfen. Unerwartete Dateien, fehlende Pflichtbestandteile, doppelte Ziele, unzulässige Pfade und unvereinbare Dateitypen lassen die Prüfung scheitern. Die vorhandenen Vergleiche von Inhalten, Lizenzen und Prüfsummen bleiben bestehen. Die Prüfung verändert weder das geprüfte Archiv noch eine vorhandene Installation.
+6. Bei Aktualisierungen eine frische Installation mit dem aktualisierten Vorgänger vergleichen. Für die vom Programm gelieferten Dateien müssen Pfade und Inhalte übereinstimmen. Änderungen an eigenen Vorlagen, eigenen Dateien und sonstigen Nutzerdaten gesondert absichern. Nur bekannte unveränderte Altdateien dürfen im freigegebenen Aktualisierungsverfahren entfernt werden. Bei Konflikten abbrechen oder die betroffenen Dateien unverändert melden.
+7. Gegenproben mit zusätzlichen Dateien am Stamm und tief im Paket, fehlenden Pflichtdateien, falschen Archivpfaden sowie verbliebenen Altdateien nach einem Update ausführen. Die Prüfung muss den jeweiligen Fehler benennen und fehlschlagen. Das Ergebnis getrennt nach Quellprüfung, Paketprüfung, Aktualisierung und nativem Start festhalten. Jede nicht geprüfte Plattform oder Paketvariante bleibt offen. Der Erfolg einer Prüfung erteilt keine Erlaubnis zur Veröffentlichung.
+
 
 ## P1 · Dateien zwischen den Programmen weitergeben
 

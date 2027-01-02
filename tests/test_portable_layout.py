@@ -12,6 +12,11 @@ spec.loader.exec_module(layout)
 
 
 class PortableLayout(unittest.TestCase):
+    def test_package_contract(self):
+        import subprocess
+        import sys
+        subprocess.run([sys.executable, str(ROOT / 'tests/test_package_guard.py')], check=True)
+
     def test_delivery(self):
         self.assertTrue((ROOT / 'src/splattricia').is_dir())
         guides = layout.sources()
@@ -29,20 +34,20 @@ class PortableLayout(unittest.TestCase):
             (path / 'THIRD_PARTY.md').write_bytes(b'notice')
             (path / 'settings.json').write_bytes(b'untouched')
             with self.assertRaises(ValueError):
-                layout.install(path)
+                layout.install_guides(path)
             self.assertEqual((path / 'settings.json').read_bytes(), b'untouched')
             (path / 'settings.json').unlink()
-            layout.install(path)
+            layout.install_guides(path)
             self.assertEqual((path / 'licenses/THIRD_PARTY.md').read_bytes(), b'notice')
             package = Path(temp) / 'app.zip'
             with zipfile.ZipFile(package, 'w') as archive:
                 for file in path.rglob('*'):
                     if file.is_file():
                         archive.write(file, file.relative_to(temp))
-            layout.verify(package)
+            layout.verify_guides(package)
             (path / 'README_EN.md').write_bytes(b'wrong version')
             with self.assertRaises(ValueError):
-                layout.verify(path)
+                layout.verify_guides(path)
 
     def test_windows_placement_requires_complete_visible_frame(self):
         if __package__:

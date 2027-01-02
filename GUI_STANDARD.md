@@ -1,14 +1,14 @@
 # SplatTricia 1.2 · Entwicklungsstand
 
-[Programmordner, Dokumentation und Prüfablauf](docs/standards/Gestaltungs-und-Bedienstandard_0.12.md#programmordner-und-projektstruktur)
+[Programmordner, Dokumentation und Prüfablauf](docs/standards/Gestaltungs-und-Bedienstandard_0.13.md#programmordner-und-projektstruktur)
 
-Maßgeblich ist der [gemeinsame Gestaltungs- und Bedienstandard 0.12](docs/standards/Gestaltungs-und-Bedienstandard_0.12.md). Er enthält die Regeln für Ausgabeprofile, Abstände, Bedienhilfen, Vorschau und Fensterstart. Die folgenden Nachweise sind versionsgebunden.
+Maßgeblich ist der [gemeinsame Gestaltungs- und Bedienstandard 0.13](docs/standards/Gestaltungs-und-Bedienstandard_0.13.md). Er enthält die Regeln für Ausgabeprofile, Abstände, Bedienhilfen, Vorschau und Fensterstart. Die folgenden Nachweise sind versionsgebunden.
 
 ## Geltungsbereich und Nachweise
 
-- [Startgeschwindigkeit und Bedienbarkeit](docs/standards/Gestaltungs-und-Bedienstandard_0.12.md#startgeschwindigkeit-und-bedienbarkeit) gelten für die Paketprüfung. Fassung 0.12 ändert die Prüfung. Der Tk-Baustein bleibt auf 0.11.
+- [Startgeschwindigkeit und Bedienbarkeit](docs/standards/Gestaltungs-und-Bedienstandard_0.13.md#startgeschwindigkeit-und-bedienbarkeit) gelten für die Paketprüfung. Fassung 0.13 ergänzt die Paketprüfung. Der Tk-Baustein bleibt auf 0.11.
 
-- Die [lokale Normfassung 0.12](docs/standards/Gestaltungs-und-Bedienstandard_0.12.md) entspricht dem [festen Stand in StereoFine](https://github.com/muelli1975/StereoFine/blob/9c33741f8662e0de542dcb2573b9bceb938d1f73/docs/standards/Gestaltungs-und-Bedienstandard_0.12.md). Die Git-Dateikennung lautet `afa7a9822ceb3e759509aa6b404c9c032b6d197a`. Der Abgleich funktioniert ohne Netzwerk.
+- Die [lokale Normfassung 0.13](docs/standards/Gestaltungs-und-Bedienstandard_0.13.md) entspricht dem [festen Stand in StereoFine](https://github.com/muelli1975/StereoFine/blob/e8598015e5ded524f27f2b76d049a0ef4bd555a4/docs/standards/Gestaltungs-und-Bedienstandard_0.13.md). Die Git-Dateikennung lautet `b28ca2491bb0ac8afd2c5a6a7be2c66e2039311d`. Der Abgleich funktioniert ohne Netzwerk.
 - Die Konstante `STANDARD` in [`ui_standard.py`](src/splattricia/ui_standard.py) nennt die Fassung des gemeinsamen Tk-Bausteins. Für Kopfzeilen und das Anwendungsfenster ist der jeweilige Aufrufer zuständig.
 - Der lokale CustomTkinter-Adapter in [`src/splattricia/ui_ctk.py`](src/splattricia/ui_ctk.py) setzt die Interaktion für zusammengesetzte Felder um. Die lokale Prüfsumme in `tests/test_ui_standard.py` erfasst seine programmspezifische Fassung.
 - Die Windows-Messung 0.5 prüft in der Messfassung zusätzliche interne Zustände. Die reguläre Fassung wird von außen auf Fensterstart, Bedienung und Schließen geprüft. Maßgeblich sind die tatsächlich ausgeführten Fälle mit Archivprüfsumme. Eine bestandene Quellprüfung lässt noch keine Aussage über den Paketstart zu.
