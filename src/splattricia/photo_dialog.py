@@ -93,7 +93,7 @@ class PhotoDialog(ctk.CTkToplevel):
                 entry = widgets.CTkComboBox(self, values=list(self.suffixes.values()), corner_radius=0,
                                         border_width=1, border_color=BORDER, **self.style)
             else:
-                entry = ctk.CTkEntry(self, fg_color=INPUT_BG, border_color=BORDER,
+                entry = widgets.CTkEntry(self, fg_color=INPUT_BG, border_color=BORDER,
                                      border_width=1, corner_radius=0, text_color=TEXT)
             self.entries[key] = put(entry, row, 1, 2)
         check(tr('Dateiname um Einstellungen ergänzen', 'Append settings to file name')

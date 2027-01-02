@@ -1,6 +1,6 @@
 # Gemeinsamer Gestaltungs- und Bedienstandard
 
-**Fassung 0.14 · 2. Januar 2027**
+**Fassung 0.15 · 2. Januar 2027**
 
 Diese Fassung gilt für die elf GUI-Programme sowie für AnaglyphBatch 1.1. Für AnaglyphBatch gelten die Regeln zu Dateien, Sprache, Dokumentation, Verarbeitung, Ordnern, Paketbau und Prüfung. Alle Regeln zu grafischen Bedienelementen und Fenstern entfallen dort. Die Regeln beschreiben das Ziel. Als Nachweis gelten nur tatsächlich ausgeführte Prüfungen am jeweiligen Stand.
 
@@ -149,6 +149,14 @@ Eckige Buttons behalten in allen Zuständen Größe und Textposition. Wechselt �
 
 Grundfläche #111111, Bereiche #202020, Vorschau #000000, Haupttext #F2F2F2, Zusatztext #B8B8B8. Programmtitel und Tabellenköpfe hellgold, Abschnittstitel hell. Tasten, Eingabefelder und rechteckige Formulargruppen erhalten gerade Kanten. Für Checkboxen gilt die kleine Rundung in Abschnitt 5. Formen von Symbolen, Reglern, Vorschauen und nativen Systemelementen bleiben erhalten.
 
+### Rückmeldung direkt am Auslöser
+
+Wer eine Vorgabe mit einem einzelnen Befehl speichert oder übernimmt, soll den Erfolg dort sehen, wo die Aktion ausgelöst wurde. Das gilt, wenn die Änderung selbst nicht unmittelbar erkennbar ist. Bei einer Taste ersetzt eine kurze Bestätigung vorübergehend die Beschriftung. Bei einem geschlossenen Kontextmenü erscheint sie am betroffenen Element. In StereoFine zeigt die Taste „Als Ordnerausrichtung speichern“ kurz „Ordnerausrichtung gespeichert.“ an.
+
+Die Bestätigung beginnt erst nach Erfolg. Bei rascher Wiederholung muss sie erneut erkennbar sein und die Anzeigedauer von vorn beginnen. Alte Timer dürfen keine neuere Meldung entfernen. Maße, Fokus und Bedienbarkeit bleiben erhalten. Bei einem Zielwechsel erlischt der Hinweis. Keine zusätzliche Dialogbestätigung, kein zusätzlicher Ton. Fehler und Abbrüche dürfen keine Erfolgsmeldung hinterlassen.
+
+Automatisch gespeicherte Einstellungen, sichtbare Auswahländerungen und Aufträge mit eigener Fortschrittsanzeige behalten ihre bisherige Rückmeldung. In beiden Sprachen Einzelaktion, schnelle Wiederholung, Fehler, Zielwechsel und Rückkehr zur normalen Beschriftung prüfen.
+
 ### Abbruch und Leerlauf
 
 „Abbrechen“ für einen Auftrag ist ausschließlich bei einem tatsächlich abbrechbaren Vorgang aktiv. Auch ein laufender Import oder Download kann diese Voraussetzung erfüllen. Ein Druck auf „Start“ allein reicht nicht aus. Während einer nicht mehr unterbrechbaren Phase und nach dem Ende entfallen Hover, Auslösung und Tabstopp. Die vorhandene Fachlogik entscheidet über den Zeitpunkt.
@@ -173,6 +181,12 @@ Der Haken zeigt die gesetzte Auswahl, die hellere Zeile die Position des Mauszei
 | Mehrfachauswahl | Jede gewählte Option einzeln markieren. Kästchen und Beschriftung bilden zusammen die Klickfläche. Ein gesperrter gesetzter Wert bleibt mit grauer Fläche und hellem Haken sichtbar. |
 | Listen und Tabellen | Nur anklickbare Köpfe erhalten Hover. Zwischen den Köpfen je eine Linie und darunter eine Abschlusslinie. Kein goldener Rahmen um die ganze Tabelle bei Mausklick. Zeilenauswahl und Tastaturziel bleiben unterscheidbar. |
 | Eingaben | Editierbare Felder zeigen den Textcursor und eine feine goldene Fokuskante. Ausgegraute, gespeicherte Werte bleiben lesbar. Reine Pfadanzeigen ohne Bedienfunktion werden mit Tab übersprungen. |
+
+### Kante einzeiliger Eingaben
+
+Textfelder, Zahlenfelder und editierbare Kombifelder haben umlaufend eine einzelne sichtbare Linie von 1 px. In Ruhe und bei Sperre ist sie dunkelgrau (#333333). Bei Eingabefokus wechselt nur die Farbe zu Hellgold (#C6A95E). Bloßes Überfahren aktiviert die Kante nicht. Der Rahmen umfasst auch einen vorhandenen Pfeilbereich. Innenkante, Schrift, Textposition und Außenmaße bleiben beim Fokuswechsel stabil. Für die Pfeile gelten weiterhin die eigenen Hoverregeln. Die beiden vereinbarten Seed-Felder in Dreamhild und RestoRenate behalten als Ausnahme ihre einheitliche 2-px-Kante.
+
+Bei 100, 125 und 150 Prozent alle vier Seiten der gezeichneten Felder prüfen. Dabei Hauptfenster und Dialoge berücksichtigen. Fokus per Klick und Tab, Überfahren, Sperren, Freigeben und Fokusverlust einbeziehen. Ein Vergleich der eingestellten Farben allein reicht nicht.
 
 ### Kästchen und verzweigte Listen
 

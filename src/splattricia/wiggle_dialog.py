@@ -59,9 +59,9 @@ class WiggleDialog(ctk.CTkToplevel):
                                             command=self._format_changed, **style)
         self.size_menu = ui_widgets.CTkOptionMenu(self, values=[], **style)
         self.fps_menu = ui_widgets.CTkOptionMenu(self, values=[], **style)
-        self.duration = ctk.CTkEntry(self, fg_color=INPUT_BG, border_color=BORDER, text_color=TEXT)
+        self.duration = ui_widgets.CTkEntry(self, fg_color=INPUT_BG, border_color=BORDER, text_color=TEXT)
         self.duration.insert(0, f"{options.cycle_seconds:g}")
-        self.cycles = ctk.CTkEntry(self, fg_color=INPUT_BG, border_color=BORDER, text_color=TEXT)
+        self.cycles = ui_widgets.CTkEntry(self, fg_color=INPUT_BG, border_color=BORDER, text_color=TEXT)
         self.cycles.insert(0, str(options.video_cycles))
         for row, widget in enumerate((self.format_menu, self.size_menu, self.fps_menu, self.duration, self.cycles)):
             widget.grid(row=row, column=1, sticky="ew", padx=(0, ui.INSET), pady=(ui.INSET if row == 0 else ui.GAP_CONTROL, 0))

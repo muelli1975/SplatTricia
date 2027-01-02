@@ -246,8 +246,56 @@ class StandardTests(unittest.TestCase):
         self.assertEqual(origin((0, -900, 1600, 0), (60, -850, 90, 42), (480, 90), 9),
                          (60, -799))
 
+    def test_input_edge_across_focus_hover_and_disable(self):
+        import sys
+        from importlib import import_module
+        try:
+            import customtkinter as ctk
+        except ImportError as exc:
+            self.skipTest(str(exc))
+        if not hasattr(ctk, "set_widget_scaling"):
+            self.skipTest("Requires real customtkinter")
+        try:
+            root = ctk.CTk()
+        except self.tk.TclError as exc:
+            self.skipTest(str(exc))
+        self.addCleanup(self.close_ctk, root)
+        sys.path.insert(0, str(ADAPTER.parent))
+        try:
+            widgets = import_module(ADAPTER.name + ".ui_ctk")
+        finally:
+            sys.path.pop(0)
+        classes = [widgets.CTkEntry]
+        if hasattr(widgets, "CTkComboBox"):
+            classes.append(widgets.CTkComboBox)
+        for cls in classes:
+            field = cls(root, width=100, height=28)
+            field.pack()
+            root.focus_force()
+            root.update()
+            entry = field._entry
+            size = field.winfo_geometry(), entry.winfo_geometry()
+            def check(color):
+                root.update()
+                self.assertEqual(size, (field.winfo_geometry(), entry.winfo_geometry()))
+                canvas = field._canvas
+                self.assertEqual(len(canvas.find_withtag("field_edge")), 1)
+                self.assertEqual(canvas.itemcget("field_edge", "outline"), color)
+                self.assertEqual(float(canvas.itemcget("field_edge", "width")), 1)
+                self.assertEqual(field.cget("border_width"), 1)
+            check(self.ui.EDGE)
+            entry.event_generate("<Enter>")
+            check(self.ui.EDGE)
+            entry.focus_force()
+            check(self.ui.LIGHT)
+            field.configure(state="disabled")
+            check(self.ui.EDGE)
+            root.focus_force()
+            field.configure(state="normal")
+            check(self.ui.EDGE)
+
     def test_pinned_adapters(self):
-        for name, digest in {'ui_standard.py': 'f70dd4194a061067a22ddd93d7fa522086ee730b564b1f834b1a98712a30069a', 'ui_ctk.py': 'e8b76158f63a4b77e9afa71520b0bc09cf8051fb0ec511738a5fe3428480fc44'}.items():
+        for name, digest in {'ui_standard.py': '7c35fb4caebd57d52b0865f9b1c3ef499d544ecae37b010b3f8cdf82bffd8b5b', 'ui_ctk.py': '9d674b59c8db079d25823e4e7e18fb93b1a33470e43a479c5afd4bebcb8b1ff8'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 
@@ -658,12 +706,11 @@ class StandardTests(unittest.TestCase):
         except self.tk.TclError as exc:
             self.skipTest(str(exc))
         self.addCleanup(self.close_ctk, root)
-        gui._bind_entry_focus(root)
         canvas = self.tk.Canvas(root, height=100, width=300, highlightthickness=0)
         canvas.pack()
         panel = self.tk.Frame(canvas, width=300, height=450)
         canvas.create_window(0, 0, window=panel, anchor="nw")
-        field = ctk.CTkEntry(panel)
+        field = gui.ui_widgets.CTkEntry(panel)
         field.place(x=12, y=12)
         root.update()
         canvas.configure(scrollregion=canvas.bbox("all"))

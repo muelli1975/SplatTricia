@@ -1,4 +1,4 @@
-"""CustomTkinter controls for desktop standard 0.14."""
+"""CustomTkinter controls for desktop standard 0.15."""
 import tkinter as tk
 from tkinter import font
 import customtkinter as ctk
@@ -18,6 +18,15 @@ def reveal(widget):
                 parent.yview_moveto(parent.yview()[0] + (top if top < 0 else bottom) / extent)
             break
         parent = parent.master
+
+
+class _InputEdge(ui.InputEdge):
+    def reveal_input(self):
+        reveal(self)
+
+
+class CTkEntry(_InputEdge, ctk.CTkEntry):
+    """Single-line text and numeric input."""
 
 
 class _Control:
@@ -109,32 +118,15 @@ class CTkCheckBox(_Control, ctk.CTkCheckBox):
         ui.paint_indicator(self)
 
 
-class CTkComboBox(ctk.CTkComboBox):
-    """Keep the text editable. Give both halves a single continuous border."""
+class CTkComboBox(_InputEdge, ctk.CTkComboBox):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        tk.Misc.bind(self._canvas, "<Configure>", self._frame, add="+")
-        self._entry.bind("<FocusIn>", self._frame, add="+")
-        self._entry.bind("<FocusOut>", self._frame, add="+")
         self._entry.bind("<Down>", self._show_choices, add="+")
 
     def _show_choices(self, event):
         if self._state != "disabled":
             self._open_dropdown_menu()
         return "break"
-
-    def _draw(self, *args, **kwargs):
-        super()._draw(*args, **kwargs)
-        self._frame()
-
-    def _frame(self, event=None):
-        canvas = self._canvas
-        enabled = self._state != "disabled"
-        canvas.itemconfig("dropdown_arrow", fill=ui.LIGHT if enabled else ui.MUTED)
-        canvas.delete("field_edge")
-        color = ui.LIGHT if enabled and str(self.tk.call("focus")) == str(self._entry) else ui.EDGE
-        canvas.create_rectangle(0, 0, canvas.winfo_width()-1, canvas.winfo_height()-1,
-                                outline=color, tags="field_edge")
 
 
 class CTkOptionMenu(_Control, ctk.CTkOptionMenu):
