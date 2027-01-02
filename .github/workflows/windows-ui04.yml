@@ -185,7 +185,8 @@ jobs:
 
   windows-test:
     if: github.event.repository.private == false && (contains(github.event.head_commit.message, '[ui05-test]') || contains(github.event.head_commit.message, '[regular-test]') || (contains(github.event.head_commit.message, '[startup-test]') && !contains(github.event.head_commit.message, '[existing-zip]')))
-    runs-on: windows-2022
+    # Exercise explicit DWM caption colours on a modern Windows desktop.
+    runs-on: windows-2025
     timeout-minutes: 65
     env:
       OPENBLAS_NUM_THREADS: '1'

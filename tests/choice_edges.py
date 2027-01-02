@@ -105,6 +105,8 @@ def run(test, root, package):
     controls.ui.prepare_dropdown(native)
     native.configure.assert_called_once_with(borderwidth=0, activeborderwidth=0, relief="flat")
     root.geometry("480x360+20+20")
+    root.lift()
+    root.focus_force()
     controls.ui.install(root, ctk_theme=ctk.ThemeManager.theme)
     root.update()
     for scale in (1, 1.25, 1.5):
