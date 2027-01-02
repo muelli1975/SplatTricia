@@ -1,10 +1,10 @@
 # Gemeinsamer Gestaltungs- und Bedienstandard
 
-**Fassung 0.15 · 2. Januar 2027**
+**Fassung 0.16 · 2. Januar 2027**
 
 Diese Fassung gilt für die elf GUI-Programme sowie für AnaglyphBatch 1.1. Für AnaglyphBatch gelten die Regeln zu Dateien, Sprache, Dokumentation, Verarbeitung, Ordnern, Paketbau und Prüfung. Alle Regeln zu grafischen Bedienelementen und Fenstern entfallen dort. Die Regeln beschreiben das Ziel. Als Nachweis gelten nur tatsächlich ausgeführte Prüfungen am jeweiligen Stand.
 
-[Startgeschwindigkeit](#startgeschwindigkeit-und-bedienbarkeit) · [Feldhöhen und Breiten](#gemeinsame-maße-bei-100-) · [Kästchen und Listen](#kästchen-und-verzweigte-listen) · [Tooltips](#tooltips) · [Abbruch](#abbruch-und-leerlauf)
+[Startgeschwindigkeit](#startgeschwindigkeit-und-bedienbarkeit) · [Feldhöhen und Breiten](#gemeinsame-maße-bei-100-) · [Kästchen und Listen](#kästchen-und-verzweigte-listen) · [Tooltips](#tooltips) · [Abbruch](#abbruch-und-leerlauf) · [Status und Fortschritt](#status-und-fortschritt)
 
 Die seit Fassung 0.9 geltende Kopfzeile nutzt die freie Breite im Fensterkopf für die Programmbeschreibung. Das schafft Platz für Vorschau und Bedienung. In schmalen Seitenleisten bleibt die zweite Zeile erhalten. Die Regeln für Farben und Mausrad aus Fassung 0.8 gelten weiter.
 
@@ -429,6 +429,18 @@ Status und Fortschritt haben feste Plätze. Gold auf dunkler Spur zeigt den Fort
 
 > **Dateien und Downloadfenster**
 > Eingabe- und Ausgabeordner getrennt merken. Ein Quellenwechsel ändert das gewählte Ziel nicht. Bei Downloads bleiben Modell, Umfang, Fortschritt und Abbruch erkennbar. Unabhängige Arbeiten dürfen weiterlaufen, soweit das Programm sie bereits unterstützt.
+
+### Status und Fortschritt
+
+Für die Anzeige eines laufenden Auftrags gibt es zwei Grundformen. Die Wahl hängt davon ab, wie viel Platz Dateinamen, Arbeitsschritte und Zeitangaben bei der kleinsten vorgesehenen Fensterbreite benötigen.
+
+**Variante A · Kompakt.** Der aktuelle Arbeitsschritt steht links über dem Fortschrittsbalken. Eine zweite Zeile kann den Dateinamen aufnehmen. Rechts daneben stehen die Aktionen. Diese Aufteilung eignet sich für kurze Meldungen wie bei SplatTricia und DepthTricia.
+
+**Variante B · Volle Breite.** Die erste Zeile zeigt den Arbeitsschritt und bei Serien die aktuelle Position. Rechts bleibt Platz für die Laufzeit. Die zweite Zeile zeigt den Dateinamen oder Angaben zur Übertragung. Darunter erstreckt sich der Fortschrittsbalken über die volle verfügbare Breite. Die Aktionen stehen in einer eigenen Zeile darunter rechts. Diese Aufteilung eignet sich für lange Namen und wechselnde Detailangaben. Wigglinde und Scalerina zeigen Beispiele für die Nutzung der vollen Breite.
+
+**Inhalt und Verlauf.** Die aktuelle Meldung ersetzt die vorherige am selben Platz. Technische Diagnosen gehören ins Protokoll. Bei Bildserien zählt der Balken abgeschlossene Bilder, während die Positionsangabe das aktuell bearbeitete Bild nennt. Bei Downloads beziehen sich Balken und Mengenangabe auf dieselbe Übertragung. Geschwindigkeit und geschätzte Restzeit erscheinen erst bei verwertbaren Messwerten. Bei unbekannter Dauer entfällt eine Prozentangabe. Das Ergebnis bleibt nach Abschluss lesbar. Erfolg, Fehler und Abbruch sind unterscheidbar.
+
+**Geltungsbereich und Prüfung.** Fachlich begründete Sonderfälle wie der geschützte Statusbereich von StereoFine und eigenständige Auftragsverläufe bleiben erhalten. Die Wahl der Grundform allein ändert keine bestehenden Fenster. Im vollständigen Fenster bei Mindest- und Normalgröße prüfen, ob bei langen Namen, wechselnden Zeiten, Abbruch, Fehler und Abschluss die Aktionen sichtbar und an derselben Stelle bleiben. Die Prüfung umfasst die unterstützten Sprachen und unter Windows 100, 125 und 150 Prozent.
 
 ## 7. Dreamhild und RestoRenate
 
